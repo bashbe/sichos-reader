@@ -1,8 +1,5 @@
 /* English controls surround the right-to-left pages. */
 :root{--accent:#24554a}
-#running a{display:flex;align-items:center;gap:.35rem;text-decoration:none;color:var(--accent);min-height:44px}
-#running a:hover{text-decoration:underline}
-#running .home svg{width:17px}
 .facsimile #page:has(.cover-window){inset:-.36rem calc(6px - 1rem) 2px}
 .kovets .toc-row span:first-child{max-width:83%}
 .kovets .toc-row[aria-current]{color:var(--accent);font-weight:600}
@@ -23,14 +20,18 @@
 .kovets #settings summary{direction:ltr}
 
 
-/* A single running head keeps both navigation links on the same row. */
+/* Equal side columns keep the title centered independently of the back link. */
 .kovets #running{
- display:grid;grid-template-columns:4.25rem minmax(0,1fr) 4.25rem;
- align-items:center;gap:.2rem;height:3.1rem;visibility:visible;
- padding:0;border-bottom:1px solid #e6e5dc;font:500 .84rem system-ui;
+ display:grid;grid-template-columns:44px minmax(0,1fr) 44px;
+ align-items:center;gap:.2rem;height:3.1rem;visibility:visible;padding:0;
 }
-#running .home{justify-self:start}
-#running .source{justify-self:end}
+#running .home{
+ display:grid;place-items:center;width:44px;height:44px;
+ color:var(--muted);border-radius:50%;
+}
+#running .home svg{width:17px;height:17px}
+#running .home:is(:hover,:focus-visible){color:var(--accent);background:#edf1eb}
+#running .home:focus-visible{outline-offset:-3px}
 .kovets #running .sicha-title{
  visibility:visible;display:block;white-space:normal;text-align:center;
  color:var(--ink);font:700 clamp(1rem,3.8vw,1.22rem)/1.14 "VTHadassah","Times New Roman",serif;
@@ -54,11 +55,5 @@
 .kovets .toc-row bdi{direction:ltr;font:400 .92rem/1.3 system-ui}
 .kovets .sections summary,.kovets .book-tools{font:400 1rem/1.3 system-ui}
 @media(max-width:440px){
- .kovets #running{gap:.15rem;grid-template-columns:3.85rem minmax(0,1fr) 3.85rem;font-size:.78rem}
- .kovets #running .home{gap:.15rem}
  .kovets #running .sicha-title:not(.triptych){font-size:clamp(.88rem,3.8vw,1rem)}
-}
-@media(max-width:350px){
- #running .home svg{display:none}
- .kovets #running{grid-template-columns:2.9rem minmax(0,1fr) 2.9rem}
 }
