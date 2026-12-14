@@ -544,6 +544,37 @@ function balanceLast(p,carry) {
   return fits(right) && fullness(right)>fullness(last) ? left : p;
 }
 
+// Half-percent font steps. Leading is relative to the adjusted font,
+// so the actual line height also stays within 5% of the reader setting.
+function adjusted(p,step) {
+  const fit=1+step/200;
+  const height=1+Math.max(-5,Math.min(step,5))/100;
+  return {...p,fit,leading:height/fit};
+}
+
+// Expand only after pagination. Measure on first view so this never changes
+// page breaks, note ranges or the time needed to count an entire book.
+function display(p,footer) {
+  if (!p.fit && !p.growthChecked) {
+    measure.classList.toggle('with-notice',footer);
+    p.growthChecked=true;
+    if (fits(p)) {
+      const body=measure.querySelector('.body');
+      const aside=measure.querySelector('.notes');
+      const last=measure.lastElementChild;
+      // The flexible space is above pinned footnotes, otherwise at the bottom.
+      const free=body && aside
+        ? aside.offsetTop-body.offsetTop-body.offsetHeight-parseFloat(getComputedStyle(measure).rowGap)
+        : measure.clientHeight-last.offsetTop-last.offsetHeight-parseFloat(getComputedStyle(last).marginBottom);
+      if (free>=parseFloat(getComputedStyle(body || aside).lineHeight)) {
+        const step=longest(0,10,n=>fits(adjusted(p,n)));
+        if (step) Object.assign(p,adjusted(p,step));
+      }
+    }
+  }
+  return content(p);
+}
+
 // Try a complete chapter ending before moving text to a nearly empty last
 // page. Cap both the font size change and the actual line height change at 5%.
 function fitEnding(start,carry) {
@@ -552,15 +583,10 @@ function fitEnding(start,carry) {
     for (const key of endNotes) full.ranges.push(noteRange(key));
   }
   if (fits(full)) return full;
-  function candidate(step) {
-    const fit=1-step/200;
-    const height=1-Math.min(step,5)/100;
-    return {...full,fit,leading:height/fit};
-  }
-  const smallest=candidate(10);
+  const smallest=adjusted(full,-10);
   if (!fits(smallest)) return null;
   for (let step=1;step<10;step++) {
-    const trial=candidate(step);
+    const trial=adjusted(full,-step);
     if (fits(trial)) return trial;
   }
   return smallest;
@@ -582,7 +608,7 @@ function compose(start,carry) {
 }
 
 readSource(record.sections,record.notes);
-return {words,notes,sectionWords,endNotes,compose,content};
+return {words,notes,sectionWords,endNotes,compose,content,display};
 }
 
 function remember(p) {

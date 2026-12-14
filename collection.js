@@ -152,7 +152,7 @@ function createCollection(data, bookId) {
         page.replaceChildren(windowEl);
       } else page.replaceChildren(img);
     } else {
-      page.innerHTML=c.engine.content(c.pages[n]);
+      page.innerHTML=c.engine.display(c.pages[n],footer);
     }
     page.scrollTop=0;
     byId('state').hidden=true;
