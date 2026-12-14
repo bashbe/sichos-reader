@@ -1,15 +1,15 @@
 # Sichos Reader
 
-Lecteur HTML, CSS et JavaScript pour l’hébreu et le yiddish. Les commandes sont en anglais et le sommaire en hébreu. Le lecteur répartit le texte et les notes sur les pages selon la taille de l’écran. Aucun framework ni compilation.
+A single-column reader for Hebrew and Yiddish texts, built with HTML, CSS and JavaScript. The controls are in English and the table of contents is in Hebrew. Text and footnotes reflow when you change the text size or resize the window.
 
-## Lancer le lecteur
+## Run locally
 
-À la racine du dépôt, lancez `python -m http.server 8000`, puis ouvrez [la bibliothèque](http://localhost:8000/). Le serveur HTTP permet au navigateur de charger les fichiers JSON.
+From the repository root, run `python -m http.server 8000` and open [the library](http://localhost:8000/). Use the local server so the browser can load the JSON files. No build step is required.
 
-## Ajouter une si’ha
+## Add a text
 
-1. Copiez [books/example.json](books/example.json) dans `books/hanouka.json`. Enregistrez le fichier en UTF-8.
-2. Remplacez le titre, le texte et les notes. Voici un livre complet en version minimale.
+1. Copy [books/example.json](books/example.json) to `books/chanukah.json`. Save it as UTF-8.
+2. Replace the sample text with your own. This is a complete example with one section and one footnote.
 
 ```json
 {
@@ -32,28 +32,28 @@ Lecteur HTML, CSS et JavaScript pour l’hébreu et le yiddish. Les commandes so
 }
 ```
 
-3. Ajoutez cet objet dans le tableau de [library.json](library.json), après une virgule si une entrée existe déjà.
+3. Append the following object to the array in [library.json](library.json). Separate entries with a comma.
 
 ```json
 {
-  "id": "hanouka",
+  "id": "chanukah",
   "title": "Chanukah",
   "edition": "Likkutei Sichos · Vol. 25",
-  "info": "Yiddish"
+  "info": "Sample text"
 }
 ```
 
-4. Actualisez la bibliothèque ou ouvrez [la si’ha directement](http://localhost:8000/read.html?book=hanouka). Cliquez sur le numéro en exposant pour vérifier la note.
+4. Refresh the library or [open the new text](http://localhost:8000/read.html?book=chanukah). Select the raised number to check the footnote.
 
-## Repères
+## Data format
 
-- `id` reprend le nom du fichier sans `.json`. Utilisez des minuscules latines, des chiffres et des tirets.
-- Ajoutez un élément dans `chapters` par si’ha et un élément dans `sections` par סעיף. La numérotation des notes est propre à chaque chapitre.
-- Dans un chapitre, `tocTitle` donne le titre hébreu du sommaire. Les סעיפים sont numérotés automatiquement (א, ב, ג…). Utilisez `"label": "יג"` pour reprendre une numérotation existante ou `"label": ""` pour masquer une introduction.
-- Pour répéter le titre en haut de chaque page, utilisez `"running": "חנוכה"`. Pour un en-tête en trois parties, indiquez un tableau dans l’ordre droite, centre, gauche. Le centre reste vide sur la première page si elle contient déjà un titre `book-heading`.
-- Entourez chaque paragraphe de `<p>…</p>`. Utilisez `<b>…</b>` pour le gras et `<p class="book-heading">…</p>` pour un titre. Échappez les guillemets doubles dans une chaîne JSON avec `\"`.
-- L’appel `<sup>1</sup>` doit correspondre à la note de `label` égal à `"1"`. Écrivez aussi le numéro visible dans son texte. Sans notes, omettez `notes`.
-- Pour du yiddish, ajoutez `"lang": "yi"` et `"style": "yiddish"` au chapitre. Pour afficher les notes à la suite, utilisez `"inline": true`.
-- Facultatif, indiquez `"cover": "books/hanouka.png"` dans la bibliothèque et `"pdf": "books/hanouka.pdf"` à la racine du livre. Dans chaque chapitre, `page` indique la page de départ du PDF, à partir de 1. Utilisez des valeurs uniques si vous les indiquez.
+- **Book ID** matches the filename without `.json`. Use lowercase English letters, digits and hyphens.
+- **Chapters and sections** go in reading order. Add one entry to `chapters` for each sicha and one to `sections` for each se’if. Footnote numbering is local to each chapter.
+- **Contents** use `tocTitle` for the Hebrew title of a book or chapter. Section labels default to א, ב, ג and so on. Use `"label": "יג"` to specify a section number or `"label": ""` to hide an introduction from the section list.
+- **Running titles** accept a string such as `"running": "חנוכה"` or a three-item array ordered right, center, left. The reader hides the center on the opening page if it already has a `book-heading`.
+- **Paragraphs** must be wrapped in `<p>…</p>`. Use `<b>…</b>` for bold text and `<p class="book-heading">…</p>` for a title. Escape double quotes inside JSON strings as `\"`.
+- **Footnotes** pair an inline call such as `<sup>1</sup>` with a note whose `label` is `"1"`. Include the visible number in the note text too. Omit `notes` for chapters without footnotes. Add `"inline": true` to a chapter to run consecutive notes together.
+- **Yiddish** chapters can use `"lang": "yi"` and `"style": "yiddish"`.
+- **Optional files** go in `books/`. Add `"cover": "books/chanukah.png"` to the library entry and `"pdf": "books/chanukah.pdf"` to the book object. Set each chapter’s `page` to its starting PDF page, counting from 1. Use a unique number for every chapter.
 
-Le dépôt fournit un exemple original et utilise les polices du système. Les textes, PDF et polices de la démo ne sont pas inclus.
+The repository includes an original sample and uses system fonts. The demo books, PDFs and embedded fonts are distributed separately.

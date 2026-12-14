@@ -1,7 +1,7 @@
 :root{color-scheme:only light;--paper:#fffefa;--ink:#212c25;--muted:#596359;--line:#c8cec5;--scale:1;background:var(--paper)}
 :root:fullscreen::backdrop{background:var(--paper)}
 *{box-sizing:border-box}
-body{margin:0 auto;width:min(100%,48rem);height:100vh;height:100dvh;padding:env(safe-area-inset-top) max(1rem,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(1rem,env(safe-area-inset-left));background:var(--paper);color:var(--ink);display:grid;grid-template-rows:auto minmax(0,1fr) auto;font:1rem/1.35 system-ui,sans-serif}
+body{margin:0 auto;width:min(100%,38rem);height:100vh;height:100dvh;padding:env(safe-area-inset-top) max(1rem,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(1rem,env(safe-area-inset-left));background:var(--paper);color:var(--ink);display:grid;grid-template-rows:auto minmax(0,1fr) auto;font:1rem/1.35 system-ui,sans-serif}
 a,button,summary{color:inherit}
 button,summary{font:inherit;min-width:44px;min-height:44px;background:transparent;border:0;border-radius:.35rem;cursor:pointer}
 button:disabled{opacity:.35;cursor:default}
@@ -95,33 +95,6 @@ nav{position:relative}
 .paper:has(.body)>.notes{margin-block-start:auto}
 .end-mark{flex:none;display:block;width:45%;height:auto;align-self:center;margin-block:.6em .2em}
 
-.columns-option{display:none}
-@media (min-width:60rem) {
-  .columns-option{display:flex}
-  html:not(.stacked) body{width:min(100%,70rem);padding-inline:2rem}
-  html:not(.stacked) .paper{--gutter:2.75rem}
-  /* Each block flows from right to left. The title and footnote rule
-     span the page, outside the two balanced columns of the main text. */
-  html:not(.stacked) .body,
-  html:not(.stacked) .notes{
-    column-count:2;
-    column-fill:balance;
-    column-gap:var(--gutter);
-    column-rule:1px solid var(--line);
-  }
-  html:not(.stacked) .notes::before {
-    column-span:all;
-    width:100%;
-    border-color:var(--line);
-    margin-block-end:.65rem;
-  }
-  html:not(.stacked) .paper p{orphans:2;widows:2}
-  html:not(.stacked) .body p:has([data-seif]){orphans:3}
-  html:not(.stacked) .subnotes hr{break-after:avoid-column}
-  html:not(.stacked) .end-mark{width:12rem}
-  html:not(.stacked) nav{width:min(100%,42rem);justify-self:center}
-}
-
 .kovets #running{display:block;padding:.6rem 0 0;height:2.1rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .kovets #running .sicha-title{font-size:1.13rem}
 .kovets #toc{width:min(27rem,calc(100% - 1.5rem))}
@@ -153,7 +126,7 @@ nav{position:relative}
 .kovets .body p.book-heading{
   font:700 .94em/1.26 "Times New Roman",serif;
   text-indent:0;text-align:center;text-align-last:center;text-wrap:balance;
-  column-span:all;break-after:avoid;
+  break-after:avoid;
 }
 .kovets .book-heading+.book-heading{margin-block-start:.2em;font-size:.81em}
 .kovets .book-heading b{font:inherit}

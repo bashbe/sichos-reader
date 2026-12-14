@@ -651,13 +651,8 @@ alignment.onchange = () => {
   document.documentElement.classList.toggle('justified',alignment.value==='justify');
   schedule();
 };
-// A worker can still serve the previous template during a rolling reload.
-byId('columns')?.addEventListener('change', event => {
-  document.documentElement.classList.toggle('stacked',event.target.value==='stacked');
-  schedule();
-});
 {
-  const columns=byId('columns'), zoom=byId('zoom');
+  const zoom=byId('zoom');
   function setZoom(percent) {
     const value=Math.max(60,Math.min(200,Math.round(percent)));
     size=value/100;
@@ -674,14 +669,12 @@ byId('columns')?.addEventListener('change', event => {
     if (saved) {
       if (Number.isFinite(saved.percent)) percent=saved.percent;
       alignment.value=saved.align;
-      columns.value=saved.columns;
-      document.documentElement.classList.toggle('stacked',columns.value==='stacked');
     }
   } catch { /* Storage may be disabled. */ }
   window.addEventListener('pagehide',()=>{
     try {
       sessionStorage.setItem('sichos-reading-preferences',JSON.stringify({
-        percent:Math.round(size*100),align:alignment.value,columns:columns.value
+        percent:Math.round(size*100),align:alignment.value
       }));
     } catch { /* Use defaults on the next visit. */ }
   });
