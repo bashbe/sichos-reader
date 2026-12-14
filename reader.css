@@ -6,7 +6,7 @@ a,button,summary{color:inherit}
 button,summary{font:inherit;min-width:44px;min-height:44px;background:transparent;border:0;border-radius:.35rem;cursor:pointer}
 button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:2px solid currentColor}
-#frame{position:relative;min-height:0;margin:.8rem 0 .25rem;touch-action:pan-y pinch-zoom}
+#frame{position:relative;min-height:0;margin:0 0 2px;touch-action:pan-y pinch-zoom}
 .paper{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:.55rem;overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin}
 #measure{visibility:hidden;pointer-events:none;overflow:hidden}
 /* A bottom-aligned overflowing flex item loses its first lines above scrollTop=0. */
@@ -132,8 +132,8 @@ nav{position:relative}
 .kovets .book-heading b{font:inherit}
 
 /* At 100%, keep the responsive column proportions, reduced by 8%. */
-.kovets .body{font-size:calc(min(6.542cqw,1.625rem) * .92 * var(--scale));line-height:1.32}
-.kovets .notes{font-size:calc(min(5.458cqw,1.25rem) * .92 * var(--scale));line-height:1.32}
+.kovets .body{font-size:calc(min(6.542cqw,1.625rem) * .92 * var(--scale) * var(--fit,1));line-height:1.32}
+.kovets .notes{font-size:calc(min(5.458cqw,1.25rem) * .92 * var(--scale) * var(--fit,1));line-height:1.32}
 .justified .kovets p.continued{text-align-last:justify;text-wrap:balance}
 .kovets .size{flex-wrap:wrap;margin-bottom:.5rem}
 .kovets .zoom{display:flex;align-items:center;border:1px solid var(--line);border-radius:.5rem}
@@ -144,8 +144,8 @@ nav{position:relative}
 /* Physical measures in the source are converted to em so zoom remains proportional. */
 .kovets .paper{--fronk:"Times New Roman",serif;--hadassah:"Times New Roman",serif}
 .kovets .body,.kovets .notes{font-family:var(--fronk)}
-.kovets .body{line-height:1.28}
-.kovets .notes{line-height:1.27}
+.kovets .body{line-height:calc(1.28 * var(--leading,1))}
+.kovets .notes{line-height:calc(1.27 * var(--leading,1))}
 .kovets .notes .note+.note{margin-block-start:0}
 .kovets .notes .opening-line{text-indent:1.27em}
 .kovets .body .opening-line{text-indent:2.2em}
@@ -183,7 +183,7 @@ nav{position:relative}
 .kovets #pagination{display:inline-block;direction:ltr;unicode-bidi:isolate}
 .kovets #print-label{font-size:.78rem}
 .kovets #counter:has(#print-label:not([hidden])) svg{display:none}
-.kovets nav{background:var(--paper);min-height:48px;z-index:2}
+.kovets nav{background:var(--paper);min-height:45px;z-index:2}
 @media(max-width:350px){.kovets #counter{font-size:.84rem}.kovets #print-label{font-size:.72rem}.kovets nav{gap:0}}
 
 .kovets .body.foreword .opening-line:first-child:has([data-seif]){text-indent:0}

@@ -290,10 +290,12 @@ function noteBlocks(ranges, measuring) {
   return primary+secondary+'</section>';
 }
 function content(p, measuring=false) {
+  // Keep the adjustment local to this page, both when measuring and displaying it.
+  const fit = p.fit ? ' style="--fit:'+p.fit+';--leading:'+p.leading+'"' : '';
   const body = passage(words,p.start,p.end);
-  let html = body ? '<div class="body '+record.style+'" dir="rtl" lang="'+(record.lang||'he')+'">'+body+'</div>' : '';
+  let html = body ? '<div class="body '+record.style+'"'+fit+' dir="rtl" lang="'+(record.lang||'he')+'">'+body+'</div>' : '';
   if (p.ranges.length) {
-    html += '<aside class="notes '+record.style+'" dir="rtl" lang="he" aria-label="Footnotes">';
+    html += '<aside class="notes '+record.style+'"'+fit+' dir="rtl" lang="he" aria-label="Footnotes">';
     html += noteBlocks(p.ranges,measuring);
     html += '</aside>';
   }
@@ -542,15 +544,41 @@ function balanceLast(p,carry) {
   return fits(right) && fullness(right)>fullness(last) ? left : p;
 }
 
+// Try a complete chapter ending before moving text to a nearly empty last
+// page. Cap both the font size change and the actual line height change at 5%.
+function fitEnding(start,carry) {
+  const full=layout(start,words.length,carry);
+  if (start<words.length) {
+    for (const key of endNotes) full.ranges.push(noteRange(key));
+  }
+  if (fits(full)) return full;
+  function candidate(step) {
+    const fit=1-step/200;
+    const height=1-Math.min(step,5)/100;
+    return {...full,fit,leading:height/fit};
+  }
+  const smallest=candidate(10);
+  if (!fits(smallest)) return null;
+  for (let step=1;step<10;step++) {
+    const trial=candidate(step);
+    if (fits(trial)) return trial;
+  }
+  return smallest;
+}
+
 function compose(start,carry) {
   let p=composeBody(start,carry,words.length);
-  if (p.end<words.length) return balanceLast(p,carry);
-  if (start<words.length && endNotes.length) {
+  if (p.end===words.length && start<words.length && endNotes.length) {
     const ranges=layout(start,p.end,carry).ranges;
     for (const key of endNotes) ranges.push(noteRange(key));
-    return packNotes({start,end:p.end,ranges});
+    p=packNotes({start,end:p.end,ranges});
   }
-  return p;
+  if (p.end===words.length && !p.pending?.length) return p;
+  if (words.length-p.end<=100 && endNotes.length<=8) {
+    const ending=fitEnding(start,carry);
+    if (ending) return ending;
+  }
+  return balanceLast(p,carry);
 }
 
 readSource(record.sections,record.notes);

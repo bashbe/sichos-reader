@@ -1,6 +1,6 @@
 /* English controls surround the right-to-left pages. */
 :root{--accent:#24554a}
-.facsimile #page:has(.cover-window){inset:-.36rem calc(6px - 1rem) 2px}
+.facsimile #page:has(.cover-window){inset:4px calc(6px - 1rem) 4px}
 .kovets .toc-row span:first-child{max-width:83%}
 .kovets .toc-row[aria-current]{color:var(--accent);font-weight:600}
 .kovets .sections summary{cursor:pointer;color:var(--accent)}
@@ -10,8 +10,8 @@
 .kovets .zoom button{font:500 1rem system-ui}
 .kovets nav{border-top:1px solid #e6e5dc}
 .kovets .body.yiddish,.kovets .notes.yiddish,.kovets .yiddish sup,.kovets .yiddish .sicha-source{font-family:"Times New Roman","Noto Serif Hebrew",serif}
-.kovets .body.yiddish{line-height:1.36}
-.kovets .notes.yiddish{line-height:1.34}
+.kovets .body.yiddish{line-height:calc(1.36 * var(--leading,1))}
+.kovets .notes.yiddish{line-height:calc(1.34 * var(--leading,1))}
 .kovets .yiddish .sicha-source{font-size:.86em}
 .kovets .body.yiddish .book-heading.main{font-size:1.3em}
 #state{direction:ltr}
@@ -23,7 +23,7 @@
 /* Equal side columns keep the title centered independently of the back link. */
 .kovets #running{
  display:grid;grid-template-columns:44px minmax(0,1fr) 44px;
- align-items:center;gap:.2rem;height:3.1rem;visibility:visible;padding:0;
+ align-items:center;gap:.2rem;height:max(44px,2.5rem);visibility:visible;padding:0;
 }
 #running .home{
  display:grid;place-items:center;width:44px;height:44px;
