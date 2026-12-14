@@ -616,13 +616,26 @@ function adjusted(p,step,heightStep=step<0 ? Math.max(-10,step*2) : step) {
   return {...p,fit,leading:(1+heightStep/200)/fit};
 }
 
-function grow(p) {
+function grow(p,lettersOnly=false) {
+  const lastLine=()=>measure.querySelector('.justified .body > p.continued:last-child');
+  if (lettersOnly && (!lastLine() || !shortContinuation(lastLine(),.35))) return;
   const paragraphs=()=>Array.from(measure.querySelectorAll('p'),lines);
   const original=paragraphs();
   function accepts(size,height) {
     if (!fits(adjusted(p,size,height))) return false;
     const trial=paragraphs();
     return trial.length===original.length && trial.every((count,i)=>count<=original[i]);
+  }
+  // On a full page, try the smallest font increase that brings another
+  // word onto a very short line. Keep the line height and page breaks.
+  if (lettersOnly) {
+    for (let step=1;step<=10;step++) {
+      if (accepts(step,0) && !shortContinuation(lastLine())) {
+        Object.assign(p,adjusted(p,step,0));
+        break;
+      }
+    }
+    return;
   }
   // First grow both to 5%. When another font step would wrap text or reach
   // the page edge, freeze the letters and use the remaining room up to 8%.
@@ -636,14 +649,16 @@ function display(p,footer) {
   if (p.displayReady) return content(p);
   measure.classList.toggle('with-notice',footer);
   if (!endsWithStars && p.end===words.length && p.start<p.end) p.ornament=fits({...p,ornament:true});
-  if (!p.fit && !p.noteFit && fits(p)) {
+  // A note call can be packed at exactly 100% without any compression.
+  if ((!p.fit || (p.fit===1 && p.leading===1)) && !p.noteFit && fits(p)) {
     const body=measure.querySelector('.body');
     const aside=measure.querySelector('.notes');
     const last=measure.lastElementChild;
     const free=body && aside
       ? parseFloat(getComputedStyle(aside).marginBlockStart)
       : measure.clientHeight-last.offsetTop-last.offsetHeight-parseFloat(getComputedStyle(last).marginBottom);
-    if (free>=parseFloat(getComputedStyle(body || aside).lineHeight)) grow(p);
+    if (free<parseFloat(getComputedStyle(body || aside).lineHeight)) grow(p,true);
+    else if (!p.fit) grow(p);
   }
   p.displayReady=true;
   return content(p);
