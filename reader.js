@@ -8,6 +8,7 @@ const bookId=new URLSearchParams(location.search).get('book') || 'example';
 function createComposer(record) {
 const notes = new Map();
 const sectionWords = new Map();
+let endsWithStars=false;
 let words = [], endNotes = [], noteLabels = new Set();
 const escapeText = text => text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
@@ -188,6 +189,14 @@ function readSource(sections, footnotes) {
   noteLabels = new Set(notes.keys());
   restoreCalls(paragraphs);
   words=tokenize(paragraphs);
+  // A short, numbered introduction ending in a colon acts as a title.
+  const introductions=new Set(sectionStarts.map(s=>s.index).filter(i=>{
+    const text=paragraphs[i]?.textContent.trim();
+    return text && text.length<=80 && text.endsWith(':');
+  }));
+  for (const word of words) word.keep=!!word.heading || introductions.has(word.paragraph);
+  const tail=paragraphs.at(-1)?.textContent.trim() || '';
+  endsWithStars=/^(?:[*∗⁎]\s*){3,}$/.test(tail);
   let printed=0,characters=0;
   for (const word of words) {
     while (printed+1<record.offsets.length && record.offsets[printed+1][1]<=characters) printed++;
@@ -291,14 +300,16 @@ function noteBlocks(ranges, measuring) {
 }
 function content(p, measuring=false) {
   // Keep the adjustment local to this page, both when measuring and displaying it.
-  const fit = p.fit ? ' style="--fit:'+p.fit+';--leading:'+p.leading+'"' : '';
+  const scale=(size,leading)=>size ? ' style="--fit:'+size+';--leading:'+leading+'"' : '';
+  const fit=scale(p.fit,p.leading);
+  const noteFit=p.noteFit ? scale(p.noteFit,1) : fit;
   const body = passage(words,p.start,p.end);
   let html = body ? '<div class="body '+record.style+'"'+fit+' dir="rtl" lang="'+(record.lang||'he')+'">'+body+'</div>' : '';
   if (body && p.ornament) {
     html += '<img class="end-mark" src="fleuron.svg" width="76" height="10" alt="">';
   }
   if (p.ranges.length) {
-    html += '<aside class="notes '+record.style+'"'+fit+' dir="rtl" lang="he" aria-label="Footnotes">';
+    html += '<aside class="notes '+record.style+'"'+noteFit+' dir="rtl" lang="he" aria-label="Footnotes">';
     html += noteBlocks(p.ranges,measuring);
     html += '</aside>';
   }
@@ -533,55 +544,106 @@ function fullness(p) {
   return [...measure.children].reduce((sum,block)=>sum+block.offsetHeight,0)/measure.clientHeight;
 }
 
-// Rebalance a short final page only when both sides still fit, including
-// all their notes. Never detach a call from its word.
-function balanceLast(p,carry) {
+// Keep a title with the first line that follows it. A separator at the
+// very end of a chapter has no following text and needs no special break.
+function keepTitle(p,carry) {
   const {start,end}=p;
-  if (end===words.length || end<=start+1 || words.length-end>100 || endNotes.length>8) return p;
-  function remainder(left) {
-    const right=layout(left.end,words.length,left.pending || []);
-    for (const key of endNotes) right.ranges.push(noteRange(key));
-    return right;
+  if (end===words.length || end===start || !words[end-1].keep) return p;
+  let cut=end, first=end;
+  while (cut>start && words[cut-1].keep) cut--;
+  while (first<words.length && words[first].keep) first++;
+  if (first===words.length) return p;
+  let stop=first+1;
+  while (stop<words.length && words[stop].paragraph===words[first].paragraph) stop++;
+  // Include a full line, not just an isolated word below the title.
+  for (let step=0;step<=10;step++) {
+    const endLine=longest(first,stop,i=>{
+      const sample=adjusted({start:first,end:i,ranges:[]},-step);
+      measure.innerHTML=content(sample,true);
+      return lines(measure.querySelector('p'))<=1;
+    });
+    if (endLine===first) break;
+    const trial=adjusted(layout(start,endLine,carry),-step);
+    if (fits(trial)) return trial;
   }
-  const last=remainder(p);
-  if (!fits(last) || fullness(last)>.42) return p;
-  const goal=Math.min(.72,(fullness(p)+fullness(last))*.54);
-  const limit=longest(start,end,i=>fullness(layout(start,i,carry))<=goal);
-  if (limit<=start || limit>=end) return p;
-  const left=composeBody(start,carry,limit);
-  if (left.end<=start || left.end>=end || fullness(left)<.32) return p;
-  const right=remainder(left);
-  return fits(right) && fullness(right)>fullness(last) ? left : p;
+  return cut>start ? composeTo(start,cut,carry) : p;
 }
 
-// Half-percent font steps. Leading is relative to the adjusted font,
-// so the actual line height also stays within 5% of the reader setting.
-function adjusted(p,step) {
+// A split may leave a single word of a note or subnote on the next page.
+// Try fitting that tail by changing only this page's notes, within 5%.
+function finishShortNote(p) {
+  const pending=p.pending?.[0], visible=p.ranges.at(-1);
+  if (!pending || !visible || visible.key!==pending.key || visible.end!==pending.start) return p;
+  const tokens=notes.get(pending.key);
+  const from=pending.start;
+  if (!from || tokens[from-1].subkey!==tokens[from].subkey) return p;
+  let end=from;
+  while (end<pending.end && tokens[end].subkey===tokens[from].subkey && end-from<3) end++;
+  if (end-from>2) return p;
+  const ranges=p.ranges.slice();
+  ranges[ranges.length-1]={...visible,end};
+  const rest=p.pending.slice(1);
+  if (end<pending.end) rest.unshift({...pending,start:end});
+  for (let step=1;step<=10;step++) {
+    const noteFit=1-step/200;
+    if (noteFit>=(p.fit || 1)) continue;
+    const trial={...p,ranges,pending:rest,noteFit};
+    if (fits(trial)) return trial;
+  }
+  // A page already tightened for this call may need the body to share
+  // the adjustment. Keep both within the same absolute 5% limit.
+  if (p.fit && p.fit<1) {
+    for (let step=1;step<=10;step++) {
+      const trial=adjusted({...p,ranges,pending:rest},-step);
+      if (trial.fit<p.fit && fits(trial)) return trial;
+    }
+  }
+  // Otherwise move a few words with the tail, keeping a line with the call.
+  const earlier=end-3;
+  if (earlier>visible.start && tokens[earlier].subkey===tokens[from].subkey &&
+      earlier>=Math.min(opening(visible,1,p).end,visible.start+4)) {
+    ranges[ranges.length-1]={...visible,end:earlier};
+    const trial={...p,ranges,pending:[{...pending,start:earlier},...p.pending.slice(1)]};
+    if (fits(trial)) return trial;
+  }
+  return p;
+}
+
+// Font and actual line height move together in half-percent steps. Leading
+// is a multiplier of the scaled font, so it must not compound the two values.
+function adjusted(p,step,heightStep=step<0 ? Math.max(-10,step*2) : step) {
   const fit=1+step/200;
-  const height=1+Math.max(-5,Math.min(step,5))/100;
-  return {...p,fit,leading:height/fit};
+  return {...p,fit,leading:(1+heightStep/200)/fit};
 }
 
-// Expand only after pagination. Measure on first view so this never changes
-// page breaks, note ranges or the time needed to count an entire book.
+function grow(p) {
+  const paragraphs=()=>Array.from(measure.querySelectorAll('p'),lines);
+  const original=paragraphs();
+  function accepts(size,height) {
+    if (!fits(adjusted(p,size,height))) return false;
+    const trial=paragraphs();
+    return trial.length===original.length && trial.every((count,i)=>count<=original[i]);
+  }
+  // First grow both to 5%. When another font step would wrap text or reach
+  // the page edge, freeze the letters and use the remaining room up to 8%.
+  const size=longest(0,10,n=>accepts(n,n));
+  const height=longest(size,16,n=>accepts(size,n));
+  if (height) Object.assign(p,adjusted(p,size,height));
+}
+
+// Compute optional adjustments on first view, without changing page breaks.
 function display(p,footer) {
   if (p.displayReady) return content(p);
   measure.classList.toggle('with-notice',footer);
-  // Add the ornament only if the final text and notes already fit with it.
-  // Optional enlargement may use any space left after that.
-  if (p.end===words.length && p.start<p.end) p.ornament=fits({...p,ornament:true});
-  if (!p.fit && fits(p)) {
+  if (!endsWithStars && p.end===words.length && p.start<p.end) p.ornament=fits({...p,ornament:true});
+  if (!p.fit && !p.noteFit && fits(p)) {
     const body=measure.querySelector('.body');
     const aside=measure.querySelector('.notes');
     const last=measure.lastElementChild;
-    // The flexible space is above pinned footnotes, otherwise at the bottom.
     const free=body && aside
       ? parseFloat(getComputedStyle(aside).marginBlockStart)
       : measure.clientHeight-last.offsetTop-last.offsetHeight-parseFloat(getComputedStyle(last).marginBottom);
-    if (free>=parseFloat(getComputedStyle(body || aside).lineHeight)) {
-      const step=longest(0,10,n=>fits(adjusted(p,n)));
-      if (step) Object.assign(p,adjusted(p,step));
-    }
+    if (free>=parseFloat(getComputedStyle(body || aside).lineHeight)) grow(p);
   }
   p.displayReady=true;
   return content(p);
@@ -605,7 +667,7 @@ function fitEnding(start,carry) {
 }
 
 function compose(start,carry) {
-  let p=composeBody(start,carry,words.length);
+  let p=keepTitle(composeBody(start,carry,words.length),carry);
   if (p.end===words.length && start<words.length && endNotes.length) {
     const ranges=layout(start,p.end,carry).ranges;
     for (const key of endNotes) ranges.push(noteRange(key));
@@ -616,7 +678,7 @@ function compose(start,carry) {
     const ending=fitEnding(start,carry);
     if (ending) return ending;
   }
-  return balanceLast(p,carry);
+  return finishShortNote(p);
 }
 
 // On a short continuation, justification would stretch a few words across
