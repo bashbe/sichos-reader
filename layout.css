@@ -2,18 +2,13 @@
 :root{--accent:#24554a}
 .facsimile #page:has(.cover-window){inset:4px calc(6px - 1rem) 4px}
 .kovets .toc-row span:first-child{max-width:83%}
-.kovets .toc-row[aria-current]{color:var(--accent);font-weight:600}
+.kovets .toc-row[aria-current]{color:var(--accent);font-family:"VTHadassah","Times New Roman",serif;font-weight:700}
 .kovets .sections summary{cursor:pointer;color:var(--accent)}
 .kovets #settings summary{font:600 1.12rem/1 Georgia,serif}
 .kovets #settings summary span{font-size:.82em}
 .kovets .settings-panel{font-size:.94rem}
 .kovets .zoom button{font:500 1rem system-ui}
 .kovets nav{border-top:1px solid #e6e5dc}
-.kovets .body.yiddish,.kovets .notes.yiddish,.kovets .yiddish sup,.kovets .yiddish .sicha-source{font-family:"Times New Roman","Noto Serif Hebrew",serif}
-.kovets .body.yiddish{line-height:calc(1.36 * var(--leading,1))}
-.kovets .notes.yiddish{line-height:calc(1.34 * var(--leading,1))}
-.kovets .yiddish .sicha-source{font-size:.86em}
-.kovets .body.yiddish .book-heading.main{font-size:1.3em}
 #state{direction:ltr}
 #state[hidden]{display:none}
 @media(max-width:420px){.kovets .settings-panel{font-size:.85rem;padding:.7rem}.kovets .size button{min-width:36px}}
@@ -51,9 +46,27 @@
 #running.opening-page .triptych b{visibility:hidden}
 .kovets #toc{direction:rtl}
 .kovets #toc-title{font:700 1.28rem/1.26 "VTHadassah","Times New Roman",serif}
-.kovets .toc-row{font:400 1.15rem/1.25 "VTHadassah","Times New Roman",serif;text-align:right}
+/* The regular Hadassah subset lacks final pe and tsadi. */
+.kovets .toc-row{font:400 1.1rem/1.32 "Heilig","Times New Roman",serif;text-align:right}
 .kovets .toc-row bdi{direction:ltr;font:400 .92rem/1.3 system-ui}
 .kovets .sections summary,.kovets .book-tools{font:400 1rem/1.3 system-ui}
 @media(max-width:440px){
  .kovets #running .sicha-title:not(.triptych){font-size:clamp(.88rem,3.8vw,1rem)}
 }
+
+/* Faces recovered from the printed Chanukah edition. */
+@font-face{font-family:"LS Heilig";src:url("fonts/LS-Heilig.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"LS Meilig";src:url("fonts/LS-Meilig.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"LS Narkis";src:url("fonts/LS-VTNarkis.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"LS Narkis";font-weight:700;src:url("fonts/LS-VTNarkis-Bold.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"LS Fronk";font-weight:700;src:url("fonts/LS-Fronk-Bold.woff2") format("woff2");font-display:swap}
+.kovets .body.yiddish,.kovets .notes.yiddish{font-family:"LS Heilig","Heilig",serif}
+.kovets .body.yiddish{line-height:calc(1.33 * var(--leading,1))}
+.kovets .notes.yiddish{line-height:calc(1.32 * var(--leading,1))}
+.kovets .body.yiddish .opening-line,.kovets .notes.yiddish .opening-line{text-indent:1.28em}
+.kovets .paper .yiddish .lightface,.kovets .yiddish .sicha-source{
+ font-family:"LS Meilig","LS Heilig",serif;font-size:1.01em
+}
+.kovets .yiddish .sicha-source{font-size:.84em;line-height:1.38}
+.kovets .body.yiddish .book-heading.main{font:700 1.76em/1.15 "LS Narkis",serif}
+.kovets .yiddish sup{font:700 .74em/0 "LS Fronk","LS Heilig",serif}

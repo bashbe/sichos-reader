@@ -2,23 +2,34 @@
 
 A single-column reader for Hebrew and Yiddish texts, built with HTML, CSS and JavaScript. The controls are in English and the table of contents is in Hebrew. Text and footnotes reflow when you change the text size or resize the window.
 
+## Included readings
+
+| Reading | Text and footnotes | Source PDF |
+| --- | --- | --- |
+| Chanukah, Likkutei Sichos vol. 25 · Yiddish, 8 sections | [chanukah.json](books/chanukah.json) | [Chanukah](books/chanukah.pdf) |
+| Hei Teves 5747 · Complete Hebrew collection | [teves.json](books/teves.json) | [Hei Teves](books/original.pdf) |
+
+Both readings appear in the library. Their covers, original PDF files and font subsets are bundled with the reader. Open **Aa** to view the source PDF at the current passage.
+
 ## Run locally
 
 From the repository root, run `python -m http.server 8000` and open [the library](http://localhost:8000/). Use the local server so the browser can load the JSON files. No build step is required.
 
+Open [Chanukah](http://localhost:8000/read.html?book=chanukah) or [Hei Teves](http://localhost:8000/read.html?book=teves) directly while the server is running.
+
 ## Add a text
 
-1. Copy [books/example.json](books/example.json) to `books/chanukah.json`. Save it as UTF-8.
+1. Copy [books/example.json](books/example.json) to `books/my-book.json`. Save it as UTF-8.
 2. Replace the sample text with your own. This is a complete example with one section and one footnote.
 
 ```json
 {
-  "title": "Chanukah",
+  "title": "My book",
   "chapters": [
     {
-      "title": "Chanukah",
-      "tocTitle": "חנוכה",
-      "running": ["לקוטי", "חנוכה", "שיחות"],
+      "title": "My book",
+      "tocTitle": "לימוד",
+      "running": ["לקוטי", "לימוד", "שיחות"],
       "sections": [
         {
           "html": "<p>א. טקסט לדוגמה<sup>1</sup>.</p>"
@@ -36,14 +47,14 @@ From the repository root, run `python -m http.server 8000` and open [the library
 
 ```json
 {
-  "id": "chanukah",
-  "title": "Chanukah",
-  "edition": "Likkutei Sichos · Vol. 25",
+  "id": "my-book",
+  "title": "My book",
+  "edition": "Study edition",
   "info": "Sample text"
 }
 ```
 
-4. Refresh the library or [open the new text](http://localhost:8000/read.html?book=chanukah). Select the raised number to check the footnote.
+4. Refresh the library or [open the new text](http://localhost:8000/read.html?book=my-book). Select the raised number to check the footnote.
 
 ## Data format
 
@@ -56,4 +67,4 @@ From the repository root, run `python -m http.server 8000` and open [the library
 - **Yiddish** chapters can use `"lang": "yi"` and `"style": "yiddish"`.
 - **Optional files** go in `books/`. Add `"cover": "books/chanukah.png"` to the library entry and `"pdf": "books/chanukah.pdf"` to the book object. Set each chapter’s `page` to its starting PDF page, counting from 1. Use a unique number for every chapter.
 
-The repository includes an original sample and uses system fonts. The demo books, PDFs and embedded fonts are distributed separately.
+[books/example.json](books/example.json) is a starter template. It stays outside the library until you add an entry for it.
