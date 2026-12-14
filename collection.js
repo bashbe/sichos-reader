@@ -152,7 +152,7 @@ function createCollection(data, bookId) {
         page.replaceChildren(windowEl);
       } else page.replaceChildren(img);
     } else {
-      page.innerHTML=c.engine.display(c.pages[n],footer);
+      c.engine.render(c.pages[n],footer);
     }
     page.scrollTop=0;
     byId('state').hidden=true;
@@ -258,7 +258,7 @@ function createCollection(data, bookId) {
       getComputedStyle(document.documentElement).fontSize,size].join('|');
     if (key===previousLayout) return;
     previousLayout=key;
-    cacheKey='sichos.v4.'+bookId+'.'+key;
+    cacheKey='sichos.v5.'+bookId+'.'+key;
     cached=[];
     try {
       const counts=JSON.parse(localStorage.getItem(cacheKey));

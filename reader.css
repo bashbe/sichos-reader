@@ -133,8 +133,8 @@ nav{position:relative}
 
 /* At 100%, keep the responsive column proportions, reduced by 8%. */
 .kovets .body{font-size:calc(min(6.542cqw,1.625rem) * .92 * var(--scale) * var(--fit,1));line-height:1.32}
-.kovets .notes{font-size:calc(min(5.458cqw,1.25rem) * .92 * var(--scale) * var(--fit,1));line-height:1.32}
-.justified .kovets p.continued{text-align-last:justify;text-wrap:balance}
+.kovets .notes{font-size:calc(min(6.542cqw,1.625rem) * .92 * var(--scale) * var(--fit,1) * .79);line-height:1.32}
+.justified .kovets p.continued.fill-line{text-align-last:justify}
 .kovets .size{flex-wrap:wrap;margin-bottom:.5rem}
 .kovets .zoom{display:flex;align-items:center;border:1px solid var(--line);border-radius:.5rem}
 .kovets .zoom button{font-size:1.25rem}

@@ -294,15 +294,13 @@ function content(p, measuring=false) {
   const fit = p.fit ? ' style="--fit:'+p.fit+';--leading:'+p.leading+'"' : '';
   const body = passage(words,p.start,p.end);
   let html = body ? '<div class="body '+record.style+'"'+fit+' dir="rtl" lang="'+(record.lang||'he')+'">'+body+'</div>' : '';
+  if (body && p.ornament) {
+    html += '<img class="end-mark" src="fleuron.svg" width="76" height="10" alt="">';
+  }
   if (p.ranges.length) {
     html += '<aside class="notes '+record.style+'"'+fit+' dir="rtl" lang="he" aria-label="Footnotes">';
     html += noteBlocks(p.ranges,measuring);
     html += '</aside>';
-  }
-  const lastNote=p.ranges.at(-1);
-  if (p.end===words.length && !p.more && (!endNotes.length || lastNote?.key===endNotes.at(-1)) &&
-      (!lastNote || lastNote.end===notes.get(lastNote.key).length)) {
-    html += '<img class="end-mark" src="fleuron.svg" width="76" height="10" alt="">';
   }
   return html;
 }
@@ -338,29 +336,28 @@ function noteLines(r) {
   const aside=measure.querySelector('.notes');
   return [...aside.querySelectorAll('p')].reduce((sum,p)=>sum+lines(p),0);
 }
-function opening(r) {
-  const count=longest(r.start,r.end,end=>noteLines(noteRange(r.key,r.start,end))<=2);
+function opening(r,lineCount=2,scale={}) {
+  const count=longest(r.start,r.end,end=>noteLines(noteRange(r.key,r.start,end),scale)<=lineCount);
   return noteRange(r.key,r.start,Math.max(r.start+1,count));
 }
 
 // Only the last visible note may be split. Later notes wait in a queue,
 // independently of the body cursor (several calls may share one word).
-function packNotes(p) {
+function packNotes(p,allowSingleLine=false) {
   if (fits(p)) return p;
   const ranges=p.ranges;
-  const prefix=n=>({...p,ranges:ranges.slice(0,n),more:n<ranges.length});
+  const prefix=n=>({...p,ranges:ranges.slice(0,n)});
   const count=longest(0,ranges.length,n=>fits(prefix(n)));
   const result=prefix(count);
   const r=ranges[count];
   if (!r) return result;
   const tryEnd=end=>{
     result.ranges[count]=noteRange(r.key,r.start,end);
-    result.more=count+1<ranges.length || end<r.end;
     return fits(result);
   };
   let cut=longest(r.start,r.end,tryEnd);
   const empty=p.start===p.end && count===0;
-  if (cut>r.start && cut<r.end) {
+  if (!allowSingleLine && cut>r.start && cut<r.end) {
     // Leave two lines on both pages when possible, keeping short notes whole.
     const head=opening(r).end;
     if (cut<head && !empty) cut=r.start;
@@ -376,7 +373,6 @@ function packNotes(p) {
   if (cut>r.start) result.ranges.push(noteRange(r.key,r.start,cut));
   result.pending=ranges.slice(count+1);
   if (cut<r.end) result.pending.unshift(noteRange(r.key,cut,r.end));
-  result.more=result.pending.length>0;
   return result;
 }
 
@@ -398,7 +394,7 @@ function composeTo(start,limit,carry) {
       minimum[minimum.length-1]=opening(minimum.at(-1));
       let stop=end;
       while(stop<limit && !words[stop].newNotes.length && stop<end+36) stop++;
-      const extra=longest(end,stop,i=>fits({start,end:i,ranges:minimum,more:true}));
+      const extra=longest(end,stop,i=>fits({start,end:i,ranges:minimum}));
       if (extra>end) {
         const candidate=packNotes(layout(start,extra,carry));
         if (candidate.ranges.at(-1)?.key===key) return candidate;
@@ -413,20 +409,20 @@ function composeTo(start,limit,carry) {
   const index=newCall ? full.ranges.length : 0;
   if (!newCall) minimum.length=1;
   for (let i=index;i<minimum.length;i++) minimum[i]=opening(minimum[i]);
-  if (!fits({...next,ranges:minimum,more:true})) {
+  if (!fits({...next,ranges:minimum})) {
     if (end>start) return full;
     if (carry.length) return packNotes(full);
     return packNotes(next);
   }
   let stop=end+1;
   while (stop<limit && !words[stop].newNotes.length) stop++;
-  const available=longest(end,stop,i=>fits({start,end:i,ranges:minimum,more:true}));
+  const available=longest(end,stop,i=>fits({start,end:i,ranges:minimum}));
   // A continuation should not monopolise a whole page, nor should it be
   // reduced to two lines on every page of a long passage without calls.
   let target=available;
   if (!newCall) {
     target=longest(end,available,i=>{
-      fits({start,end:i,ranges:minimum,more:true});
+      fits({start,end:i,ranges:minimum});
       return measure.querySelector('.body').offsetHeight<=measure.clientHeight*.55;
     });
   }
@@ -436,27 +432,30 @@ function composeTo(start,limit,carry) {
 }
 
 function paragraphLines(start,end) {
-  measure.innerHTML=content({start,end,ranges:[],more:true},true);
+  measure.innerHTML=content({start,end,ranges:[]},true);
   return lines(measure.querySelector('.body p:last-child'));
 }
 
 // A note on the next word can stop a page after just one or two words
 // on the final line. Check their natural width before stretching that line.
-function shortContinuation(paragraph) {
+function shortContinuation(paragraph,minimum=.6) {
   paragraph.style.textAlignLast='start';
   const range=document.createRange();
   range.selectNodeContents(paragraph);
   const fragments=[...range.getClientRects()];
-  const last=fragments.at(-1);
+  // Some fonts extend into the next line box. Group by baseline vicinity
+  // instead of treating overlapping rectangles as a single line.
+  const baseline=Math.max(...fragments.map(r=>r.bottom));
+  const tolerance=parseFloat(getComputedStyle(paragraph).lineHeight)*.55;
   const column=[...paragraph.getClientRects()].at(-1);
   paragraph.style.removeProperty('text-align-last');
-  if (!last || !column) return false;
-  const line=fragments.filter(r=>r.bottom>last.top && r.top<last.bottom &&
+  if (!fragments.length || !column) return false;
+  const line=fragments.filter(r=>baseline-r.bottom<tolerance &&
     r.left>=column.left-1 && r.left<column.right);
-  return line.length>0 && Math.min(...line.map(r=>r.left))-column.left>column.width*.4;
+  return line.length>0 && Math.min(...line.map(r=>r.left))-column.left>column.width*(1-minimum);
 }
 
-// Prefer a full paragraph and a substantial section opening over a lone line.
+// Prefer a complete paragraph when it avoids an isolated line.
 // Each retry strictly shortens the page. A cramped viewport must still advance.
 function betterBreak(p) {
   const {start,end}=p;
@@ -466,13 +465,6 @@ function betterBreak(p) {
   const last=body.lastElementChild;
   let first=end-1;
   while (first>start && words[first-1].paragraph===words[end-1].paragraph) first--;
-  const section=[...body.querySelectorAll('[data-seif]')].at(-1);
-  if (section) {
-    const opening=section.closest('p');
-    const index=sectionWords.get(section.dataset.seif);
-    const after=[...body.children].slice([...body.children].indexOf(opening));
-    if (index>start && after.reduce((n,paragraph)=>n+lines(paragraph),0)<3) return index;
-  }
   const height=lines(last);
   if (words[end].paragraphStart) return end;
   if (height<2 && first>start) return first;
@@ -498,22 +490,40 @@ function betterBreak(p) {
   return stop>start ? stop : end;
 }
 
+// When the next word brings in a note, try a complete first line of that
+// note before backing up to an earlier break. Never displace an earlier note.
+function fitNextCall(p,carry,stop) {
+  const {start,end}=p;
+  if (end<=start || end>=stop || !words[end].newNotes.length || words[end].paragraphStart) return null;
+  fits(p);
+  const last=measure.querySelector('.body p:last-child');
+  if (!last?.classList.contains('continued') || !shortContinuation(last,.8)) return null;
+  const next=layout(start,end+1,carry);
+  const note=next.ranges.at(-1);
+  let limit=end+1;
+  while (limit<stop && !words[limit].newNotes.length && !words[limit].paragraphStart) limit++;
+  for (let step=0;step<=10;step++) {
+    const trial=adjusted(next,-step);
+    const ranges=trial.ranges.slice();
+    ranges[ranges.length-1]=opening(note,1,trial);
+    if (!fits({...trial,ranges})) continue;
+    const target=longest(end+1,limit,i=>fits({...trial,end:i,ranges}));
+    const packed=packNotes({...trial,end:target},true);
+    if (packed.ranges.at(-1)?.key===note.key && packed.ranges.at(-1).end>=ranges.at(-1).end) return packed;
+  }
+  return null;
+}
+
 function composeBody(start,carry,stop) {
   let p=composeTo(start,stop,carry);
+  const withCall=fitNextCall(p,carry,stop);
+  if (withCall) return withCall;
   for (let retry=0;retry<4;retry++) {
     const limit=betterBreak(p);
     if (limit>=p.end || limit<=start) break;
     const shorter=composeTo(start,limit,carry);
     if (shorter.end<=start || (fullness(shorter)<.32 && fullness(p)>.65)) break;
     p=shorter;
-  }
-  if (carry.length && p.end>start && p.end<words.length) {
-    fits(p);
-    const body=measure.querySelector('.body');
-    if (lines(body)<3) {
-      const alone=packNotes(layout(start,start,carry));
-      if (fullness(alone)>.65) return alone;
-    }
   }
   return p;
 }
@@ -524,7 +534,7 @@ function fullness(p) {
 }
 
 // Rebalance a short final page only when both sides still fit, including
-// the notes and the closing ornament. Never detach a call from its word.
+// all their notes. Never detach a call from its word.
 function balanceLast(p,carry) {
   const {start,end}=p;
   if (end===words.length || end<=start+1 || words.length-end>100 || endNotes.length>8) return p;
@@ -555,23 +565,25 @@ function adjusted(p,step) {
 // Expand only after pagination. Measure on first view so this never changes
 // page breaks, note ranges or the time needed to count an entire book.
 function display(p,footer) {
-  if (!p.fit && !p.growthChecked) {
-    measure.classList.toggle('with-notice',footer);
-    p.growthChecked=true;
-    if (fits(p)) {
-      const body=measure.querySelector('.body');
-      const aside=measure.querySelector('.notes');
-      const last=measure.lastElementChild;
-      // The flexible space is above pinned footnotes, otherwise at the bottom.
-      const free=body && aside
-        ? aside.offsetTop-body.offsetTop-body.offsetHeight-parseFloat(getComputedStyle(measure).rowGap)
-        : measure.clientHeight-last.offsetTop-last.offsetHeight-parseFloat(getComputedStyle(last).marginBottom);
-      if (free>=parseFloat(getComputedStyle(body || aside).lineHeight)) {
-        const step=longest(0,10,n=>fits(adjusted(p,n)));
-        if (step) Object.assign(p,adjusted(p,step));
-      }
+  if (p.displayReady) return content(p);
+  measure.classList.toggle('with-notice',footer);
+  // Add the ornament only if the final text and notes already fit with it.
+  // Optional enlargement may use any space left after that.
+  if (p.end===words.length && p.start<p.end) p.ornament=fits({...p,ornament:true});
+  if (!p.fit && fits(p)) {
+    const body=measure.querySelector('.body');
+    const aside=measure.querySelector('.notes');
+    const last=measure.lastElementChild;
+    // The flexible space is above pinned footnotes, otherwise at the bottom.
+    const free=body && aside
+      ? parseFloat(getComputedStyle(aside).marginBlockStart)
+      : measure.clientHeight-last.offsetTop-last.offsetHeight-parseFloat(getComputedStyle(last).marginBottom);
+    if (free>=parseFloat(getComputedStyle(body || aside).lineHeight)) {
+      const step=longest(0,10,n=>fits(adjusted(p,n)));
+      if (step) Object.assign(p,adjusted(p,step));
     }
   }
+  p.displayReady=true;
   return content(p);
 }
 
@@ -597,7 +609,7 @@ function compose(start,carry) {
   if (p.end===words.length && start<words.length && endNotes.length) {
     const ranges=layout(start,p.end,carry).ranges;
     for (const key of endNotes) ranges.push(noteRange(key));
-    p=packNotes({start,end:p.end,ranges});
+    p=packNotes({start,end:p.end,ranges,fit:p.fit,leading:p.leading},!!p.fit);
   }
   if (p.end===words.length && !p.pending?.length) return p;
   if (words.length-p.end<=100 && endNotes.length<=8) {
@@ -607,8 +619,16 @@ function compose(start,carry) {
   return balanceLast(p,carry);
 }
 
+// On a short continuation, justification would stretch a few words across
+// the whole column. Recheck after growth and include split footnotes.
+function render(p,footer) {
+  page.innerHTML=display(p,footer);
+  for (const paragraph of page.querySelectorAll('.justified p.continued')) {
+    if (!shortContinuation(paragraph,.75)) paragraph.classList.add('fill-line');
+  }
+}
 readSource(record.sections,record.notes);
-return {words,notes,sectionWords,endNotes,compose,content,display};
+return {words,notes,sectionWords,endNotes,compose,content,render};
 }
 
 function remember(p) {
