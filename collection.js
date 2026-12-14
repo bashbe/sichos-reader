@@ -1,0 +1,284 @@
+'use strict';
+
+// Compose the open passage first. The remaining chapters are measured in
+// reading order, in small batches, using exactly the same fonts and margins.
+function createCollection(data, bookId) {
+  const chapters=data.chapters;
+  if (!chapters?.length) throw Error('No chapters in this book');
+  const records={}, links=[], toc=byId('toc-rows');
+  toc.replaceChildren();
+  byId('toc-title').textContent=data.title;
+  for (const a of document.querySelectorAll('a.source')) a.hidden=!data.pdf;
+  for(const [i,c] of chapters.entries()) {
+    c.page??=i+1;
+    if(!Number.isInteger(c.page)||c.page<1||records[c.page]) throw Error('Invalid or duplicate chapter page');
+    c.image=Boolean(c.src);
+    c.style=['sicha','maamar','heilig','yiddish','foreword','narrow'].includes(c.style)?c.style:'sicha';
+    c.lang=c.lang==='yi'?'yi':'he';
+    c.offsets??=[[c.page,0]];
+    c.notes??=[];
+    c.title??=data.title;
+    c.url='?book='+bookId+'&p='+c.page;
+    if(!c.image) {
+      if(!c.sections?.length) throw Error('Empty chapter '+c.page);
+      c.sections.forEach((s,j)=>{s.ordinal=j+1;s.label??='Section '+(j+1);});
+      for (const note of c.notes) {
+        note.label=String(note.label);
+        if (!/^(?:\*|\*?\d+\*?)$/.test(note.label)) throw Error('Invalid note label');
+      }
+    }
+    records[c.page]=c;
+    const link=document.createElement('a');
+    link.className='toc-row';
+    link.dataset.part=c.page;
+    link.href=c.url;
+    link.innerHTML='<span></span><span class="leader"></span><bdi>…</bdi>';
+    link.firstChild.textContent=c.title;
+    toc.append(link);
+    links.push(link);
+  }
+  const hasFooter=(c,n)=>Boolean(c.unreviewed && (n>0 || c.continued));
+  const currentPart=()=>Number(new URLSearchParams(location.search).get('p'))||chapters[0].page;
+  let index=Math.max(0,chapters.findIndex(c=>c.page===currentPart()));
+  let local=0, pending=location.hash==='#fin' ? 'last' : 0;
+  let ready=false, revision=0, timeout, previousLayout;
+  const active=()=>chapters[index];
+  let cacheKey, cached;
+  function refreshNumbers() {
+    if (!cached || chapters.some(c=>!c.complete)) return;
+    try {
+      localStorage.setItem(cacheKey,JSON.stringify(chapters.map(c=>c.pages.length)));
+    } catch { /* Optional, used to avoid waiting on a second visit. */ }
+  }
+
+  function updateCounter() {
+    let offset=0;
+    for (const [i,c] of chapters.entries()) {
+      c.first=offset===null ? null : offset+1;
+      const label=links[i].querySelector('bdi');
+      const value=String(c.first ?? '…');
+      if (label.textContent!==value) label.textContent=value;
+      const count=c.complete ? c.pages.length : cached[i];
+      offset=offset!==null && count ? offset+count : null;
+    }
+    const c=active();
+    const number=c.first===null || pending!==null ? null : c.first+local;
+    const digital=number!==null && offset!==null;
+    const source=(pending===null && !c.image && c.engine?.words[c.pages[local]?.start]?.printedPage) || c.page;
+    const value=digital ? number+' / '+offset : '…';
+    byId('print-label').hidden=true;
+    counter.dataset.ready=String(digital);
+    counter.setAttribute('aria-busy',String(!digital));
+    if (data.pdf) for (const a of document.querySelectorAll('a.source')) a.href=data.pdf+'#page='+source;
+    if (byId('pagination').textContent!==value) {
+      byId('pagination').textContent=value;
+      const status=digital ? 'Page '+number+' of '+offset : 'Preparing pages';
+      byId('page-status').textContent=status;
+      counter.setAttribute('aria-label',status+' · Contents');
+    }
+    if (!c.engine) return;
+    for (const button of byId('toc-rows').querySelectorAll('button[data-section]')) {
+      const n=c.pages.findIndex(p=>contains(p,{word:c.engine.sectionWords.get(button.dataset.section)}));
+      button.querySelector('bdi').textContent=n<0 || c.first===null ? '…' : c.first+n;
+    }
+  }
+
+  function buttons() {
+    const c=active();
+    byId('prev').disabled=pending!==null || (index===0 && local===0);
+    byId('next').disabled=pending!==null || (local===c.pages.length-1 && (!c.complete || index===chapters.length-1));
+  }
+
+  function selectChapter() {
+    const c=active();
+    document.body.classList.toggle('facsimile',c.image);
+    document.querySelector('.sicha-title').textContent=c.title;
+    document.title=c.title+' · Sichos Reader';
+    if (data.pdf) for (const a of document.querySelectorAll('a.source')) a.href=data.pdf+'#page='+c.page;
+    for (const a of links) a.removeAttribute('aria-current');
+    links[index].setAttribute('aria-current','page');
+    byId('toc-rows').querySelector('.sections')?.remove();
+    const sections=records[c.page]?.sections;
+    if (!sections || sections.length<2) return;
+    const details=document.createElement('details');
+    details.className='sections';
+    details.innerHTML='<summary>Sections</summary>';
+    for (const section of sections) {
+      const button=document.createElement('button');
+      button.dataset.section='seif-'+section.ordinal;
+      button.className='toc-row';
+      button.innerHTML='<span></span><span class="leader"></span><bdi></bdi>';
+      button.firstChild.textContent=section.label;
+      details.append(button);
+    }
+    details.open=chapters.length===1;
+    links[index].after(details);
+  }
+
+  function showPage(n) {
+    const c=active();
+    pending=null;
+    local=n;
+    byId('running').classList.toggle('opening-page',n===0);
+    const footer=hasFooter(c,n);
+    byId('notice').hidden=!footer;
+    page.classList.toggle('with-notice',footer);
+    if (c.image) {
+      const img=new Image();
+      img.src=c.src;
+      img.alt=c.title;
+      img.className='sheet';
+      if(c.cover) {
+        const windowEl=document.createElement('div');
+        windowEl.className='cover-window';
+        windowEl.append(img);
+        page.replaceChildren(windowEl);
+      } else page.replaceChildren(img);
+    } else {
+      page.innerHTML=c.engine.content(c.pages[n]);
+    }
+    page.scrollTop=0;
+    byId('state').hidden=true;
+    buttons();
+    updateCounter();
+  }
+
+  function reveal() {
+    if (pending===null) return;
+    const c=active();
+    let target=pending;
+    if (target==='last') target=c.complete ? c.pages.length-1 : -1;
+    else if (typeof target==='object') target=c.pages.findIndex(p=>contains(p,pending));
+    if (target>=0 && target<c.pages.length) showPage(target);
+    else if (c.complete) showPage(c.pages.length-1);
+  }
+
+  function move(i,target=0,historyMode='replaceState') {
+    if (!ready || !chapters[i]) return;
+    index=i;
+    local=0;
+    pending=target;
+    if (historyMode) history[historyMode](null,'',active().url);
+    selectChapter();
+    byId('state').hidden=false;
+    buttons();
+    reveal();
+    if (pending!==null) updateCounter();
+  }
+
+  function turn(delta) {
+    if (!ready || pending!==null) return;
+    const c=active();
+    if (local+delta<0) move(index-1,'last');
+    else if (local+delta<c.pages.length) showPage(local+delta);
+    else if (c.complete) move(index+1);
+  }
+
+  function select(event) {
+    const link=event.target.closest('a[data-part]');
+    if (link && (event.ctrlKey || event.metaKey || event.shiftKey || !ready)) return;
+    const button=event.target.closest('button[data-section]');
+    if (!link && !button) return;
+    event.preventDefault();
+    byId('toc').close();
+    if (link) move(links.indexOf(link),0,'pushState');
+    else {
+      active().engine ??= createComposer(records[active().page]);
+      move(index,{word:active().engine.sectionWords.get(button.dataset.section)});
+    }
+  }
+
+  function followNote(key) {
+    const n=active().pages.findIndex(p=>p.ranges.some(r=>r.key===key && r.start===0));
+    if (n<0) return;
+    if (n!==local) showPage(n);
+    byId('note-'+key)?.focus();
+  }
+
+  function buildOne(c) {
+    if (!c.engine) c.engine=createComposer(records[c.page]);
+    measure.classList.toggle('with-notice',hasFooter(c,c.pages.length));
+    const p=c.engine.compose(c.pages.at(-1)?.end || 0,c.carry);
+    c.carry=p.pending || [];
+    delete p.pending;
+    c.pages.push(p);
+    c.complete=p.end===c.engine.words.length && !c.carry.length;
+  }
+
+  function batch(version) {
+    if (version!==revision) return;
+    try {
+      const start=performance.now();
+      do {
+        const c=active().complete ? chapters.find(item=>!item.complete) : active();
+        if (!c) {
+          measure.replaceChildren();
+          refreshNumbers();
+          updateCounter();
+          return;
+        }
+        buildOne(c);
+        if (c===active()) {
+          reveal();
+          buttons();
+        }
+        if (c.complete) updateCounter();
+      } while (performance.now()-start<20);
+      setTimeout(()=>batch(version),0);
+    } catch (error) {
+      console.error(error);
+      ready=false;
+      previousLayout=null;
+      byId('state').hidden=false;
+      byId('state').querySelector('span').textContent='Could not prepare pages. ';
+      byId('retry').hidden=false;
+    }
+  }
+
+  function layout() {
+    if (!ready || !frame.clientWidth || !frame.clientHeight) return;
+    const key=[frame.clientWidth,frame.clientHeight,document.documentElement.className,
+      getComputedStyle(document.documentElement).fontSize,size].join('|');
+    if (key===previousLayout) return;
+    previousLayout=key;
+    cacheKey='sichos.v1.'+bookId+'.'+key;
+    cached=[];
+    try {
+      const counts=JSON.parse(localStorage.getItem(cacheKey));
+      if (Array.isArray(counts) && counts.length===chapters.length && counts.every(n=>Number.isInteger(n) && n>0)) cached=counts;
+    } catch { /* The printed counter remains available without storage. */ }
+    if (pending===null) pending=active().image ? 0 : remember(active().pages[local]);
+    for (const c of chapters) {
+      c.pages=c.image ? [null] : [];
+      c.complete=c.image;
+      c.carry=[];
+    }
+    local=0;
+    buttons();
+    reveal();
+    updateCounter();
+    batch(++revision);
+  }
+
+  function schedule() {
+    if (!ready) return;
+    clearTimeout(timeout);
+    timeout=setTimeout(layout,80);
+  }
+
+  function start() {
+    ready=true;
+    if(!active().image) byId('state').hidden=false;
+    selectChapter();
+    layout();
+  }
+
+  page.addEventListener('click',event=>{
+    if (event.target.matches('.sheet')) turn(1);
+  });
+  window.addEventListener('popstate',()=>{
+    const dest=chapters.findIndex(c=>c.page===currentPart());
+    if (dest>=0) move(dest,0,null);
+  });
+  return {start,schedule,turn,select,followNote};
+}

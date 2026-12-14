@@ -1,0 +1,19 @@
+'use strict';
+const shelf=document.querySelector('#shelf');
+const guide=document.querySelector('#help');
+document.querySelector('#guide').onclick=()=>guide.showModal();
+async function showLibrary(){
+  const response=await fetch('library.json');
+  if(!response.ok) throw Error('Library unavailable');
+  for(const item of await response.json()){
+    const entry=document.querySelector('#entry').content.firstElementChild.cloneNode(true);
+    entry.href='read.html?book='+encodeURIComponent(item.id);
+    entry.querySelector('h2').textContent=item.title;
+    entry.querySelector('.edition').textContent=item.edition||'';
+    entry.querySelector('.meta').textContent=item.info||'';
+    if(item.cover) entry.querySelector('img').src=item.cover;
+    else entry.querySelector('.binding').textContent=item.title;
+    shelf.append(entry);
+  }
+}
+showLibrary().catch(()=>{shelf.textContent='The library could not be loaded. Please reload this page.';});

@@ -1,0 +1,718 @@
+'use strict';
+const byId = id => document.getElementById(id);
+const frame = byId('frame'), page = byId('page'), measure = byId('measure');
+let size=1, collection;
+const bookId=new URLSearchParams(location.search).get('book') || 'example';
+
+// A composer owns the words, footnotes and page breaks of a single chapter.
+function createComposer(record) {
+const notes = new Map();
+const sectionWords = new Map();
+let words = [], endNotes = [], noteLabels = new Set();
+const escapeText = text => text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+// Keep punctuation as printed, but never include it in the lookup key.
+function callLabel(text) {
+  if (text.trim()==='*') return '*';
+  return text.trim().match(/^[,.;:!?״׳"“”()]*\s*(\*?\d+\*?)\s*[,.;:!?״׳"“”()]*$/u)?.[1];
+}
+
+// Starred calls may be written *12 in one direction and 12* in the other.
+function noteKey(label,previous='') {
+  if (!label) return null;
+  if (label.includes('*') && noteLabels.has(label)) return label;
+  if (label.includes('*') || /[*•]$/.test(previous)) {
+    const number=label.replaceAll('*','');
+    for (const key of ['*'+number,number+'*']) if (noteLabels.has(key)) return key;
+  }
+  return label;
+}
+
+// Some imports lost the superscript tag. Repair only a unique numeric suffix
+// attached to a Hebrew word, with an existing note and no explicit call.
+function restoreCalls(paragraphs) {
+  const missing = new Set(noteLabels);
+  for (const p of paragraphs) {
+    for (const sup of p.querySelectorAll('sup')) {
+      missing.delete(noteKey(callLabel(sup.textContent),sup.previousSibling?.textContent));
+    }
+  }
+  if (!missing.size) return;
+  const candidates = new Map();
+  for (const p of paragraphs) {
+    const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);
+    while(walker.nextNode()) {
+      const node=walker.currentNode;
+      if (node.parentElement.closest('sup')) continue;
+      for (const match of node.data.matchAll(/(?:[א-ת][״׳"’”']?|(?=\*))(\*?\d+\*?)(?=$|[\s.,;:!?…)])/gu)) {
+        const key=noteKey(match[1]);
+        if (!missing.has(key)) continue;
+        const text=match[1];
+        const offset=match.index+match[0].length-text.length;
+        candidates.set(key,candidates.has(key) ? null : {node,offset,text});
+      }
+    }
+  }
+  // Split each text node from the end so earlier offsets stay valid.
+  for (const item of [...candidates.values()].reverse()) {
+    if (!item) continue;
+    const {node,offset,text}=item;
+    const number=node.splitText(offset);
+    number.splitText(text.length);
+    const sup=node.ownerDocument.createElement('sup');
+    sup.textContent=text;
+    number.replaceWith(sup);
+  }
+}
+
+// Keep each call with its word, including the starred call printed separately in the source.
+function tokenize(paragraphs) {
+  const tokens = [];
+  paragraphs.forEach((p, paragraph) => {
+    if (p.classList.contains('sicha-source')) {
+      const lines = [...p.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE);
+      tokens.push({paragraph, source:true, html:lines.map(n=>escapeText(n.textContent)).join('<br>'), refs:[]});
+      return;
+    }
+    let last = null, space = '';
+    function read(node, bold = false, light = false) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        for (const part of node.data.replace(/\u00ad/g, '').match(/\s+|\S+/gu) || []) {
+          if (/^\s/u.test(part)) { space += part; continue; }
+          if (!last || space) {
+            last = {paragraph, paragraphStart:!last, html:escapeText(space), refs:[]};
+            tokens.push(last);
+          }
+          const styled = str => light ? '<span class="lightface">'+escapeText(str)+'</span>'
+            : bold ? '<b>'+escapeText(str)+'</b>' : escapeText(str);
+          last.html += styled(part);
+          space = '';
+        }
+      } else if (node.nodeName === 'SUP' && !node.querySelector('sup') && node.textContent.length<16) {
+        const n = node.textContent.trim();
+        const label = callLabel(n);
+        if (!last) {
+          last = {paragraph, paragraphStart:true, html:'', refs:[]};
+          tokens.push(last);
+        }
+        const key = noteKey(label,last.html.replace(/<[^>]+>/g,''));
+        if (!noteLabels.has(key)) {
+          last.html += escapeText(space)+'<sup>'+escapeText(n)+'</sup>';
+          space = '';
+          return;
+        }
+        last.html += escapeText(space)+'<sup><a href="#note-'+key+'" data-key="'+key+'" lang="en" aria-label="Note '+key+'">'+escapeText(n)+'</a></sup>';
+        space = '';
+        last.refs.push(key);
+      } else {
+        for (const child of node.childNodes) read(child,bold || node.nodeName === 'B' || node.nodeName === 'STRONG',light || node.classList?.contains('lightface'));
+      }
+    }
+    read(p);
+    if(p.classList.contains("imprint") && last) { for(let i=tokens.length-1;i>=0 && tokens[i].paragraph===paragraph;i--) tokens[i].imprint=true; }
+    if (last) {
+      last.html += escapeText(space);
+      last.paragraphEnd=true;
+    }
+    if (last && p.classList.contains('book-heading')) {
+      const weight=p.classList.contains('unreviewed')?'unreviewed':p.querySelector('b')?'main':'secondary';
+      for (let i=tokens.length-1;i>=0 && tokens[i].paragraph===paragraph;i--) tokens[i].heading=weight;
+    }
+  });
+  return tokens;
+}
+
+function saveNote(key, paragraphs) {
+  const primary = [];
+  const children = new Map();
+  let group = primary;
+  paragraphs.forEach((p,index) => {
+    const marker = p.textContent.trimStart().match(/^(\*+)\)/u);
+    if (/^\*?\d+\*?\s*\)/u.test(p.textContent.trimStart())) group=primary;
+    if (marker && key!=='*') {
+      group = children.get(marker[1]) || [];
+      children.set(marker[1],group);
+    }
+    for (const token of tokenize([p])) {
+      token.paragraph = index;
+      group.push(token);
+    }
+  });
+
+  // Compose in call order, then display the two levels in separate blocks.
+  const flow = [];
+  for (const token of primary) {
+    flow.push(token);
+    token.html = token.html.replace(/\*+(?![\d*])/gu,(stars,offset,html)=>{
+      // A printed reference such as *11 is a numbered note, not a local star.
+      if (html[offset-1]==='*' || !children.has(stars)) return stars;
+      const child = children.get(stars);
+      children.delete(stars);
+      const id = 'subnote-'+key+'-'+stars.length;
+      for (const part of child) part.subkey=id;
+      // Keep the label and the opening words on the page with their call.
+      token.childOpening = (token.childOpening || []).concat(child.slice(0,3));
+      flow.push(...child.slice(3));
+      return '<a class="star-call" href="#'+id+'" lang="en" aria-label="Reference '+stars+'">'+stars+'</a>';
+    });
+  }
+  for (const [stars, child] of children) {
+    for (const token of child) token.subkey = 'subnote-'+key+'-'+stars.length;
+    flow.push(...child);
+  }
+  if (flow.length) notes.set(key,flow);
+}
+
+function readSource(sections, footnotes) {
+  const parse = html => [...new DOMParser().parseFromString(html,'text/html').querySelectorAll('p')];
+  notes.clear();
+  const grouped = new Map();
+  const seen = new Set();
+  for (const note of footnotes) {
+    const key = note.label || 'unlabelled-'+note.ordinal;
+    // Retain distinct text even when the source repeats a note number.
+    const signature = key+'|'+note.html;
+    if (seen.has(signature)) continue;
+    seen.add(signature);
+    if (!grouped.has(key)) grouped.set(key,[]);
+    grouped.get(key).push(...parse(note.html));
+  }
+  noteLabels = new Set(grouped.keys());
+  for (const [key, paragraphs] of grouped) saveNote(key, paragraphs);
+  const paragraphs=[];
+  const sectionStarts=[];
+  for (const section of sections) {
+    sectionStarts.push({section, index:paragraphs.length});
+    paragraphs.push(...parse(section.html));
+  }
+  noteLabels = new Set(notes.keys());
+  restoreCalls(paragraphs);
+  words=tokenize(paragraphs);
+  let printed=0,characters=0;
+  for (const word of words) {
+    while (printed+1<record.offsets.length && record.offsets[printed+1][1]<=characters) printed++;
+    word.printedPage=record.offsets[printed][0];
+    if (word.heading!=='unreviewed') characters+=word.html.replace(/<[^>]+>|\s/g,'').length;
+  }
+  sectionWords.clear();
+  sectionStarts.forEach(({section,index})=>{
+    const start=words.findIndex(word=>word.paragraph>=index);
+    if (start<0) return;
+    const id='seif-'+section.ordinal;
+    sectionWords.set(id,start);
+    words[start].html='<span data-seif="'+id+'" tabindex="-1">'+words[start].html+'</span>';
+  });
+  if (!words.length || words.some(w => w.refs.some(k => !notes.has(k)))) throw new Error('Incomplete text');
+  const cited = new Set();
+  for (const word of words) {
+    word.newNotes = [];
+    for (const key of word.refs) {
+      if (cited.has(key)) continue;
+      word.newNotes.push(key);
+      cited.add(key);
+    }
+  }
+  // Keep material without a reliable anchor in its original order, after the text.
+  endNotes = [...notes.keys()].filter(key=>!cited.has(key));
+}
+
+function passage(tokens, start, end) {
+  let html = '', lastParagraph = -1;
+  for (let i=start;i<end;i++) {
+    const token=tokens[i];
+    if (token.paragraph !== lastParagraph) {
+      if (i!==start) html+='</p>';
+      const classes=token.imprint ? ['imprint'] : [];
+      if (token.heading) classes.push('book-heading',token.heading);
+      else if (token.source) classes.push('sicha-source');
+      else {
+        if (token.paragraphStart) classes.push('opening-line');
+        // A page boundary is not a paragraph break, including in split notes.
+        if (token.paragraph===tokens[end-1].paragraph && !tokens[end-1].paragraphEnd)
+          classes.push('continued');
+      }
+      html+=classes.length ? '<p class="'+classes.join(' ')+'">' : '<p>';
+      lastParagraph = token.paragraph;
+    }
+    html += token.html;
+  }
+  return html ? html+'</p>' : '';
+}
+function noteRange(key, start=0, end=notes.get(key).length) { return {key,start,end}; }
+function layout(start,end,carry) {
+  const ranges = carry.slice();
+  for (let i=start;i<end;i++) for (const key of words[i].newNotes) {
+    ranges.push(noteRange(key));
+  }
+  return {start,end,ranges};
+}
+function noteBlocks(ranges, measuring) {
+  let primary = '', runOpen=false;
+  const closeRun=()=>{if(runOpen) primary+='</p>';runOpen=false;};
+  const children = new Map();
+  function addChild(token) {
+    if (!children.has(token.subkey)) children.set(token.subkey,[]);
+    children.get(token.subkey).push(token);
+  }
+  for (const r of ranges) {
+    const main = [];
+    for (const token of notes.get(r.key).slice(r.start,r.end)) {
+      if (token.subkey) addChild(token);
+      else {
+        main.push(token);
+        if (token.childOpening) token.childOpening.forEach(addChild);
+      }
+    }
+    if (main.length) {
+      const id=measuring?'':' id="note-'+r.key+'" tabindex="-1"';
+      const text=passage(main,0,main.length);
+      if (record.inline && r.key!=='*') {
+        if (!runOpen) {
+          primary+='<p class="note-run'+(r.start===0?' opening-line':'')+'">';
+          runOpen=true;
+        } else primary+=' ';
+        const inner=text.replace(/^<p[^>]*>/,'').replace(/<\/p>$/,'');
+        const joined=inner.replace(/^(\*?\d+\*?\)) /,'$1&nbsp;');
+        primary+='<span class="note"'+id+'>'+joined+'</span>';
+      } else {
+        closeRun();
+        primary+='<div class="note'+(r.key==='*'?' initial-star':'')+'"'+id+'>'+text+'</div>';
+      }
+    }
+  }
+  closeRun();
+  if (!children.size) return primary;
+  let secondary = '<section class="subnotes" aria-label="Additional notes"><hr>';
+  for (const [id,tokens] of children) {
+    secondary += '<div class="star-note"'+(measuring?'':' id="'+id+'" tabindex="-1"')+'>'
+      +passage(tokens,0,tokens.length)+'</div>';
+  }
+  return primary+secondary+'</section>';
+}
+function content(p, measuring=false) {
+  const body = passage(words,p.start,p.end);
+  let html = body ? '<div class="body '+record.style+'" dir="rtl" lang="'+(record.lang||'he')+'">'+body+'</div>' : '';
+  if (p.ranges.length) {
+    html += '<aside class="notes '+record.style+'" dir="rtl" lang="he" aria-label="Footnotes">';
+    html += noteBlocks(p.ranges,measuring);
+    html += '</aside>';
+  }
+  const lastNote=p.ranges.at(-1);
+  if (p.end===words.length && !p.more && (!endNotes.length || lastNote?.key===endNotes.at(-1)) &&
+      (!lastNote || lastNote.end===notes.get(lastNote.key).length)) {
+    html += '<img class="end-mark" src="fleuron.svg" width="76" height="10" alt="">';
+  }
+  return html;
+}
+function fits(p) {
+  measure.innerHTML = content(p,true);
+  return measure.scrollHeight <= measure.clientHeight && measure.scrollWidth <= measure.clientWidth;
+}
+// Probe short spans first so measuring a page never starts by laying out the whole book.
+function longest(start,limit,accept) {
+  let lo=start, step=16;
+  while (lo<limit) {
+    const hi=Math.min(limit,start+step);
+    if (!accept(hi)) {
+      let right=hi-1;
+      while (lo<right) {
+        const mid=Math.ceil((lo+right)/2);
+        if(accept(mid)) lo=mid; else right=mid-1;
+      }
+      break;
+    }
+    lo=hi; step*=2;
+  }
+  return lo;
+}
+function lines(element) {
+  const height=[...element.getClientRects()].reduce((sum,rect)=>sum+rect.height,0);
+  return Math.round(height / parseFloat(getComputedStyle(element).lineHeight));
+}
+
+// Probe in the same column as the final page. The separator is not a line.
+function noteLines(r) {
+  measure.innerHTML=content({start:0,end:0,ranges:[r]},true);
+  const aside=measure.querySelector('.notes');
+  return [...aside.querySelectorAll('p')].reduce((sum,p)=>sum+lines(p),0);
+}
+function opening(r) {
+  const count=longest(r.start,r.end,end=>noteLines(noteRange(r.key,r.start,end))<=2);
+  return noteRange(r.key,r.start,Math.max(r.start+1,count));
+}
+
+// Only the last visible note may be split. Later notes wait in a queue,
+// independently of the body cursor (several calls may share one word).
+function packNotes(p) {
+  if (fits(p)) return p;
+  const ranges=p.ranges;
+  const prefix=n=>({...p,ranges:ranges.slice(0,n),more:n<ranges.length});
+  const count=longest(0,ranges.length,n=>fits(prefix(n)));
+  const result=prefix(count);
+  const r=ranges[count];
+  if (!r) return result;
+  const tryEnd=end=>{
+    result.ranges[count]=noteRange(r.key,r.start,end);
+    result.more=count+1<ranges.length || end<r.end;
+    return fits(result);
+  };
+  let cut=longest(r.start,r.end,tryEnd);
+  const empty=p.start===p.end && count===0;
+  if (cut>r.start && cut<r.end) {
+    // Leave two lines on both pages when possible, keeping short notes whole.
+    const head=opening(r).end;
+    if (cut<head && !empty) cut=r.start;
+    else if (noteLines(noteRange(r.key,cut,r.end))<2) {
+      const room=longest(0,cut-r.start,n=>noteLines(noteRange(r.key,r.start+n,r.end))>=2);
+      if (r.start+room>=head) cut=r.start+room;
+      else if (!empty) cut=r.start;
+    }
+  }
+  // An extremely small viewport can still scroll a single indivisible token.
+  if (empty) cut=Math.max(r.start+1,cut);
+  result.ranges.length=count;
+  if (cut>r.start) result.ranges.push(noteRange(r.key,r.start,cut));
+  result.pending=ranges.slice(count+1);
+  if (cut<r.end) result.pending.unshift(noteRange(r.key,cut,r.end));
+  result.more=result.pending.length>0;
+  return result;
+}
+
+function composeTo(start,limit,carry) {
+  if (start===words.length) return packNotes(layout(start,start,carry));
+  const end=longest(start,limit,i=>fits(layout(start,i,carry)));
+  const full=layout(start,end,carry);
+  if (end===limit) return full;
+  const next=layout(start,end+1,carry);
+  const newCall=next.ranges.length>full.ranges.length;
+  // If a full note would leave one stray line, split the note instead.
+  if (!newCall && end>start && full.ranges.length && !words[end].paragraphStart) {
+    fits(full);
+    const aside=measure.querySelector('.notes');
+    if (aside.offsetHeight>measure.clientHeight*.42 &&
+        (lines(measure.querySelector('.body'))<4 || betterBreak(full)<end)) {
+      const key=full.ranges.at(-1).key;
+      const minimum=full.ranges.slice();
+      minimum[minimum.length-1]=opening(minimum.at(-1));
+      let stop=end;
+      while(stop<limit && !words[stop].newNotes.length && stop<end+36) stop++;
+      const extra=longest(end,stop,i=>fits({start,end:i,ranges:minimum,more:true}));
+      if (extra>end) {
+        const candidate=packNotes(layout(start,extra,carry));
+        if (candidate.ranges.at(-1)?.key===key) return candidate;
+      }
+    }
+  }
+  if (!newCall && end>start) return full;
+  if (!newCall && !carry.length) return next;
+  // Reserve the first lines of a long note while adding more text. Stop
+  // before the next call so a later note cannot displace an earlier one.
+  const minimum=next.ranges.slice();
+  const index=newCall ? full.ranges.length : 0;
+  if (!newCall) minimum.length=1;
+  for (let i=index;i<minimum.length;i++) minimum[i]=opening(minimum[i]);
+  if (!fits({...next,ranges:minimum,more:true})) {
+    if (end>start) return full;
+    if (carry.length) return packNotes(full);
+    return packNotes(next);
+  }
+  let stop=end+1;
+  while (stop<limit && !words[stop].newNotes.length) stop++;
+  const available=longest(end,stop,i=>fits({start,end:i,ranges:minimum,more:true}));
+  // A continuation should not monopolise a whole page, nor should it be
+  // reduced to two lines on every page of a long passage without calls.
+  let target=available;
+  if (!newCall) {
+    target=longest(end,available,i=>{
+      fits({start,end:i,ranges:minimum,more:true});
+      return measure.querySelector('.body').offsetHeight<=measure.clientHeight*.55;
+    });
+  }
+  const candidate=packNotes(layout(start,Math.max(end+1,target),carry));
+  if (newCall && candidate.ranges.length<next.ranges.length && end>start) return full;
+  return candidate;
+}
+
+function paragraphLines(start,end) {
+  measure.innerHTML=content({start,end,ranges:[],more:true},true);
+  return lines(measure.querySelector('.body p:last-child'));
+}
+
+// A note on the next word can stop a page after just one or two words
+// on the final line. Check their natural width before stretching that line.
+function shortContinuation(paragraph) {
+  paragraph.style.textAlignLast='start';
+  const range=document.createRange();
+  range.selectNodeContents(paragraph);
+  const fragments=[...range.getClientRects()];
+  const last=fragments.at(-1);
+  const column=[...paragraph.getClientRects()].at(-1);
+  paragraph.style.removeProperty('text-align-last');
+  if (!last || !column) return false;
+  const line=fragments.filter(r=>r.bottom>last.top && r.top<last.bottom &&
+    r.left>=column.left-1 && r.left<column.right);
+  return line.length>0 && Math.min(...line.map(r=>r.left))-column.left>column.width*.4;
+}
+
+// Prefer a full paragraph and a substantial section opening over a lone line.
+// Each retry strictly shortens the page. A cramped viewport must still advance.
+function betterBreak(p) {
+  const {start,end}=p;
+  if (end===words.length || end<=start+1) return end;
+  fits(p);
+  const body=measure.querySelector('.body');
+  const last=body.lastElementChild;
+  let first=end-1;
+  while (first>start && words[first-1].paragraph===words[end-1].paragraph) first--;
+  const section=[...body.querySelectorAll('[data-seif]')].at(-1);
+  if (section) {
+    const opening=section.closest('p');
+    const index=sectionWords.get(section.dataset.seif);
+    const after=[...body.children].slice([...body.children].indexOf(opening));
+    if (index>start && after.reduce((n,paragraph)=>n+lines(paragraph),0)<3) return index;
+  }
+  const height=lines(last);
+  if (words[end].paragraphStart) return end;
+  if (height<2 && first>start) return first;
+  if (height>=3 && last.matches('.justified .continued') && shortContinuation(last)) {
+    const cut=longest(first,end-1,i=>paragraphLines(first,i)<height);
+    if (cut>first) return cut;
+  }
+  let tail=end;
+  while(tail<words.length && words[tail].paragraph===words[end].paragraph && tail<end+48) tail++;
+  const following=paragraphLines(end,tail);
+  if (following>1) {
+    // When two nearby calls cannot share a page, leave enough lines for
+    // both fragments of the paragraph instead of stranding the last call.
+    if (following>=4 || height<3) return end;
+    const rest=layout(end,tail,[]);
+    if (rest.ranges.length<2 || fits(rest)) return end;
+  }
+  if (height<=2) return first>start ? first : end;
+  // Measure the suffix directly: the first-line indent and word widths
+  // can make removing one full line from the prefix move too much text.
+  const minimum=following>1 ? 4 : 2;
+  const stop=longest(first,end-1,i=>paragraphLines(i,tail)>=minimum);
+  return stop>start ? stop : end;
+}
+
+function composeBody(start,carry,stop) {
+  let p=composeTo(start,stop,carry);
+  for (let retry=0;retry<4;retry++) {
+    const limit=betterBreak(p);
+    if (limit>=p.end || limit<=start) break;
+    const shorter=composeTo(start,limit,carry);
+    if (shorter.end<=start || (fullness(shorter)<.32 && fullness(p)>.65)) break;
+    p=shorter;
+  }
+  if (carry.length && p.end>start && p.end<words.length) {
+    fits(p);
+    const body=measure.querySelector('.body');
+    if (lines(body)<3) {
+      const alone=packNotes(layout(start,start,carry));
+      if (fullness(alone)>.65) return alone;
+    }
+  }
+  return p;
+}
+
+function fullness(p) {
+  fits(p);
+  return [...measure.children].reduce((sum,block)=>sum+block.offsetHeight,0)/measure.clientHeight;
+}
+
+// Rebalance a short final page only when both sides still fit, including
+// the notes and the closing ornament. Never detach a call from its word.
+function balanceLast(p,carry) {
+  const {start,end}=p;
+  if (end===words.length || end<=start+1 || words.length-end>100 || endNotes.length>8) return p;
+  function remainder(left) {
+    const right=layout(left.end,words.length,left.pending || []);
+    for (const key of endNotes) right.ranges.push(noteRange(key));
+    return right;
+  }
+  const last=remainder(p);
+  if (!fits(last) || fullness(last)>.42) return p;
+  const goal=Math.min(.72,(fullness(p)+fullness(last))*.54);
+  const limit=longest(start,end,i=>fullness(layout(start,i,carry))<=goal);
+  if (limit<=start || limit>=end) return p;
+  const left=composeBody(start,carry,limit);
+  if (left.end<=start || left.end>=end || fullness(left)<.32) return p;
+  const right=remainder(left);
+  return fits(right) && fullness(right)>fullness(last) ? left : p;
+}
+
+function compose(start,carry) {
+  let p=composeBody(start,carry,words.length);
+  if (p.end<words.length) return balanceLast(p,carry);
+  if (start<words.length && endNotes.length) {
+    const ranges=layout(start,p.end,carry).ranges;
+    for (const key of endNotes) ranges.push(noteRange(key));
+    return packNotes({start,end:p.end,ranges});
+  }
+  return p;
+}
+
+readSource(record.sections,record.notes);
+return {words,notes,sectionWords,endNotes,compose,content};
+}
+
+function remember(p) {
+  const r=p.ranges[0];
+  return r && (r.start || p.start===p.end) ? {key:r.key,offset:r.start,word:p.start} : {word:p.start};
+}
+function contains(p,a) {
+  if(a.key) return p.ranges.some(r=>r.key===a.key && r.start<=a.offset && a.offset<r.end);
+  return p.start<=a.word && a.word<p.end;
+}
+function schedule() { collection?.schedule(); }
+function turn(delta) { collection?.turn(delta); }
+byId('next').onclick=()=>turn(1);
+byId('prev').onclick=()=>turn(-1);
+byId('toc-rows').addEventListener('click',event=>collection?.select(event));
+const settings = byId('settings');
+const counter = byId('counter');
+counter.onclick=()=>{settings.open=false;byId('toc').showModal();};
+document.addEventListener('click',e=>{
+  if (settings.open && !settings.contains(e.target) && !counter.contains(e.target)) settings.open=false;
+});
+const fullscreen = byId('fullscreen');
+function inFullscreen() {
+  return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function updateFullscreen() {
+  const active = inFullscreen();
+  fullscreen.classList.toggle('active',active);
+  fullscreen.title = active ? 'Exit full screen' : 'Full screen';
+  fullscreen.setAttribute('aria-label',fullscreen.title);
+}
+function explainFullscreen() {
+  const appleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  byId('help-text').textContent = appleMobile
+    ? 'In Safari, tap Share, choose Add to Home Screen, then open the reader from the new icon.'
+    : 'Full screen is unavailable here. Try opening the link in your browser.';
+  if (!byId('screen-help').open) byId('screen-help').showModal();
+}
+fullscreen.onclick = async () => {
+  const root = document.documentElement;
+  try {
+    if (inFullscreen()) {
+      await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (root.requestFullscreen && document.fullscreenEnabled) {
+      await root.requestFullscreen({navigationUI:'hide'});
+    } else if (root.webkitRequestFullscreen && document.webkitFullscreenEnabled) {
+      root.webkitRequestFullscreen();
+    } else {
+      explainFullscreen();
+    }
+  } catch {
+    explainFullscreen();
+  }
+};
+document.addEventListener('fullscreenchange',updateFullscreen);
+document.addEventListener('webkitfullscreenchange',updateFullscreen);
+document.addEventListener('webkitfullscreenerror',explainFullscreen);
+page.addEventListener('click',e=>{
+  const star=e.target.closest('a.star-call');
+  if (star) {
+    e.preventDefault();
+    byId(star.hash.slice(1))?.focus();
+    return;
+  }
+  const ref=e.target.closest('a[data-key]');
+  if (!ref) return;
+  e.preventDefault();
+  const key=ref.dataset.key;
+  collection.followNote(key);
+});
+document.addEventListener('keydown',e=>{
+  if (byId('screen-help').open || byId('toc').open) return;
+  if (settings.open) {
+    if (e.key==='Escape') {
+      settings.open=false;
+      settings.querySelector('summary').focus();
+    }
+    return;
+  }
+  if(e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+  e.preventDefault();turn(e.key==='ArrowLeft'?1:-1);
+});
+let touch=null;
+frame.addEventListener('touchstart',e=>{touch=e.touches.length===1 ? e.touches[0] : null;},{passive:true});
+frame.addEventListener('touchcancel',()=>{touch=null;});
+frame.addEventListener('touchend',e=>{
+  if(!touch || e.touches.length || window.getSelection()?.toString()) return;
+  const dx=e.changedTouches[0].clientX-touch.clientX, dy=e.changedTouches[0].clientY-touch.clientY;
+  if(Math.abs(dx)>55 && Math.abs(dx)>2*Math.abs(dy)) turn(dx>0?1:-1);
+  touch=null;
+},{passive:true});
+const alignment = byId('align');
+alignment.onchange = () => {
+  document.documentElement.classList.toggle('justified',alignment.value==='justify');
+  schedule();
+};
+// A worker can still serve the previous template during a rolling reload.
+byId('columns')?.addEventListener('change', event => {
+  document.documentElement.classList.toggle('stacked',event.target.value==='stacked');
+  schedule();
+});
+{
+  const columns=byId('columns'), zoom=byId('zoom');
+  function setZoom(percent) {
+    const value=Math.max(60,Math.min(200,Math.round(percent)));
+    size=value/100;
+    document.documentElement.style.setProperty('--scale',size);
+    zoom.textContent=value+'%';
+    zoom.setAttribute('aria-label',value+'% · Reset text size');
+    byId('smaller').disabled=value===60;
+    byId('bigger').disabled=value===200;
+    schedule();
+  }
+  let percent=100;
+  try {
+    const saved=JSON.parse(sessionStorage.getItem('sichos-reading-preferences'));
+    if (saved) {
+      if (Number.isFinite(saved.percent)) percent=saved.percent;
+      alignment.value=saved.align;
+      columns.value=saved.columns;
+      document.documentElement.classList.toggle('stacked',columns.value==='stacked');
+    }
+  } catch { /* Storage may be disabled. */ }
+  window.addEventListener('pagehide',()=>{
+    try {
+      sessionStorage.setItem('sichos-reading-preferences',JSON.stringify({
+        percent:Math.round(size*100),align:alignment.value,columns:columns.value
+      }));
+    } catch { /* Use defaults on the next visit. */ }
+  });
+  setZoom(percent);
+  byId('smaller').onclick=()=>setZoom(size*100-10);
+  byId('bigger').onclick=()=>setZoom(size*100+10);
+  zoom.onclick=()=>setZoom(100);
+}
+alignment.onchange();
+new ResizeObserver(schedule).observe(frame);
+document.fonts.addEventListener('loadingdone',schedule);
+async function load() {
+  const status=byId('state').querySelector('span');
+  byId('retry').hidden=true;
+  status.textContent='Preparing pages…';
+  try {
+    if (!/^[a-z0-9-]+$/.test(bookId)) throw Error('Invalid book ID');
+    const response=await fetch('books/'+bookId+'.json');
+    if(!response.ok) throw Error('Book not found');
+    const data=await response.json();
+    await Promise.all([...document.fonts].map(face=>face.load().catch(()=>null)));
+    await document.fonts.ready;
+    collection=createCollection(data,bookId);
+    collection.start();
+  } catch(error) {
+    console.error(error);
+    byId('state').hidden=false;
+    status.textContent='This book could not be opened. ';
+    byId('retry').hidden=false;
+  }
+}
+byId('retry').onclick=load;
+
+load();

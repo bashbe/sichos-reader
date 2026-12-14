@@ -1,0 +1,28 @@
+{
+  "title": "Sample reading",
+  "chapters": [
+    {
+      "title": "A study session",
+      "sections": [
+        {
+          "label": "1. Opening the book",
+          "html": "<p class=\"book-heading\"><b>סדר הלימוד</b></p><p>א. פותחים את הספר וקוראים את הפסקה הראשונה<sup>1</sup>. לאחר מכן חוזרים על הדברים במילים שלנו.</p>"
+        },
+        {
+          "label": "2. Reviewing together",
+          "html": "<p>ב. לומדים בחברותא<sup>2</sup> ושואלים מה התחדש בלימוד היום.</p>"
+        }
+      ],
+      "notes": [
+        {
+          "label": "1",
+          "html": "<p>1) כאן מופיעה הערה על הפסקה הראשונה.</p>"
+        },
+        {
+          "label": "2",
+          "html": "<p>2) לימוד בחברותא הוא לימוד משותף של שני אנשים.</p>"
+        }
+      ]
+    }
+  ]
+}

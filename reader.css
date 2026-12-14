@@ -1,0 +1,226 @@
+:root{color-scheme:only light;--paper:#fffefa;--ink:#212c25;--muted:#596359;--line:#c8cec5;--scale:1;background:var(--paper)}
+:root:fullscreen::backdrop{background:var(--paper)}
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(100%,48rem);height:100vh;height:100dvh;padding:env(safe-area-inset-top) max(1rem,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(1rem,env(safe-area-inset-left));background:var(--paper);color:var(--ink);display:grid;grid-template-rows:auto minmax(0,1fr) auto;font:1rem/1.35 system-ui,sans-serif}
+a,button,summary{color:inherit}
+button,summary{font:inherit;min-width:44px;min-height:44px;background:transparent;border:0;border-radius:.35rem;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid currentColor}
+#frame{position:relative;min-height:0;margin:.8rem 0 .25rem;touch-action:pan-y pinch-zoom}
+.paper{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:.55rem;overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin}
+#measure{visibility:hidden;pointer-events:none;overflow:hidden}
+/* A bottom-aligned overflowing flex item loses its first lines above scrollTop=0. */
+.paper:has(.notes:only-child){justify-content:flex-start}
+.body,.notes{flex:none;text-align:start;font-family:"Times New Roman",serif}
+.body{font-size:calc(1.625rem * var(--scale));line-height:1.4}
+p{margin:0}
+.body p+p{margin-block-start:.5em}
+.body sup{font-size:.64em;line-height:0;vertical-align:super}
+.body sup a{text-decoration:none}
+.notes{font-size:calc(1.125rem * var(--scale));line-height:1.43}
+.notes::before,.subnotes hr{display:block;width:3.3rem;border:0;border-top:1px solid currentColor;margin:0 0 .4rem auto}
+.notes::before{content:""}
+.notes:has(>.subnotes:only-child)::before{display:none}
+.notes p+p,.note+.note{margin-block-start:.25em}
+.subnotes hr{width:2.1rem}
+.note+.subnotes,.star-note+.star-note{margin-block-start:.45em}
+.star-call{text-decoration:none}
+.note:focus,.star-note:focus{outline:2px solid currentColor;outline-offset:-1px}
+.notes b{font-size:.9375em}
+nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;color:var(--muted);font-size:.85rem}
+#settings summary,.icon{display:grid;place-items:center}
+#settings summary{font:1.18rem/1 Georgia,serif;list-style:none}
+#settings summary::-webkit-details-marker{display:none}
+#counter{font-variant-numeric:tabular-nums}
+.icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#fullscreen .exit,#fullscreen.active .enter{display:none}
+#fullscreen.active .exit{display:inline}
+#screen-help{width:min(20rem,90%);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:.7rem;padding:1rem}
+#screen-help h2{font-size:1.1rem;margin:0 0 .4rem}
+#screen-help form{text-align:end}
+nav{position:relative}
+.settings-panel{position:absolute;z-index:1;bottom:100%;left:50%;transform:translateX(-50%);width:min(21rem,100%);padding:.75rem 1rem;border:1px solid var(--line);border-radius:.65rem;background:var(--paper);box-shadow:0 3px 14px #0002;color:var(--ink)}
+.settings-panel a{display:flex;align-items:center;min-height:44px;text-underline-offset:.2em}
+.size{display:flex;align-items:center;gap:.25rem}
+.size span{margin-inline-end:auto}
+.size button{font-size:1rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#state{position:absolute;inset:0;align-content:center;text-align:center;background:var(--paper)}
+[hidden]{display:none!important}
+
+#running{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:baseline;text-align:center;padding:.55rem 12% 0;font:1rem/1.2 "Times New Roman",serif}
+#running .sicha-title{font-size:1.2rem}
+#running.opening-page .sicha-title{visibility:hidden}
+.opening-copy{flex:none}
+.opening-title{text-align:center;margin:.22em 0 .58em;font:700 2rem/1.2 "Times New Roman",serif}
+.size-mode{flex-wrap:wrap;gap:.25rem .5rem}.size-mode select{max-width:100%}
+#frame{container-type:inline-size}
+.column-fit .body{font-size:min(6.542cqw,1.625rem);line-height:1.32}
+.column-fit .notes{font-size:min(5.458cqw,1.25rem);line-height:1.32}
+
+.alignment{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.alignment select{font:inherit;color:inherit;background:var(--paper);min-height:44px;padding-inline:.6rem;border:1px solid var(--line);border-radius:.35rem}
+.justified .body,.justified .notes{text-align:justify;text-align-last:start}
+
+.pdf-size .body{font-size:9.42pt;line-height:1.32}
+.pdf-size .notes{font-size:7.86pt;line-height:1.32}
+.pdf-size .body b{font-size:9.54pt}
+.pdf-size .notes b{font-size:7.92pt}
+.pdf-size .body sup{font-size:6.96pt}
+.pdf-size #running{font-size:9.96pt}
+.pdf-size #running .sicha-title{font-size:11.94pt}
+.pdf-size .opening-title{font-size:19.92pt}
+.settings-panel{max-height:calc(100dvh - 60px);overflow-y:auto}
+
+#toc{width:min(23rem,calc(100% - 2rem));max-height:85dvh;overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:.7rem;padding:.7rem 1rem}
+#toc::backdrop{background:#20282040}
+.toc-heading,.toc-row{display:flex;align-items:center;justify-content:space-between}
+.toc-heading{gap:.5rem}.toc-heading h2{margin:0;font:600 1.1rem/1.3 system-ui}.toc-heading button{font-size:1.45rem}
+.toc-row{width:100%;gap:.55rem;padding:.25rem .2rem;font:1.3rem/1.4 "Times New Roman",serif}
+.toc-row .leader{flex:1;border-bottom:2px dotted var(--line);align-self:center;transform:translateY(.2em)}
+.toc-row bdi{font:.95rem/1.3 system-ui;font-variant-numeric:tabular-nums}
+[data-seif]:focus{background:#e8eddf;outline:1px solid currentColor}
+
+/* First-line insets measured from the right edge of the printed column. */
+.body .opening-line{text-indent:.9554em}
+.notes .opening-line{text-indent:.8906em}
+.body,.notes{hyphens:none}
+
+.paper .lightface{font-family:"Times New Roman",serif;font-weight:400}
+
+.paper .lightface{font-size:1.15em;line-height:0;vertical-align:-.018em}
+.body .sicha-source{font:400 .8408em/1.447 "Times New Roman",serif;text-align:left;text-align-last:left;text-indent:0;margin-block-start:.72em}
+
+.paper:has(>.end-mark){justify-content:flex-start}
+.paper:has(.body)>.notes{margin-block-start:auto}
+.end-mark{flex:none;display:block;width:45%;height:auto;align-self:center;margin-block:.6em .2em}
+
+.columns-option{display:none}
+@media (min-width:60rem) {
+  .columns-option{display:flex}
+  html:not(.stacked) body{width:min(100%,70rem);padding-inline:2rem}
+  html:not(.stacked) .paper{--gutter:2.75rem}
+  /* Each block flows from right to left. The title and footnote rule
+     span the page, outside the two balanced columns of the main text. */
+  html:not(.stacked) .body,
+  html:not(.stacked) .notes{
+    column-count:2;
+    column-fill:balance;
+    column-gap:var(--gutter);
+    column-rule:1px solid var(--line);
+  }
+  html:not(.stacked) .notes::before {
+    column-span:all;
+    width:100%;
+    border-color:var(--line);
+    margin-block-end:.65rem;
+  }
+  html:not(.stacked) .paper p{orphans:2;widows:2}
+  html:not(.stacked) .body p:has([data-seif]){orphans:3}
+  html:not(.stacked) .subnotes hr{break-after:avoid-column}
+  html:not(.stacked) .end-mark{width:12rem}
+  html:not(.stacked) nav{width:min(100%,42rem);justify-self:center}
+}
+
+.kovets #running{display:block;padding:.6rem 0 0;height:2.1rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.kovets #running .sicha-title{font-size:1.13rem}
+.kovets #toc{width:min(27rem,calc(100% - 1.5rem))}
+.kovets .toc-row{text-decoration:none;min-height:44px;font-size:1.2rem;text-align:right}
+.kovets .toc-row:is(:hover,[aria-current]){background:#e8eee6;border-radius:.3rem}
+.kovets .book-tools{display:flex;justify-content:space-between;font-size:.86rem;color:var(--muted);padding-block:.6rem;border-bottom:1px solid var(--line);margin-bottom:.45rem}
+.kovets .sections{margin-inline:1rem;font-size:.87rem}
+.kovets .sections summary{padding-block:.65rem}
+.facsimile #running{visibility:hidden}
+.facsimile #page:has(.cover-window){inset:calc(6px - 2.9rem) calc(6px - 1rem) 2px}
+.cover-window{position:relative;container-type:size;height:100%;overflow:hidden;flex:none}
+/* Fit the printed frame (159,199)–(1441,2206) of the 1601 × 2400 scan. */
+.facsimile .cover-window .sheet{
+  position:absolute;left:50%;top:50%;height:auto;
+  width:min(calc(100cqw * 1601 / 1282),calc(100cqh * 1601 / 2007));
+  clip-path:inset(calc(8.292% - 6px) calc(9.994% - 6px) calc(8.083% - 6px) calc(9.931% - 6px));
+  transform:translate(calc(-100% * 800 / 1601),calc(-100% * 1202.5 / 2400));
+}
+.facsimile .sheet{display:block;width:100%;height:100%;object-fit:contain;cursor:pointer}
+.kovets #frame,.kovets #notice{grid-area:2/1;min-width:0}
+.kovets #notice{align-self:end;text-align:right;font:700 1rem/1.35 "Times New Roman",serif}
+.kovets .with-notice{bottom:1.55rem}
+.kovets nav{grid-row:3;gap:.15rem}
+.kovets #settings summary{display:flex;justify-content:center;align-items:baseline;padding-top:12px;font:700 1.25rem/1 "Times New Roman",serif}
+.kovets #settings summary span{font-size:.77em}
+.kovets #counter{display:flex;justify-content:center;align-items:center;gap:.5rem;padding:0 .25rem;white-space:nowrap}
+.kovets #counter svg{width:1.15rem;stroke:currentColor;stroke-width:1.6}
+@media(max-width:350px){.kovets #counter svg{display:none}}
+.kovets .body p.book-heading{
+  font:700 .94em/1.26 "Times New Roman",serif;
+  text-indent:0;text-align:center;text-align-last:center;text-wrap:balance;
+  column-span:all;break-after:avoid;
+}
+.kovets .book-heading+.book-heading{margin-block-start:.2em;font-size:.81em}
+.kovets .book-heading b{font:inherit}
+
+/* At 100%, keep the responsive column proportions, reduced by 8%. */
+.kovets .body{font-size:calc(min(6.542cqw,1.625rem) * .92 * var(--scale));line-height:1.32}
+.kovets .notes{font-size:calc(min(5.458cqw,1.25rem) * .92 * var(--scale));line-height:1.32}
+.justified .kovets p.continued{text-align-last:justify;text-wrap:balance}
+.kovets .size{flex-wrap:wrap;margin-bottom:.5rem}
+.kovets .zoom{display:flex;align-items:center;border:1px solid var(--line);border-radius:.5rem}
+.kovets .zoom button{font-size:1.25rem}
+.kovets #zoom{min-width:3.75rem;font:600 .94rem system-ui;font-variant-numeric:tabular-nums}
+.kovets .zoom button:enabled:hover{background:#e8eee6}
+
+/* Physical measures in the source are converted to em so zoom remains proportional. */
+.kovets .paper{--fronk:"Times New Roman",serif;--hadassah:"Times New Roman",serif}
+.kovets .body,.kovets .notes{font-family:var(--fronk)}
+.kovets .body{line-height:1.28}
+.kovets .notes{line-height:1.27}
+.kovets .notes .note+.note{margin-block-start:0}
+.kovets .notes .opening-line{text-indent:1.27em}
+.kovets .body .opening-line{text-indent:2.2em}
+.kovets .body p+p{margin-block-start:.42em}
+.kovets .body .lightface,.kovets .notes .lightface{font-family:Arial,sans-serif;font-size:.84em;vertical-align:0}
+.kovets .body sup{font-family:var(--fronk);font-size:.59em}
+.kovets .heilig{font-family:"Times New Roman",serif}
+.kovets .heilig .lightface{font-family:Arial,sans-serif;font-size:1em}
+.kovets .heilig .opening-line{ text-indent:1.27em }
+.kovets .heilig sup{font-weight:700;font-size:.74em}
+.kovets .heilig.notes .opening-line{ text-indent:1.33em }
+.kovets .narrow .opening-line{ text-indent:1.05em }
+.kovets .narrow.notes .opening-line{ text-indent:1.12em }
+.kovets .narrow .lightface{font-size:.81em}
+.kovets .narrow sup{font-size:.65em}
+.kovets .body .book-heading.main{font:700 1em/1.26 var(--hadassah)}
+.kovets .body .book-heading.secondary{font:400 .83em/1.3 var(--hadassah)}
+.kovets .body.heilig .book-heading.main{font-size:1.2em}
+.kovets .body.foreword .book-heading.main{font:700 1.33em/1.2 var(--fronk)}
+.kovets .body.maamar .book-heading{ text-align:right;text-align-last:right }
+.kovets .body p.book-heading.unreviewed{
+  font:400 .92em/1.26 var(--hadassah);
+  text-align:left;text-align-last:left;margin-block-start:.3em;
+}
+.kovets .body.maamar .opening-line{text-indent:0}
+.kovets .body.maamar p+p{margin-block-start:.78em}
+.kovets .maamar .opening-line>b:first-child,.kovets .maamar .opening-line>[data-seif]:first-child>b:first-child{float:right;font-size:1.5em;line-height:1.05;margin-inline-end:.28em}
+.kovets .maamar .opening-line{clear:right}
+.kovets .note-run{display:block;text-indent:0}
+.kovets .note-run .note{display:inline}
+.kovets .note-run .note+.note{padding-inline-start:.26em}
+.kovets .initial-star+.note-run{margin-top:.4em;border-top:1px solid var(--line);padding-top:.35em}
+.kovets .note:focus{background:#e8eee6;outline:none}
+.kovets #counter{min-width:0;font:500 .94rem/1.1 system-ui;font-variant-numeric:tabular-nums;color:var(--ink);gap:.35rem}
+.kovets #pagination{display:inline-block;direction:ltr;unicode-bidi:isolate}
+.kovets #print-label{font-size:.78rem}
+.kovets #counter:has(#print-label:not([hidden])) svg{display:none}
+.kovets nav{background:var(--paper);min-height:48px;z-index:2}
+@media(max-width:350px){.kovets #counter{font-size:.84rem}.kovets #print-label{font-size:.72rem}.kovets nav{gap:0}}
+
+.kovets .body.foreword .opening-line:first-child:has([data-seif]){text-indent:0}
+.kovets .body.foreword .book-heading.main:has(+p.imprint){text-align:left;text-align-last:left}
+.kovets .body.foreword p.imprint{text-indent:0;text-align:right;text-align-last:right;margin-top:.05em}
+.kovets .body.foreword .book-heading.secondary{font-family:var(--fronk)}
+.kovets .paper .end-mark{width:7.6rem}
+.kovets .paper .note-run{overflow-wrap:anywhere}
+.kovets .paper .note-run .note:focus{box-decoration-break:clone}
+
+/* Reserve the font descenders inside the note box. Ink outside the last
+   line must not make an otherwise short page look full to the paginator. */
+.kovets .paper .notes{padding-block-end:.18em}
