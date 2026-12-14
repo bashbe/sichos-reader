@@ -9,12 +9,12 @@
   <link rel="icon" href="data:,">
   <title>Sichos Reader</title>
   <link rel="stylesheet" href="reader.css">
-  <link rel="stylesheet" href="layout.css">
-  <script defer src="collection.js"></script>
-  <script defer src="reader.js"></script>
+  <link rel="stylesheet" href="layout.css?v=2">
+  <script defer src="collection.js?v=2"></script>
+  <script defer src="reader.js?v=2"></script>
 </head>
 <body class="kovets">
-  <header id="running"><a href="./" class="home" aria-label="Back to library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m10 5-7 7 7 7M3 12h18"/></svg>Library</a><strong class="sicha-title"></strong><a class="source" target="_blank" rel="noopener">PDF ↗</a></header>
+  <header id="running"><a href="./" class="home" aria-label="Back to library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m10 5-7 7 7 7M3 12h18"/></svg>Library</a><strong class="sicha-title" lang="he" dir="rtl"></strong><a class="source" target="_blank" rel="noopener">PDF ↗</a></header>
   <main id="frame" aria-label="Reading page">
     <article id="page" class="paper" dir="rtl"></article>
     <article id="measure" dir="rtl" class="paper" inert aria-hidden="true"></article>
@@ -26,7 +26,7 @@
     <button id="fullscreen" class="icon" aria-label="Full screen" title="Full screen">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="enter" d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><path class="exit" d="M4 9h5V4m6 0v5h5M9 20v-5H4m11 5v-5h5"/></svg>
     </button>
-    <button id="counter" aria-controls="toc" aria-haspopup="dialog" title="Contents" aria-label="Contents">
+    <button id="counter" aria-controls="toc" aria-haspopup="dialog" title="תוכן העניינים" aria-label="תוכן העניינים">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h11M2 10h11M2 15h11M16 5h2M16 10h2M16 15h2"/></svg>
       <span id="print-label">Print</span><span id="pagination" dir="ltr">…</span>
     </button>
@@ -50,9 +50,9 @@
     </details>
     <button id="next" class="icon" aria-label="Next page" title="Next page" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
   </nav>
-  <dialog id="toc" aria-labelledby="toc-title">
-    <div class="toc-heading"><h2 id="toc-title">Contents</h2><form method="dialog"><button aria-label="Close">×</button></form></div>
-    <div class="book-tools"><a class="source" target="_blank" rel="noopener">Original PDF ↗</a><span>Page</span></div>
+  <dialog lang="he" dir="rtl" id="toc" aria-labelledby="toc-title">
+    <div class="toc-heading"><h2 id="toc-title">תוכן העניינים</h2><form method="dialog"><button aria-label="סגירה">×</button></form></div>
+    <div class="book-tools"><a class="source" target="_blank" rel="noopener">הקובץ המקורי ↗</a><span>עמוד</span></div>
     <div id="toc-rows"></div>
   </dialog>
   <dialog id="screen-help" aria-labelledby="help-title">

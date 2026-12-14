@@ -2,12 +2,18 @@
 
 // Compose the open passage first. The remaining chapters are measured in
 // reading order, in small batches, using exactly the same fonts and margins.
+function sectionNumber(n) {
+  if (n>99) return String(n);
+  if (n===15 || n===16) return n===15?'טו':'טז';
+  return ' יכלמנסעפצ'[Math.floor(n/10)].trim()+' אבגדהוזחט'[n%10].trim();
+}
+
 function createCollection(data, bookId) {
   const chapters=data.chapters;
   if (!chapters?.length) throw Error('No chapters in this book');
   const records={}, links=[], toc=byId('toc-rows');
   toc.replaceChildren();
-  byId('toc-title').textContent=data.title;
+  byId('toc-title').textContent=data.tocTitle || 'תוכן העניינים';
   for (const a of document.querySelectorAll('a.source')) a.hidden=!data.pdf;
   for(const [i,c] of chapters.entries()) {
     c.page??=i+1;
@@ -21,7 +27,7 @@ function createCollection(data, bookId) {
     c.url='?book='+bookId+'&p='+c.page;
     if(!c.image) {
       if(!c.sections?.length) throw Error('Empty chapter '+c.page);
-      c.sections.forEach((s,j)=>{s.ordinal=j+1;s.label??='Section '+(j+1);});
+      c.sections.forEach((s,j)=>{s.ordinal=j+1;s.label??=sectionNumber(j+1);});
       for (const note of c.notes) {
         note.label=String(note.label);
         if (!/^(?:\*|\*?\d+\*?)$/.test(note.label)) throw Error('Invalid note label');
@@ -33,7 +39,7 @@ function createCollection(data, bookId) {
     link.dataset.part=c.page;
     link.href=c.url;
     link.innerHTML='<span></span><span class="leader"></span><bdi>…</bdi>';
-    link.firstChild.textContent=c.title;
+    link.firstChild.textContent=c.tocTitle || c.title;
     toc.append(link);
     links.push(link);
   }
@@ -74,7 +80,7 @@ function createCollection(data, bookId) {
       byId('pagination').textContent=value;
       const status=digital ? 'Page '+number+' of '+offset : 'Preparing pages';
       byId('page-status').textContent=status;
-      counter.setAttribute('aria-label',status+' · Contents');
+      counter.setAttribute('aria-label',status+' · תוכן העניינים');
     }
     if (!c.engine) return;
     for (const button of byId('toc-rows').querySelectorAll('button[data-section]')) {
@@ -92,7 +98,17 @@ function createCollection(data, bookId) {
   function selectChapter() {
     const c=active();
     document.body.classList.toggle('facsimile',c.image);
-    document.querySelector('.sicha-title').textContent=c.title;
+    const head=document.querySelector('.sicha-title');
+    const running=c.running || c.tocTitle || c.title;
+    const split=Array.isArray(running);
+    head.classList.toggle('triptych',split);
+    if (split) {
+      head.replaceChildren(...running.map((text,i)=>{
+        const part=document.createElement(i===1?'b':'span');
+        part.textContent=text;
+        return part;
+      }));
+    } else head.textContent=running;
     document.title=c.title+' · Sichos Reader';
     if (data.pdf) for (const a of document.querySelectorAll('a.source')) a.href=data.pdf+'#page='+c.page;
     for (const a of links) a.removeAttribute('aria-current');
@@ -102,8 +118,9 @@ function createCollection(data, bookId) {
     if (!sections || sections.length<2) return;
     const details=document.createElement('details');
     details.className='sections';
-    details.innerHTML='<summary>Sections</summary>';
+    details.innerHTML='<summary>סעיפי השיחה</summary>';
     for (const section of sections) {
+      if (!section.label) continue;
       const button=document.createElement('button');
       button.dataset.section='seif-'+section.ordinal;
       button.className='toc-row';
@@ -119,7 +136,7 @@ function createCollection(data, bookId) {
     const c=active();
     pending=null;
     local=n;
-    byId('running').classList.toggle('opening-page',n===0);
+    byId('running').classList.toggle('opening-page',n===0 && Boolean(c.sections?.[0]?.html.includes('book-heading')));
     const footer=hasFooter(c,n);
     byId('notice').hidden=!footer;
     page.classList.toggle('with-notice',footer);
@@ -241,7 +258,7 @@ function createCollection(data, bookId) {
       getComputedStyle(document.documentElement).fontSize,size].join('|');
     if (key===previousLayout) return;
     previousLayout=key;
-    cacheKey='sichos.v1.'+bookId+'.'+key;
+    cacheKey='sichos.v2.'+bookId+'.'+key;
     cached=[];
     try {
       const counts=JSON.parse(localStorage.getItem(cacheKey));
