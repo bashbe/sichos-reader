@@ -4,141 +4,29 @@
   "chapters": [
     {
       "page": 1,
+      "src": "books/bosi/1.webp",
+      "sheets": [
+        {
+          "page": 1,
+          "src": "books/bosi/1.webp"
+        }
+      ],
       "title": "שער",
       "tocTitle": "שער",
-      "running": "שער",
-      "sheet": {
-        "layout": "front",
-        "rows": [
-          {
-            "kind": "banner",
-            "text": "ספרי׳  —  *אוצר החסידים*  —  ליובאוויטש"
-          },
-          {
-            "kind": "work",
-            "text": "מאמרי"
-          },
-          {
-            "kind": "name",
-            "text": "באתי לגני"
-          },
-          {
-            "kind": "dates",
-            "text": "תשכ״ז ♦ תשמ״ז"
-          },
-          {
-            "kind": "by",
-            "text": "מאת"
-          },
-          {
-            "kind": "honor",
-            "text": "כבוד קדושת"
-          },
-          {
-            "kind": "author",
-            "text": "אדמו״ר מנחם מענדל"
-          },
-          {
-            "kind": "suffix",
-            "text": "זצוקללה״ה נבג״מ זי״ע"
-          },
-          {
-            "kind": "surname",
-            "text": "שניאורסאהן"
-          },
-          {
-            "kind": "city",
-            "text": "מליובאוויטש"
-          },
-          {
-            "kind": "dot",
-            "text": "●"
-          },
-          {
-            "kind": "imprint",
-            "text": "יוצא לאור על ידי מערכת"
-          },
-          {
-            "kind": "house",
-            "text": "״אוצר החסידים״"
-          },
-          {
-            "kind": "street",
-            "text": "770 איסטערן פּארקוויי"
-          },
-          {
-            "kind": "place",
-            "text": "ברוקלין, נ.י."
-          },
-          {
-            "kind": "date",
-            "text": "שנת חמשת אלפים שבע מאות שמונים ושבע לבריאה"
-          },
-          {
-            "kind": "anniversary",
-            "text": "שבעים ושש שנה לנשיאות כ״ק אדמו״ר זי״ע"
-          }
-        ]
-      }
+      "running": "שער"
     },
     {
       "page": 2,
+      "src": "books/bosi/2.webp",
+      "sheets": [
+        {
+          "page": 2,
+          "src": "books/bosi/2.webp"
+        }
+      ],
       "title": "פרטי ההוצאה",
       "tocTitle": "פרטי ההוצאה",
-      "running": "פרטי ההוצאה",
-      "sheet": {
-        "layout": "credits",
-        "rows": [
-          {
-            "kind": "english",
-            "text": "©"
-          },
-          {
-            "kind": "english",
-            "text": "Published and Copyright 2026 by"
-          },
-          {
-            "kind": "publisher",
-            "text": "LAHAK HANOCHOS INC."
-          },
-          {
-            "kind": "english",
-            "text": "788 Eastern Parkway Suite #408  |  Brooklyn, New York 11213"
-          },
-          {
-            "kind": "english",
-            "text": "Tel. (718) 604-2610"
-          },
-          {
-            "kind": "english",
-            "text": "info@lahak.org • http://www.lahak.org"
-          },
-          {
-            "kind": "legal",
-            "text": "The Kehot Logo is a registered trademark of Merkos L’inyonei Chinuch."
-          },
-          {
-            "kind": "english",
-            "text": "5787 • 2026"
-          },
-          {
-            "kind": "printed",
-            "text": "Printed in the United States of America"
-          },
-          {
-            "kind": "prepared",
-            "text": "נסדר והוכן לדפוס\nעל ידי חיים שאול בן חנה\nבדפוס ״*ועד הנחות בלה״ק*״\n(718) 604-2610"
-          },
-          {
-            "kind": "printer",
-            "text": "נדפס בדפוס\n*Kay Printing*\n220 Entin Rd Clifton NJ 07014\n(973) 206-8909"
-          },
-          {
-            "kind": "sponsor",
-            "text": "נדפס בסיוע ולזכות יצחק בן לאה וזוגתו רבקה ויקה בת רחל ומשפחתם שיחיו"
-          }
-        ]
-      }
+      "running": "פרטי ההוצאה"
     },
     {
       "page": 3,
@@ -2291,181 +2179,29 @@
     },
     {
       "page": 55,
+      "src": "books/bosi/55.webp",
+      "sheets": [
+        {
+          "page": 55,
+          "src": "books/bosi/55.webp"
+        }
+      ],
       "title": "ועד הנחות בלה״ק",
       "tocTitle": "ועד הנחות בלה״ק",
-      "running": "ועד הנחות בלה״ק",
-      "sheet": {
-        "layout": "advert",
-        "rows": [
-          {
-            "kind": "publisher",
-            "text": "ועד הנחות בלה״ק"
-          },
-          {
-            "kind": "org",
-            "text": "מכון להוצאה לאור תורת כ״ק אדמו״ר מליובאוויטש זצוקללה״ה נבג״מ זי״ע"
-          },
-          {
-            "kind": "english",
-            "text": "*Lahak Hanochos Inc.* 788 Eastern Parkway, Suite 408, Brooklyn, N.Y. 11213"
-          },
-          {
-            "kind": "contact",
-            "text": "Tel. (718) 604-2610       Email: info@lahak.org"
-          },
-          {
-            "kind": "date",
-            "text": "ב״ה."
-          },
-          {
-            "kind": "intro",
-            "text": "הגיע מבית הכורך"
-          },
-          {
-            "kind": "series",
-            "text": "תורת מנחם"
-          },
-          {
-            "kind": "red",
-            "text": "ספר המאמרים תשמ״ב"
-          },
-          {
-            "kind": "star",
-            "text": "∗"
-          },
-          {
-            "kind": "sent",
-            "text": "הספר נשלח לבתי המנויים"
-          },
-          {
-            "kind": "more",
-            "text": "כן ניתן להשיג את ספרי המאמרים:"
-          },
-          {
-            "kind": "years",
-            "text": "תשי״א-תשמ״א"
-          },
-          {
-            "kind": "volumes",
-            "text": "וכן את פ״ו כרכי תורת מנחם — התוועדויות"
-          },
-          {
-            "kind": "stores",
-            "text": "בחנויות הספרים המובחרות"
-          },
-          {
-            "kind": "stores",
-            "text": "ובחנות הספרים קה״ת בארה״ב ובאה״ק"
-          },
-          {
-            "kind": "web",
-            "text": "www.lahak.org"
-          },
-          {
-            "kind": "phone",
-            "text": "או בטלפון: בארה״ב 718-604-2610 באה״ק 03-9606-018"
-          }
-        ]
-      }
+      "running": "ועד הנחות בלה״ק"
     },
     {
       "page": 56,
+      "src": "books/bosi/56.webp",
+      "sheets": [
+        {
+          "page": 56,
+          "src": "books/bosi/56.webp"
+        }
+      ],
       "title": "הקדשה",
       "tocTitle": "הקדשה",
-      "running": "הקדשה",
-      "sheet": {
-        "layout": "dedication",
-        "rows": [
-          {
-            "kind": "opening",
-            "text": "*מוקדש*"
-          },
-          {
-            "kind": "opening",
-            "text": "*לחיזוק ההתקשרות לנשיאנו*"
-          },
-          {
-            "kind": "opening",
-            "text": "*כ\"ק אדמו\"ר זי\"ע*"
-          },
-          {
-            "kind": "rosette",
-            "text": ""
-          },
-          {
-            "kind": "dedicate",
-            "text": "נדפס על ידי ולזכות"
-          },
-          {
-            "kind": "dedicate",
-            "text": "הרה\"ת ר' *ירחמיאל* וזוגתו מרת *רבקה לאה*"
-          },
-          {
-            "kind": "dedicate",
-            "text": "ולזכות יוצאי חלציהם"
-          },
-          {
-            "kind": "dedicate",
-            "text": "הרה\"ת ר' *מנחם מענדל* וזוגתו מרת *שרה עטא*"
-          },
-          {
-            "kind": "dedicate",
-            "text": "בנותיהם *מרים*, *חנה* *ורינה אסתר*"
-          },
-          {
-            "kind": "dedicate",
-            "text": "מרת *חנה העניא* ובעלה הרה\"ת ר' *יעקב אליהו*"
-          },
-          {
-            "kind": "dedicate",
-            "text": "בניהם ובתם *בצלאל יהודה*, *אריא* *ובנימין שמואל* שיחיו *אנדרוסיער*"
-          },
-          {
-            "kind": "dedicate",
-            "text": "מרת *אסתר ברכה* ובנה *שמואל* *בצלאל* שיחיו"
-          },
-          {
-            "kind": "dedicate",
-            "text": "מרת *מושקא* ובעלה הרה\"ת ר' *נחום מאיר*"
-          },
-          {
-            "kind": "dedicate",
-            "text": "בניהם *שלמה ארי'* *ובצלאל אלכסנדר* שיחיו *רייבין*"
-          },
-          {
-            "kind": "dedicate",
-            "text": "מרת *פריידא מרים* ובעלה הרה\"ת ר' *דוד שלמה* שיחיו *הולצברג*"
-          },
-          {
-            "kind": "dedicate",
-            "text": "*אלישבע* *ושלמה שמואל ארי'*"
-          },
-          {
-            "kind": "dedicate",
-            "text": "שיחיו לאורך ימים ושנים טובות ובריאות"
-          },
-          {
-            "kind": "dedicate",
-            "text": "*יעקבסאהן*"
-          },
-          {
-            "kind": "rosette",
-            "text": ""
-          },
-          {
-            "kind": "dedicate",
-            "text": "להצלחה רבה ומופלגה בכל אשר יפנו"
-          },
-          {
-            "kind": "dedicate",
-            "text": "בטוב הנראה והנגלה בגשמיות וברוחניות"
-          },
-          {
-            "kind": "dedicate",
-            "text": "ולנחת רוח יהודי חסידותי מתוך שמחה וטוב לבב"
-          }
-        ]
-      }
+      "running": "הקדשה"
     }
   ]
 }

@@ -74,4 +74,6 @@ Open [Chanukah](http://localhost:8000/read.html?book=chanukah) or [Hei Teves](ht
 
 The 56-page PDF includes internal links and bookmarks without scripting. The web edition reflows pages 3, 5–36 and 39–54, with separate note identifiers for each discourse. The body and notes follow the source baseline ratios of 14.5/13 and 11.4/10. Check the printed edition for exact quotations. The text was decoded from legacy font encodings.
 
-Pages 1, 2, 4, 37, 55 and 56 use selectable text in single-screen layouts. Only the frame and seal of the title page are sourced as artwork. Page 38 is blank and skipped. Unnumbered letter glosses cite word offsets within the chapter. Recheck these anchors when editing the letter. The index and both summaries link to the corresponding chapters.
+Pages 1, 2, 55 and 56 are images of the printed pages. Page 4 is a selectable index. Aa resizes its entries, and long entries wrap with their leaders and folios on the final line. Page 37 is a text divider. Page 38 is blank and skipped. Unnumbered letter glosses cite word offsets within the chapter. Recheck these anchors when editing the letter. The index and both summaries link to the corresponding chapters.
+
+The reader loads the embedded font subsets from `fonts/bosi/` for this book. To regenerate them from `books/bosi.pdf`, install PyMuPDF, fonttools and Brotli and run `python scripts/bosi_fonts.py`. The glyph mappings are specific to this edition. After changes, serve the repo on port 8765 and run `python tests/bosi_fonts.py` with Playwright and Chromium installed.

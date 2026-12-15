@@ -58,7 +58,7 @@ with sync_playwright() as pw:
     source = Path('collection.js').read_text()
     hook = 'return {start,schedule,turn,select,followNote};'
     assert source.count(hook) == 1
-    code = source.replace(hook, 'window.test={chapters,move,showPage};' + hook)
+    code = source.replace(hook, 'window.test={chapters,move,showPage,indexPages};' + hook)
     tab.route('**/collection.js*', lambda route: route.fulfill(
         content_type='application/javascript', body=code))
     tab.goto(url + '?book=bosi&p=5')
@@ -72,9 +72,67 @@ with sync_playwright() as pw:
     for i, (key, letters) in enumerate(report['samples']):
         node = session.send('DOM.querySelector', {'nodeId': root, 'selector': '#probe' + str(i)})
         fonts = session.send('CSS.getPlatformFontsForNode', {'nodeId': node['nodeId']})['fonts']
-        if len(fonts) != 1 or not fonts[0]['isCustomFont']:
+        if len(fonts) != 1 or not fonts[0]['postScriptName'].startswith('Bosi-'):
             report['problems'].append([key, letters, fonts])
     assert report['screens'] and report['samples']
     print(report['screens'], 'screens,', len(report['samples']), 'Hebrew font styles')
     assert not report['problems'], report['problems']
+    tab.evaluate("document.querySelectorAll('span[id^=probe]').forEach(node=>node.remove())")
+    # The four requested facsimiles must load as single full-page images.
+    images = tab.evaluate("""async () => {
+      const printed = [];
+      for (const [i,c] of test.chapters.entries()) {
+        if (!c.src) continue;
+        test.move(i,0,null);
+        const image = page.querySelector('img.sheet');
+        await image.decode();
+        printed.push(c.page);
+      }
+      return printed;
+    }""")
+    assert images == [1, 2, 55, 56], images
+
+    # Exercise the actual Aa control, then measure every index entry at
+    # every zoom step, including the last screen of a multi-screen index.
+    tab.evaluate('test.move(3,0,null)')
+    tab.click('#settings summary')
+    tab.click('#bigger')
+    tab.click('#settings summary')
+    tab.wait_for_function("getComputedStyle(document.documentElement).getPropertyValue('--scale') == 1.1")
+    for width, height in [(390,844), (320,568), (568,320), (844,390), (1280,920)]:
+        tab.set_viewport_size(dict(width=width, height=height))
+        tab.wait_for_timeout(150)
+        errors = tab.evaluate("""() => {
+          const index = test.chapters[3], failures = [];
+          const expected = index.sheet.rows.filter(row=>row.part).map(row=>row.part);
+          for (let percent=60; percent<=200; percent+=10) {
+            document.documentElement.style.setProperty('--scale', percent/100);
+            index.pages = test.indexPages(index);
+            const seen = [];
+            for (let j=0; j<index.pages.length; j++) {
+              test.showPage(j);
+              if (page.scrollHeight>page.clientHeight || page.scrollWidth>page.clientWidth)
+                failures.push([percent,j,'overflow']);
+              for (const a of page.querySelectorAll('.index a')) {
+                const span = a.querySelector('span'), range = new Range();
+                range.selectNodeContents(span.firstChild);
+                const last = Array.from(range.getClientRects()).at(-1);
+                const dots = a.querySelector('i').getBoundingClientRect();
+                const number = a.querySelector('bdi').getBoundingClientRect();
+                const em = parseFloat(getComputedStyle(span).fontSize);
+                seen.push(+a.dataset.destination);
+                if (Math.abs(dots.left-last.left)>1 || dots.left-span.getBoundingClientRect().left<1.8*em ||
+                    dots.top<last.top || dots.top>last.bottom ||
+                    Math.abs((last.top+last.bottom-number.top-number.bottom)/2)>em*.25 ||
+                    Array.from(range.getClientRects()).some(r=>r.left<span.getBoundingClientRect().left-1))
+                  failures.push([percent,j,a.innerText,'leader or folio']);
+              }
+            }
+            if (seen.join()!==expected.join()) failures.push([percent,'missing entries',seen]);
+          }
+          document.documentElement.style.setProperty('--scale',1.1);
+          return failures;
+        }""")
+        assert not errors, (width, height, errors[:4])
+    print('Four facsimiles and 11 index links at all 15 zoom levels in five viewports')
     browser.close()

@@ -342,7 +342,7 @@ function content(p, measuring=false) {
   const fit=scale(p.fit,p.leading);
   const noteFit=p.noteFit ? scale(p.noteFit,1) : fit;
   const body = passage(words,p.start,p.end);
-  let html = body ? '<div class="body '+record.style+'"'+fit+' dir="rtl" lang="'+(record.lang||'he')+'">'+body+'</div>' : '';
+  let html = body ? '<div class="body '+record.style+'" data-part="'+record.page+'"'+fit+' dir="rtl" lang="'+(record.lang||'he')+'">'+body+'</div>' : '';
   if (body && p.ornament) {
     html += '<img class="end-mark" src="fleuron.svg" width="76" height="10" alt="">';
   }
@@ -905,9 +905,20 @@ async function load() {
   status.textContent='Preparing pages…';
   try {
     if (!/^[a-z0-9-]+$/.test(bookId)) throw Error('Invalid book ID');
-    const response=await fetch('books/'+bookId+'.json'+(bookId==='bosi'?'?v=4':''));
+    const response=await fetch('books/'+bookId+'.json'+(bookId==='bosi'?'?v=5':''));
     if(!response.ok) throw Error('Book not found');
     const data=await response.json();
+    if (bookId==='bosi' && !document.getElementById('bosi-fonts')) {
+      const css=document.createElement('link');
+      css.id='bosi-fonts';
+      css.rel='stylesheet';
+      css.href='bosi.css?v=1';
+      await new Promise((resolve,reject)=>{
+        css.onload=resolve;
+        css.onerror=()=>{css.remove();reject(Error('Font stylesheet unavailable'));};
+        document.head.append(css);
+      });
+    }
     await Promise.all([...document.fonts].map(face=>face.load().catch(()=>null)));
     await document.fonts.ready;
     collection=createCollection(data,bookId);

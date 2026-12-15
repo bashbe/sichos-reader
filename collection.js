@@ -100,10 +100,12 @@ function createCollection(data, bookId) {
     const c=active();
     document.body.classList.toggle('facsimile',Boolean(c.src));
     document.body.classList.toggle('typeset',Boolean(c.sheet));
+    document.body.classList.toggle('in-index',c.sheet?.layout==='index');
     const head=document.querySelector('.sicha-title');
     const running=c.running || c.tocTitle || c.title;
     const split=Array.isArray(running);
     head.classList.toggle('triptych',split);
+    head.classList.toggle('summary-heading',c.style==='synopsis');
     if (split) {
       head.replaceChildren(...running.map((text,i)=>{
         const part=document.createElement(i===1?'b':'span');
@@ -134,8 +136,7 @@ function createCollection(data, bookId) {
     links[index].after(details);
   }
 
-  // Keep the short printed layouts on one screen. All lettering is selectable.
-  function renderSheet({layout,rows}) {
+  function makeSheet({layout,rows}) {
     const sheet=document.createElement('section');
     sheet.className='text-sheet '+layout;
     sheet.lang='he';
@@ -143,22 +144,47 @@ function createCollection(data, bookId) {
       const row=document.createElement(part?'a':kind==='title'?'h2':'div');
       row.className=kind;
       const label=document.createElement('span');
-      text.split('*').forEach((piece,i)=>{
-        const node=i%2 ? document.createElement('b') : document.createTextNode(piece);
-        if (i%2) node.textContent=piece;
-        label.append(node);
-      });
+      label.textContent=text;
       row.append(label);
       if (part) {
         row.href=records[part].url;
         row.dataset.destination=part;
         const number=document.createElement('bdi');
         number.textContent=folio;
-        row.append(document.createElement('i'),number);
+        label.append(document.createElement('i'));
+        row.append(number);
       }
       sheet.append(row);
     }
-    page.replaceChildren(sheet);
+    return sheet;
+  }
+
+  // Measure whole entries at the current Aa size. A heading should travel
+  // with the following entry, and the final ornament with the last one.
+  function indexPages(c) {
+    const {rows}=c.sheet;
+    const sheet=makeSheet(c.sheet);
+    measure.classList.add('index-measure');
+    measure.replaceChildren(sheet);
+    const pages=[];
+    const heights=Array.from(sheet.children,row=>row.getBoundingClientRect().height);
+    const available=measure.clientHeight;
+    for (let start=0;start<rows.length;) {
+      let end=start, height=0;
+      while (end<rows.length && height+heights[end]<=available) height+=heights[end++];
+      end=Math.max(start+1,end);
+      if (end<rows.length) {
+        const limit=end;
+        if (rows[end].kind==='mark') end--;
+        while (end>start && !rows[end-1].part) end--;
+        if (end===start) end=limit;
+      }
+      pages.push({page:c.page,start,end});
+      start=end;
+    }
+    measure.replaceChildren();
+    measure.classList.remove('index-measure');
+    return pages;
   }
 
   function showPage(n) {
@@ -170,7 +196,13 @@ function createCollection(data, bookId) {
     byId('notice').hidden=!footer;
     page.classList.toggle('with-notice',footer);
     if (c.sheet) {
-      renderSheet(c.sheet);
+      const {start,end}=c.pages[n];
+      const sheet=makeSheet({...c.sheet,rows:c.sheet.rows.slice(start,end)});
+      page.replaceChildren(sheet);
+      if (c.sheet.layout==='index') {
+        const free=Math.max(0,page.clientHeight-sheet.offsetHeight);
+        sheet.style.marginTop=Math.min(free/2,page.clientWidth*.16)+'px';
+      }
     } else if (c.src) {
       const img=new Image();
       img.src=c.sheets?.[n]?.src || c.src;
@@ -289,18 +321,22 @@ function createCollection(data, bookId) {
       getComputedStyle(document.documentElement).fontSize,size].join('|');
     if (key===previousLayout) return;
     previousLayout=key;
-    cacheKey='sichos.v10.'+bookId+'.'+key;
+    cacheKey='sichos.v11.'+bookId+'.'+key;
     cached=[];
     try {
       const counts=JSON.parse(localStorage.getItem(cacheKey));
       if (Array.isArray(counts) && counts.length===chapters.length && counts.every(n=>Number.isInteger(n) && n>0)) cached=counts;
     } catch { /* The printed counter remains available without storage. */ }
     if (pending===null) pending=active().fixed ? local : remember(active().pages[local]);
+    const indexRow=active().sheet?.layout==='index' && typeof pending==='number'
+      ? active().pages?.[pending]?.start : undefined;
     for (const c of chapters) {
-      c.pages=c.fixed ? (c.sheets || [{page:c.page}]) : [];
+      c.pages=c.sheet?.layout==='index' ? indexPages(c)
+        : c.fixed ? (c.sheets || [{page:c.page}]) : [];
       c.complete=c.fixed;
       c.carry=[];
     }
+    if (indexRow!==undefined) pending=active().pages.findIndex(p=>p.start<=indexRow && indexRow<p.end);
     local=0;
     buttons();
     reveal();
@@ -323,7 +359,6 @@ function createCollection(data, bookId) {
 
   page.addEventListener('click',event=>{
     if (event.target.matches('.sheet')) turn(1);
-    if (event.target.closest(".front") && !window.getSelection()?.toString()) turn(1);
     const link=event.target.closest('a[data-destination]');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
