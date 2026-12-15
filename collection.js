@@ -289,7 +289,7 @@ function createCollection(data, bookId) {
       getComputedStyle(document.documentElement).fontSize,size].join('|');
     if (key===previousLayout) return;
     previousLayout=key;
-    cacheKey='sichos.v9.'+bookId+'.'+key;
+    cacheKey='sichos.v10.'+bookId+'.'+key;
     cached=[];
     try {
       const counts=JSON.parse(localStorage.getItem(cacheKey));

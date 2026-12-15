@@ -248,6 +248,14 @@ html,body{overflow:hidden;overscroll-behavior:none}
 [data-book="teves"] .body.foreword p.opening-line:first-child{text-indent:0;font-size:1.08em}
 [data-book="teves"] .body.foreword .imprint{text-indent:0}
 
+/* Of the two Fronk subsets, only regular covers all 27 Hebrew forms and vowel
+   combinations. Isolate it from the incomplete bold subset so the browser
+   uses the same outlines throughout a bold word, including final letters. */
+@font-face{
+ font-family:"Bosi Frank";font-weight:400;font-display:swap;
+ src:url("fonts/VTFronk.woff2?v=35") format("woff2")
+}
+[data-book=bosi] .paper{--fronk:"Bosi Frank",serif}
 /* Bosi LeGani, Yud Shevat. The two discourses share 13 pt text on 14.5 pt baselines. */
 [data-book=bosi] .body.maamar{line-height:calc(1.115 * var(--leading,1))}
 [data-book=bosi] .notes.maamar{--note-ratio:.77;line-height:calc(1.14 * var(--leading,1))}
@@ -262,7 +270,8 @@ html,body{overflow:hidden;overscroll-behavior:none}
 [data-book=bosi] .body.maamar .opening-line [data-seif]:has(+b){float:right;margin-inline-end:.45em;line-height:1.8}
 [data-book=bosi] .body.maamar sup{font-size:.54em}
 .justified [data-book=bosi] .body.maamar p:not(.continued){text-align-last:center}
-[data-book=bosi] .body .lightface{font-size:.785em}
+/* Match the ink height of Fronk (496 units) in Miryam (571 units). */
+[data-book=bosi] .paper :is(.body,.notes) .lightface{font-size:.87em}
 [data-book=bosi] #running.opening-page .sicha-title{visibility:hidden}
 .print-tip,.facsimile[data-book=bosi] .settings-panel :is(.size,.alignment){display:none}
 .facsimile[data-book=bosi] .print-tip{display:block;color:var(--muted)}
@@ -281,7 +290,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 [data-book=bosi] .body.foreword p+p{margin-block-start:.29em}
 [data-book=bosi] .body.foreword .book-heading.main{font-size:1.23em}
 [data-book=bosi] .body.foreword p.book-heading.secondary{font:400 1em/1 var(--fronk)}
-[data-book=bosi] .body.foreword p:not(.imprint) .lightface{font:400 .785em/0 VTMiryam,serif}
+[data-book=bosi] .body.foreword p:not(.imprint) .lightface{font:400 .87em/0 VTMiryam,serif}
 [data-book=bosi] .body.foreword p.imprint{font:400 .6154em/1.375 VTMiryam,var(--fronk);margin:0}
 [data-book=bosi] .notes.foreword{--note-ratio:.77;line-height:calc(1.14 * var(--leading,1))}
 
@@ -292,7 +301,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .text-sheet{font:400 min(3.64cqw,5.2cqh)/1.24 var(--fronk);width:26em;text-align:center;flex:none}
 .text-sheet b{font-weight:700}
 .text-sheet.index{font-size:min(3.97cqw,4cqh);width:25em;text-align:right;margin-bottom:max(0px,100cqh - 130cqw)}
-.text-sheet.index .title{margin:0 0 .58em;font:700 1.33em/1.1 "LS Narkis",serif;text-align:center}
+.text-sheet.index .title{margin:0 0 .58em;font:700 1.33em/1.1 var(--hadassah);text-align:center}
 .text-sheet.index .year{font-weight:bold;font-size:1.16em;line-height:1.17}
 .text-sheet.index .sub{padding-inline-start:2em}
 .text-sheet.index .caption{padding-inline-start:1em}
@@ -305,11 +314,12 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .text-sheet.index .mark{margin:1em auto 0;width:4.5em;background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat}
 .text-sheet.index .mark::after{display:block;content:"";margin:auto;width:1em;height:.38em;background:radial-gradient(circle,currentColor .17em,transparent .2em),var(--paper,#fff)}
 .text-sheet.divider{margin-bottom:20cqh}
-.text-sheet.divider h2{font:700 1.65em "LS Narkis",serif}
+.text-sheet.divider h2{font:700 1.65em var(--hadassah)}
 .text-sheet.credits{font-size:min(3.12cqw,3.54cqh);width:31em;display:grid;grid-template-columns:1fr 1fr;line-height:1.55;margin-top:auto}
 .credits>div{grid-column:span 2}
 .credits :is(.prepared,.printer){white-space:pre-line;grid-column:span 1;border-top:double;padding:.6em 0}
-.credits .printer,.credits :is(.publisher,.english,.legal,.printed),.advert :is(.contact,.web,.english){direction:ltr;font-family:Georgia,serif}
+.credits :is(.publisher,.english,.legal,.printed),.advert :is(.contact,.web,.english){direction:ltr;font-family:Georgia,serif}
+.credits .printer{direction:ltr;font-family:Georgia,var(--fronk)}
 .credits .printed{font-size:.77em;font-style:italic;padding-bottom:1em}
 .credits .publisher{font-weight:bold;font-size:1.2em}
 .credits :is(.legal,.printer,.prepared,.sponsor){font-size:.88em}
@@ -329,8 +339,8 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .dedication .opening{font-size:1.24em;line-height:1.48}
 
 /* Reflowing contents and correspondence, including the unnumbered glosses. */
-[data-book=bosi] .body.synopsis{font-family:"LS Narkis",var(--fronk);line-height:calc(1.25 * var(--leading,1))}
-[data-book=bosi] .synopsis .book-heading.main{font:700 1.44em/1.15 "LS Narkis",serif;margin-bottom:.62em}
+[data-book=bosi] .body.synopsis{font-family:var(--fronk);line-height:calc(1.25 * var(--leading,1))}
+[data-book=bosi] .synopsis .book-heading.main{font:700 1.44em/1.15 var(--hadassah);margin-bottom:.62em}
 [data-book=bosi] .synopsis p{margin:0;text-indent:0}
 [data-book=bosi] .synopsis .opening-line{text-indent:1.08em}
 [data-book=bosi] .synopsis .abstract-title{font-size:1.1em;text-align:right;text-indent:0}
@@ -339,7 +349,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .synopsis .folio a::before{content:""}
 .synopsis .folio+.abstract-title{padding-top:.68em}
 [data-book=bosi] :is(.letter,.telegram,.talk) p+p{margin-block-start:.26em}
-[data-book=bosi] .letter p.book-heading{font:700 1.43em/1.16 var(--fronk)}
+[data-book=bosi] .body.letter p.book-heading{font:700 1.32em/1.16 var(--fronk)}
 [data-book=bosi] .letter p.translation{text-align:center;text-align-last:center;font-size:.81em;margin:0 0 1.1em;text-indent:0}
 [data-book=bosi] :is(.letter,.telegram,.talk) :is(.address,.signature,.stars,.dateline){text-indent:0}
 [data-book=bosi] .address{width:68%;margin-right:auto;text-align:right;text-align-last:right}
@@ -352,7 +362,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 [data-book=bosi] .paper p+.editor-note::before{content:"";display:block;width:4.6em;margin:.66em 0 .5em auto;border-top:1px solid}
 [data-book=bosi] .paper .annotation+p:not(.annotation,.editor-note){margin-top:.95em}
 [data-book=bosi] .talk{font-family:"LS Heilig",Heilig,serif}
-[data-book=bosi] .talk .lightface{font:400 1em/0 "LS Meilig",serif}
+[data-book=bosi] .paper .talk .lightface{font:400 1.12em/0 Meilig,serif}
 [data-book=bosi] .talk .opening-line{text-indent:1.3em}
 
 /* Only the printed frame, rule and publisher's seal are artwork. */

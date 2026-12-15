@@ -905,7 +905,7 @@ async function load() {
   status.textContent='Preparing pages…';
   try {
     if (!/^[a-z0-9-]+$/.test(bookId)) throw Error('Invalid book ID');
-    const response=await fetch('books/'+bookId+'.json'+(bookId==='bosi'?'?v=3':''));
+    const response=await fetch('books/'+bookId+'.json'+(bookId==='bosi'?'?v=4':''));
     if(!response.ok) throw Error('Book not found');
     const data=await response.json();
     await Promise.all([...document.fonts].map(face=>face.load().catch(()=>null)));
