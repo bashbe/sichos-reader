@@ -232,7 +232,13 @@ function passage(tokens, start, end) {
     if (token.paragraph !== lastParagraph) {
       if (i!==start) html+='</p>';
       const classes=token.imprint ? ['imprint'] : [];
-      if (token.heading) classes.push('book-heading',token.heading);
+      if (token.heading) {
+        classes.push('book-heading',token.heading);
+        if (token.heading==='secondary' && bookId==='teves') {
+          if (token.html.trim()==='*') classes.push('divider');
+          else if ([43,56,76,94].includes(record.page)) classes.push('caption');
+        }
+      }
       else if (token.source) classes.push('sicha-source');
       else {
         if (token.paragraphStart) classes.push('opening-line');
@@ -258,6 +264,8 @@ function layout(start,end,carry) {
 function noteBlocks(ranges, measuring) {
   let primary = '', runOpen=false;
   const closeRun=()=>{if(runOpen) primary+='</p>';runOpen=false;};
+  const tail=ranges.at(-1);
+  const splitRun=record.style==='maamar' && tail && tail.end<notes.get(tail.key).length;
   const children = new Map();
   function addChild(token) {
     if (!children.has(token.subkey)) children.set(token.subkey,[]);
@@ -277,7 +285,7 @@ function noteBlocks(ranges, measuring) {
       const text=passage(main,0,main.length);
       if (record.inline && r.key!=='*') {
         if (!runOpen) {
-          primary+='<p class="note-run'+(r.start===0?' opening-line':'')+'">';
+          primary+='<p class="note-run'+(r.start===0?' opening-line':'')+(splitRun?' continued':'')+'">';
           runOpen=true;
         } else primary+=' ';
         const inner=text.replace(/^<p[^>]*>/,'').replace(/<\/p>$/,'');
@@ -378,7 +386,7 @@ function packNotes(p,allowSingleLine=false) {
       else if (!empty) cut=r.start;
     }
   }
-  // An extremely small viewport can still scroll a single indivisible token.
+  // Keep one token to advance the cursor. Render fits it on short screens.
   if (empty) cut=Math.max(r.start+1,cut);
   result.ranges.length=count;
   if (cut>r.start) result.ranges.push(noteRange(r.key,r.start,cut));
@@ -699,9 +707,17 @@ function compose(start,carry) {
 // On a short continuation, justification would stretch a few words across
 // the whole column. Recheck after growth and include split footnotes.
 function render(p,footer) {
+  page.style.removeProperty('--scale');
   page.innerHTML=display(p,footer);
   for (const paragraph of page.querySelectorAll('.justified p.continued')) {
     if (!shortContinuation(paragraph,.75)) paragraph.classList.add('fill-line');
+  }
+  // An indivisible token can exceed a very short viewport at high zoom.
+  // Limit the correction to this page, preserving the user's zoom preference.
+  let factor=size;
+  while (factor>.3 && (page.scrollHeight>page.clientHeight || page.scrollWidth>page.clientWidth)) {
+    factor*=.95;
+    page.style.setProperty('--scale',factor);
   }
 }
 readSource(record.sections,record.notes);

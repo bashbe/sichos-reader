@@ -10,6 +10,7 @@ function sectionNumber(n) {
 
 function createCollection(data, bookId) {
   const chapters=data.chapters;
+  document.body.dataset.book=bookId;
   if (!chapters?.length) throw Error('No chapters in this book');
   const records={}, links=[], toc=byId('toc-rows');
   toc.replaceChildren();
@@ -136,7 +137,7 @@ function createCollection(data, bookId) {
     const c=active();
     pending=null;
     local=n;
-    byId('running').classList.toggle('opening-page',n===0 && Boolean(c.sections?.[0]?.html.includes('book-heading')));
+    byId('running').classList.toggle('opening-page',n===0 && Boolean(c.engine?.words[0]?.heading || c.style==='foreword'));
     const footer=hasFooter(c,n);
     byId('notice').hidden=!footer;
     page.classList.toggle('with-notice',footer);
@@ -258,7 +259,7 @@ function createCollection(data, bookId) {
       getComputedStyle(document.documentElement).fontSize,size].join('|');
     if (key===previousLayout) return;
     previousLayout=key;
-    cacheKey='sichos.v6.'+bookId+'.'+key;
+    cacheKey='sichos.v7.'+bookId+'.'+key;
     cached=[];
     try {
       const counts=JSON.parse(localStorage.getItem(cacheKey));

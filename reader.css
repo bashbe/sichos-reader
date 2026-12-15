@@ -14,8 +14,8 @@ a,button,summary{color:inherit}
 button,summary{font:inherit;min-width:44px;min-height:44px;background:transparent;border:0;border-radius:.35rem;cursor:pointer}
 button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:2px solid currentColor}
-#frame{position:relative;min-height:0;margin:0 0 2px;touch-action:pan-y pinch-zoom}
-.paper{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:.55rem;overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin}
+#frame{position:relative;min-height:0;margin:0 0 2px;touch-action:pinch-zoom}
+.paper{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:.55rem;overflow:hidden;overflow-wrap:anywhere}
 #measure{visibility:hidden;pointer-events:none;overflow:hidden}
 /* A bottom-aligned overflowing flex item loses its first lines above scrollTop=0. */
 .paper:has(.notes:only-child){justify-content:flex-start}
@@ -143,7 +143,7 @@ nav{position:relative}
 
 /* At 100%, keep the responsive column proportions, reduced by 8%. */
 .kovets .body{font-size:calc(min(6.542cqw,1.625rem) * .92 * var(--scale) * var(--fit,1));line-height:1.32}
-.kovets .notes{font-size:calc(min(6.542cqw,1.625rem) * .92 * var(--scale) * var(--fit,1) * .79);line-height:1.32}
+.kovets .notes{font-size:calc(min(6.542cqw,1.625rem) * .92 * var(--scale) * var(--fit,1) * var(--note-ratio,.79));line-height:1.32}
 .justified .kovets p.continued.fill-line{text-align-last:justify}
 .kovets .size{flex-wrap:wrap;margin-bottom:.5rem}
 .kovets .zoom{display:flex;align-items:center;border:1px solid var(--line);border-radius:.5rem}
@@ -212,3 +212,38 @@ nav{position:relative}
 /* In the foreword, Meilig emphasizes phrases and Miryam sets the imprint. */
 .kovets .body.foreword p:not(.imprint) .lightface{font-family:Meilig,serif;font-size:.8em}
 .kovets .body.foreword .imprint .lightface{font-size:.75em}
+
+/* Only the reading surface is fixed. Dialogs and settings can still scroll. */
+html,body{overflow:hidden;overscroll-behavior:none}
+#page{overflow:clip;overscroll-behavior:none}
+#toc,.settings-panel{overscroll-behavior:contain}
+
+/* Hei Teves. Keep the responsive text size. Ratios are baseline step / type
+   size in the printed edition. The measuring page uses the same rules. */
+[data-book="teves"] #running.opening-page .sicha-title{visibility:hidden}
+[data-book="teves"] .body{line-height:calc(var(--body-step,1.17) * var(--leading,1))}
+[data-book="teves"] .notes{line-height:calc(var(--note-step,1.16) * var(--leading,1))}
+[data-book="teves"] .foreword{--body-step:1.28}
+[data-book="teves"] .maamar{--body-step:1.145}
+[data-book="teves"] .heilig{--body-step:1.38;--note-step:1.41}
+[data-book="teves"] .narrow{--body-step:1.10;--note-step:1.12;--note-ratio:.78}
+[data-book="teves"] .body.sicha p+p{margin-block-start:.29em}
+[data-book="teves"] .body.maamar p+p{margin-block-start:.72em}
+.justified [data-book="teves"] .body.maamar p:not(.book-heading,.continued),
+.justified [data-book="teves"] .notes.maamar .note-run:not(.continued){text-align-last:center}
+[data-book="teves"] .notes.maamar .note-run{text-indent:0}
+[data-book="teves"] .body.sicha .lightface{font-size:.84em}
+[data-book="teves"] .body.heilig sup{font-family:var(--fronk);font-weight:700}
+[data-book="teves"] .body .book-heading.main{line-height:1.20}
+[data-book="teves"] .body.heilig .book-heading.main{font-size:1.26em}
+[data-book="teves"] .body.narrow .book-heading.main{font-size:1.045em}
+[data-book="teves"] .body .book-heading.secondary{font-size:.84em}
+[data-book="teves"] .body .book-heading.caption{font-size:.75em}
+[data-book="teves"] .body p.book-heading+.book-heading{margin-block-start:.08em}
+[data-book="teves"] .body p.book-heading.unreviewed{margin-block-start:.32em}
+[data-book="teves"] .body.maamar p.book-heading.unreviewed{margin-block-start:.18em}
+[data-book="teves"] .body.maamar .unreviewed+p{margin-block-start:.21em}
+[data-book="teves"] .body.heilig .book-heading+p:not(.book-heading){margin-block-start:1.12em}
+[data-book="teves"] .body p.book-heading.divider{font:400 1em/1.17 var(--fronk);word-spacing:.56em}
+[data-book="teves"] .body.foreword p.opening-line:first-child{text-indent:0;font-size:1.08em}
+[data-book="teves"] .body.foreword .imprint{text-indent:0}
