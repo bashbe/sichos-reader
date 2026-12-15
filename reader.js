@@ -110,6 +110,17 @@ function tokenize(paragraphs) {
       }
     }
     read(p);
+    if (bookId==='bosi' && last) {
+      const kind=['abstract-title','folio','annotation','editor-note','signature','address','dateline','translation','stars']
+        .find(name=>p.classList.contains(name));
+      if (kind) {
+        for (let i=tokens.length-1;i>=0 && tokens[i].paragraph===paragraph;i--) tokens[i].kind=kind;
+        if (kind==='folio') {
+          const part=p.dataset.destination;
+          if (/^\d+$/.test(part)) last.html='<a data-destination="'+part+'" href="?book=bosi&amp;p='+part+'">'+last.html+'</a>';
+        }
+      }
+    }
     if(p.classList.contains("imprint") && last) { for(let i=tokens.length-1;i>=0 && tokens[i].paragraph===paragraph;i--) tokens[i].imprint=true; }
     if (last) {
       last.html += escapeText(space);
@@ -187,14 +198,18 @@ function readSource(sections, footnotes) {
     paragraphs.push(...parse(section.html));
   }
   noteLabels = new Set(notes.keys());
-  restoreCalls(paragraphs);
+  if (!footnotes.some(note=>Number.isInteger(note.word))) restoreCalls(paragraphs);
   words=tokenize(paragraphs);
+  // Unnumbered letter glosses cite phrases without adding a printed marker.
+  for (const note of footnotes) {
+    if (Number.isInteger(note.word)) words[note.word].refs.push(note.label);
+  }
   // A short, numbered introduction ending in a colon acts as a title.
   const introductions=new Set(sectionStarts.map(s=>s.index).filter(i=>{
     const text=paragraphs[i]?.textContent.trim();
     return text && text.length<=80 && text.endsWith(':');
   }));
-  for (const word of words) word.keep=!!word.heading || introductions.has(word.paragraph);
+  for (const word of words) word.keep=!!word.heading || word.kind==='abstract-title' || introductions.has(word.paragraph);
   const tail=paragraphs.at(-1)?.textContent.trim() || '';
   endsWithStars=/^(?:[*∗⁎]\s*){3,}$/.test(tail);
   let printed=0,characters=0;
@@ -239,6 +254,7 @@ function passage(tokens, start, end) {
     if (token.paragraph !== lastParagraph) {
       if (i!==start) html+='</p>';
       const classes=token.imprint ? ['imprint'] : [];
+      if (token.kind) classes.push(token.kind);
       if (token.heading) {
         classes.push('book-heading',token.heading);
         if (token.heading==='secondary' && bookId==='teves') {
@@ -674,7 +690,7 @@ function grow(p,lettersOnly=false) {
 function display(p,footer) {
   if (p.displayReady) return content(p);
   measure.classList.toggle('with-notice',footer);
-  if (!(bookId==='bosi' && record.style==='foreword') && !endsWithStars && p.end===words.length && p.start<p.end) p.ornament=fits({...p,ornament:true});
+  if (!(bookId==='bosi' && ['foreword','telegram'].includes(record.style)) && !endsWithStars && p.end===words.length && p.start<p.end) p.ornament=fits({...p,ornament:true});
   // A note call can be packed at exactly 100% without any compression.
   if ((!p.fit || (p.fit===1 && p.leading===1)) && !p.noteFit && fits(p)) {
     const body=measure.querySelector('.body');
@@ -889,7 +905,7 @@ async function load() {
   status.textContent='Preparing pages…';
   try {
     if (!/^[a-z0-9-]+$/.test(bookId)) throw Error('Invalid book ID');
-    const response=await fetch('books/'+bookId+'.json'+(bookId==='bosi'?'?v=2':''));
+    const response=await fetch('books/'+bookId+'.json'+(bookId==='bosi'?'?v=3':''));
     if(!response.ok) throw Error('Book not found');
     const data=await response.json();
     await Promise.all([...document.fonts].map(face=>face.load().catch(()=>null)));

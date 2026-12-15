@@ -8,7 +8,7 @@ A single-column reader for Hebrew and Yiddish texts, built with HTML, CSS and Ja
 | --- | --- | --- |
 | Chanukah, Likkutei Sichos vol. 25 · Yiddish, 8 sections | [chanukah.json](books/chanukah.json) | [Chanukah](books/chanukah.pdf) |
 | Hei Teves 5747 · Complete Hebrew collection | [teves.json](books/teves.json) | [Hei Teves](books/original.pdf) |
-| Bosi LeGani, 5727 and 5747 | [Chapter 17, both discourses and facsimiles](books/bosi.json) | [Indexed edition](books/bosi.pdf) |
+| Bosi LeGani, 5727 and 5747 | [Chapter 17, both discourses and correspondence](books/bosi.json) | [Indexed edition](books/bosi.pdf) |
 
 All readings appear in the library. Their covers, original PDF files and font subsets are bundled with the reader. Open **Aa** to view the source PDF at the current passage.
 
@@ -72,6 +72,6 @@ Open [Chanukah](http://localhost:8000/read.html?book=chanukah) or [Hei Teves](ht
 
 ### Bosi LeGani
 
-The 56-page PDF includes internal links and bookmarks without scripting. The web edition reflows pages 3, 7–8, 10–25 and 27–36, with separate note identifiers for each discourse. The body and notes follow the source baseline ratios of 14.5/13 and 11.4/10. Check the printed edition for exact quotations. The text was decoded from legacy font encodings.
+The 56-page PDF includes internal links and bookmarks without scripting. The web edition reflows pages 3, 5–36 and 39–54, with separate note identifiers for each discourse. The body and notes follow the source baseline ratios of 14.5/13 and 11.4/10. Check the printed edition for exact quotations. The text was decoded from legacy font encodings.
 
-Other sections use ordered facsimiles, except for the original index with linked rows on page 4 and the blank page 38 that is skipped in the reader. The sheet page numbers keep the PDF link aligned with the current leaf.
+Pages 1, 2, 4, 37, 55 and 56 use selectable text in single-screen layouts. Only the frame and seal of the title page are sourced as artwork. Page 38 is blank and skipped. Unnumbered letter glosses cite word offsets within the chapter. Recheck these anchors when editing the letter. The index and both summaries link to the corresponding chapters.

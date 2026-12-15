@@ -269,20 +269,14 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .facsimile[data-book=bosi] #page{container-type:size;align-items:center;justify-content:center}
 [data-book=bosi] .body.maamar .book-heading sup{font:400 .8em/0 var(--fronk)}
 [data-book=bosi] .body.maamar .opening-line>b:first-child:has(+sup){margin-inline-end:.06em}
-.facsimile.book-index .print-tip{display:none}
 
-/* The printed index and its links share one square coordinate system. */
 .facsimile[data-book=bosi] #running .sicha-title{visibility:hidden}
-.facsimile.book-index #page{justify-content:flex-start}
 [data-book=bosi] .notes .gloss+.note:not(.gloss)::before{
  content:"";display:block;width:3.3rem;margin:.2em 0 .2em auto;border-top:1px solid currentColor
 }
 [data-book=bosi] .notes .gloss .opening-line{text-indent:0}
 [data-book=bosi] .notes sup{font-size:.7em;line-height:0}
 [data-book=bosi] .notes sup a{text-decoration:none}
-.index-sheet{margin-top:min(12cqw,max(0px,(100cqh - 100cqw)/2));position:relative;width:min(100cqw,100cqh);aspect-ratio:1;flex:none}
-.index-sheet a{position:absolute;inset-inline:1%;border-radius:3px}
-.index-sheet a:is(:hover,:focus-visible,:active){background:#20766220}
 [data-book=bosi] .body.foreword{line-height:calc(1.11 * var(--leading,1))}
 [data-book=bosi] .body.foreword p+p{margin-block-start:.29em}
 [data-book=bosi] .body.foreword .book-heading.main{font-size:1.23em}
@@ -290,3 +284,99 @@ html,body{overflow:hidden;overscroll-behavior:none}
 [data-book=bosi] .body.foreword p:not(.imprint) .lightface{font:400 .785em/0 VTMiryam,serif}
 [data-book=bosi] .body.foreword p.imprint{font:400 .6154em/1.375 VTMiryam,var(--fronk);margin:0}
 [data-book=bosi] .notes.foreword{--note-ratio:.77;line-height:calc(1.14 * var(--leading,1))}
+
+/* Short single-page material uses the available paper rectangle. */
+.kovets.typeset #running .sicha-title{visibility:hidden}
+.typeset .settings-panel :is(.size,.alignment){display:none}
+.typeset #page{container-type:size;align-items:center;justify-content:center}
+.text-sheet{font:400 min(3.64cqw,5.2cqh)/1.24 var(--fronk);width:26em;text-align:center;flex:none}
+.text-sheet b{font-weight:700}
+.text-sheet.index{font-size:min(3.97cqw,4cqh);width:25em;text-align:right;margin-bottom:max(0px,100cqh - 130cqw)}
+.text-sheet.index .title{margin:0 0 .58em;font:700 1.33em/1.1 "LS Narkis",serif;text-align:center}
+.text-sheet.index .year{font-weight:bold;font-size:1.16em;line-height:1.17}
+.text-sheet.index .sub{padding-inline-start:2em}
+.text-sheet.index .caption{padding-inline-start:1em}
+.text-sheet.index .nested{padding-inline-start:3em}
+.text-sheet.index a,.synopsis .folio a{display:flex;align-items:baseline;color:inherit;text-decoration:none;user-select:text;-webkit-user-drag:none}
+.text-sheet.index bdi{width:1.6em;text-align:center}
+.text-sheet.index bdi:dir(ltr){font:italic 1em Georgia,serif;text-align:start}
+.text-sheet.index i,.synopsis .folio a::before{flex:1;background:radial-gradient(circle,currentColor .055em,transparent .075em) 0 center/.5em 100%;height:.18em;margin-inline:.25em}
+.text-sheet.index a:is(:hover,:focus-visible),.synopsis .folio a:is(:hover,:focus-visible){background:#20766220}
+.text-sheet.index .mark{margin:1em auto 0;width:4.5em;background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat}
+.text-sheet.index .mark::after{display:block;content:"";margin:auto;width:1em;height:.38em;background:radial-gradient(circle,currentColor .17em,transparent .2em),var(--paper,#fff)}
+.text-sheet.divider{margin-bottom:20cqh}
+.text-sheet.divider h2{font:700 1.65em "LS Narkis",serif}
+.text-sheet.credits{font-size:min(3.12cqw,3.54cqh);width:31em;display:grid;grid-template-columns:1fr 1fr;line-height:1.55;margin-top:auto}
+.credits>div{grid-column:span 2}
+.credits :is(.prepared,.printer){white-space:pre-line;grid-column:span 1;border-top:double;padding:.6em 0}
+.credits .printer,.credits :is(.publisher,.english,.legal,.printed),.advert :is(.contact,.web,.english){direction:ltr;font-family:Georgia,serif}
+.credits .printed{font-size:.77em;font-style:italic;padding-bottom:1em}
+.credits .publisher{font-weight:bold;font-size:1.2em}
+.credits :is(.legal,.printer,.prepared,.sponsor){font-size:.88em}
+.text-sheet.advert{font-size:min(2.81cqw,1.9cqh);width:34em;border:.24em solid;border-radius:1em;background:#eee;color:#221f20;font-weight:bold;padding:1.15em;line-height:1.46}
+.advert .publisher,.advert .more{font-size:1.95em}
+.advert .org,.advert .phone{font:400 1em/1.6 VTMiryam,serif}
+.advert .english,.advert .contact{font-size:.93em;font-weight:400}
+.advert .date{text-align:right;border-top:double;margin-top:.7em}
+.advert .intro{color:#777;font:700 2.5em/1.45 VTMiryam,serif}
+.advert .series{font-size:4em;line-height:1.15}
+.advert .red{font-size:3.1em;color:#e1252e}
+.advert .star,.advert .sent{font-size:2.33em}
+.advert :is(.stores,.volumes,.years){font-size:1.7em}
+.advert .web{font:400 1.34em/1.9 Georgia,serif}
+.text-sheet.dedication{font-size:min(3.9cqw,2.4cqh);width:25.5em;line-height:1.64}
+.dedication .rosette::before{content:"❉";font-family:serif}
+.dedication .opening{font-size:1.24em;line-height:1.48}
+
+/* Reflowing contents and correspondence, including the unnumbered glosses. */
+[data-book=bosi] .body.synopsis{font-family:"LS Narkis",var(--fronk);line-height:calc(1.25 * var(--leading,1))}
+[data-book=bosi] .synopsis .book-heading.main{font:700 1.44em/1.15 "LS Narkis",serif;margin-bottom:.62em}
+[data-book=bosi] .synopsis p{margin:0;text-indent:0}
+[data-book=bosi] .synopsis .opening-line{text-indent:1.08em}
+[data-book=bosi] .synopsis .abstract-title{font-size:1.1em;text-align:right;text-indent:0}
+[data-book=bosi] .synopsis .abstract-title b{font-size:1.1em}
+[data-book=bosi] .synopsis .folio{text-indent:0;font-weight:700}
+.synopsis .folio a::before{content:""}
+.synopsis .folio+.abstract-title{padding-top:.68em}
+[data-book=bosi] :is(.letter,.telegram,.talk) p+p{margin-block-start:.26em}
+[data-book=bosi] .letter p.book-heading{font:700 1.43em/1.16 var(--fronk)}
+[data-book=bosi] .letter p.translation{text-align:center;text-align-last:center;font-size:.81em;margin:0 0 1.1em;text-indent:0}
+[data-book=bosi] :is(.letter,.telegram,.talk) :is(.address,.signature,.stars,.dateline){text-indent:0}
+[data-book=bosi] .address{width:68%;margin-right:auto;text-align:right;text-align-last:right}
+[data-book=bosi] .signature{text-align:left;text-align-last:left;font-size:1.12em}
+[data-book=bosi] .stars{text-align:center;text-align-last:center}
+[data-book=bosi] .paper :is(.annotation,.editor-note){font-size:.8em;margin:0;text-indent:1.6em;line-height:1.32}
+[data-book=bosi] .paper :is(.annotation,.editor-note):not(.opening-line){text-indent:0}
+[data-book=bosi] .paper :is(.editor-note,.annotation):first-child::before,
+[data-book=bosi] .paper p:not(.annotation)+.annotation::before,
+[data-book=bosi] .paper p+.editor-note::before{content:"";display:block;width:4.6em;margin:.66em 0 .5em auto;border-top:1px solid}
+[data-book=bosi] .paper .annotation+p:not(.annotation,.editor-note){margin-top:.95em}
+[data-book=bosi] .talk{font-family:"LS Heilig",Heilig,serif}
+[data-book=bosi] .talk .lightface{font:400 1em/0 "LS Meilig",serif}
+[data-book=bosi] .talk .opening-line{text-indent:1.3em}
+
+/* Only the printed frame, rule and publisher's seal are artwork. */
+.text-sheet.front{
+ position:relative;width:35em;height:54.6em;font:bold min(2.84cqw,1.82cqh)/1 var(--fronk);
+ color:#211f20;background:white url(books/bosi/frame.png) center/100% 100% no-repeat
+}
+.front>div{position:absolute;width:100%;transform:translateY(-50%)}
+.front .banner{top:5.1%;font-size:1.04em}
+.front .banner b{font-size:1.22em}
+.front .work{top:16.5%;font-size:2.55em}
+.front .name{top:23.3%;font-size:3.85em}
+.front .dates{top:30.6%;font-size:3em}
+.front .by{top:36.8%;font-size:1.3em}
+.front .honor{top:40%;font-size:1.16em}
+.front .author{top:44%;font-size:2.55em}
+.front .suffix{top:48.2%}
+.front .surname{top:51%;font-size:1.32em}
+.front .city{top:54%;font-size:1.1em;font-weight:400}
+.front .dot{top:60%;font-size:1.46em}
+.front .imprint{top:84%;font-weight:400}
+.front .house{top:86.8%;font-size:1.27em}
+.front .street,.front .place{top:89.6%;font-weight:400;width:auto}
+.front .street{right:9%}
+.front .place{left:9%}
+.front .date{top:92%;font-size:1.08em;font-weight:400}
+.front .anniversary{top:94.6%;font-size:1.05em}

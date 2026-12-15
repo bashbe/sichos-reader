@@ -19,14 +19,14 @@ function createCollection(data, bookId) {
   for(const [i,c] of chapters.entries()) {
     c.page??=i+1;
     if(!Number.isInteger(c.page)||c.page<1||records[c.page]) throw Error('Invalid or duplicate chapter page');
-    c.image=Boolean(c.src);
-    c.style=['sicha','maamar','heilig','yiddish','foreword','narrow'].includes(c.style)?c.style:'sicha';
+    c.fixed=Boolean(c.src || c.sheet);
+    c.style=['sicha','maamar','heilig','yiddish','foreword','narrow','synopsis','telegram','letter','talk'].includes(c.style)?c.style:'sicha';
     c.lang=c.lang==='yi'?'yi':'he';
     c.offsets??=[[c.page,0]];
     c.notes??=[];
     c.title??=data.title;
     c.url='?book='+bookId+'&p='+c.page;
-    if(!c.image) {
+    if(!c.fixed) {
       if(!c.sections?.length) throw Error('Empty chapter '+c.page);
       c.sections.forEach((s,j)=>{s.ordinal=j+1;s.label??=sectionNumber(j+1);});
       for (const note of c.notes) {
@@ -71,7 +71,7 @@ function createCollection(data, bookId) {
     const c=active();
     const number=c.first===null || pending!==null ? null : c.first+local;
     const digital=number!==null && offset!==null;
-    const source=c.sheets?.[local]?.page || (pending===null && !c.image && c.engine?.words[c.pages[local]?.start]?.printedPage) || c.page;
+    const source=c.sheets?.[local]?.page || (pending===null && !c.fixed && c.engine?.words[c.pages[local]?.start]?.printedPage) || c.page;
     const value=digital ? number+' / '+offset : '…';
     byId('print-label').hidden=true;
     counter.dataset.ready=String(digital);
@@ -98,8 +98,8 @@ function createCollection(data, bookId) {
 
   function selectChapter() {
     const c=active();
-    document.body.classList.toggle('facsimile',c.image);
-    document.body.classList.toggle('book-index',Boolean(c.indexLinks));
+    document.body.classList.toggle('facsimile',Boolean(c.src));
+    document.body.classList.toggle('typeset',Boolean(c.sheet));
     const head=document.querySelector('.sicha-title');
     const running=c.running || c.tocTitle || c.title;
     const split=Array.isArray(running);
@@ -134,6 +134,33 @@ function createCollection(data, bookId) {
     links[index].after(details);
   }
 
+  // Keep the short printed layouts on one screen. All lettering is selectable.
+  function renderSheet({layout,rows}) {
+    const sheet=document.createElement('section');
+    sheet.className='text-sheet '+layout;
+    sheet.lang='he';
+    for (const {kind,text,part,folio} of rows) {
+      const row=document.createElement(part?'a':kind==='title'?'h2':'div');
+      row.className=kind;
+      const label=document.createElement('span');
+      text.split('*').forEach((piece,i)=>{
+        const node=i%2 ? document.createElement('b') : document.createTextNode(piece);
+        if (i%2) node.textContent=piece;
+        label.append(node);
+      });
+      row.append(label);
+      if (part) {
+        row.href=records[part].url;
+        row.dataset.destination=part;
+        const number=document.createElement('bdi');
+        number.textContent=folio;
+        row.append(document.createElement('i'),number);
+      }
+      sheet.append(row);
+    }
+    page.replaceChildren(sheet);
+  }
+
   function showPage(n) {
     const c=active();
     pending=null;
@@ -142,30 +169,14 @@ function createCollection(data, bookId) {
     const footer=hasFooter(c,n);
     byId('notice').hidden=!footer;
     page.classList.toggle('with-notice',footer);
-    if (c.image) {
+    if (c.sheet) {
+      renderSheet(c.sheet);
+    } else if (c.src) {
       const img=new Image();
       img.src=c.sheets?.[n]?.src || c.src;
       img.alt=c.title;
       img.className='sheet';
-      if(c.indexLinks) {
-        const indexSheet=document.createElement('div');
-        indexSheet.className='index-sheet';
-        indexSheet.append(img);
-        for (const {part,top,height} of c.indexLinks) {
-          const link=document.createElement('a');
-          link.href=records[part].url;
-          link.setAttribute('aria-label',records[part].tocTitle);
-          link.style.top=top+'%';
-          link.style.height=height+'%';
-          link.addEventListener('click',e=>{
-            if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-            e.preventDefault();
-            move(chapters.indexOf(records[part]),0,'pushState');
-          });
-          indexSheet.append(link);
-        }
-        page.replaceChildren(indexSheet);
-      } else if(c.cover) {
+      if(c.cover) {
         const windowEl=document.createElement('div');
         windowEl.className='cover-window';
         windowEl.append(img);
@@ -278,16 +289,16 @@ function createCollection(data, bookId) {
       getComputedStyle(document.documentElement).fontSize,size].join('|');
     if (key===previousLayout) return;
     previousLayout=key;
-    cacheKey='sichos.v8.'+bookId+'.'+key;
+    cacheKey='sichos.v9.'+bookId+'.'+key;
     cached=[];
     try {
       const counts=JSON.parse(localStorage.getItem(cacheKey));
       if (Array.isArray(counts) && counts.length===chapters.length && counts.every(n=>Number.isInteger(n) && n>0)) cached=counts;
     } catch { /* The printed counter remains available without storage. */ }
-    if (pending===null) pending=active().image ? local : remember(active().pages[local]);
+    if (pending===null) pending=active().fixed ? local : remember(active().pages[local]);
     for (const c of chapters) {
-      c.pages=c.image ? (c.sheets || [null]) : [];
-      c.complete=c.image;
+      c.pages=c.fixed ? (c.sheets || [{page:c.page}]) : [];
+      c.complete=c.fixed;
       c.carry=[];
     }
     local=0;
@@ -305,13 +316,18 @@ function createCollection(data, bookId) {
 
   function start() {
     ready=true;
-    if(!active().image) byId('state').hidden=false;
+    if(!active().fixed) byId('state').hidden=false;
     selectChapter();
     layout();
   }
 
   page.addEventListener('click',event=>{
     if (event.target.matches('.sheet')) turn(1);
+    if (event.target.closest(".front") && !window.getSelection()?.toString()) turn(1);
+    const link=event.target.closest('a[data-destination]');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (!window.getSelection()?.toString()) move(chapters.indexOf(records[link.dataset.destination]),0,'pushState');
   });
   window.addEventListener('popstate',()=>{
     const dest=chapters.findIndex(c=>c.page===currentPart());
