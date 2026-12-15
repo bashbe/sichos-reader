@@ -142,8 +142,8 @@ nav{position:relative}
 .kovets .book-heading b{font:inherit}
 
 /* At 100%, keep the responsive column proportions, reduced by 8%. */
-.kovets .body{font-size:calc(min(6.542cqw,1.625rem) * .92 * var(--scale) * var(--fit,1));line-height:1.32}
-.kovets .notes{font-size:calc(min(6.542cqw,1.625rem) * .92 * var(--scale) * var(--fit,1) * var(--note-ratio,.79));line-height:1.32}
+.kovets .body{font-size:calc(min(6.542cqw,1.625rem) * .92 * var(--section-scale,1) * var(--scale) * var(--fit,1));line-height:1.32}
+.kovets .notes{font-size:calc(min(6.542cqw,1.625rem) * .92 * var(--section-scale,1) * var(--scale) * var(--fit,1) * var(--note-ratio,.79));line-height:1.32}
 .justified .kovets p.continued.fill-line{text-align-last:justify}
 .kovets .size{flex-wrap:wrap;margin-bottom:.5rem}
 .kovets .zoom{display:flex;align-items:center;border:1px solid var(--line);border-radius:.5rem}
@@ -286,19 +286,22 @@ html,body{overflow:hidden;overscroll-behavior:none}
 [data-book=bosi] .body.foreword p.imprint{font:400 .6154em/1.375 "Bosi VTMiryam",var(--fronk);margin:0}
 [data-book=bosi] .notes.foreword{--note-ratio:.77;line-height:calc(1.14 * var(--leading,1))}
 
-/* Short single-page material uses the available paper rectangle. */
+/* Printed section sizes are relative to the reader’s Aa setting. */
+[data-book=bosi] .text-sheet.index{--section-scale:1.4}
+[data-book=bosi] .paper .letter{--section-scale:.8}
 .kovets.typeset #running .sicha-title{visibility:hidden}
 .typeset:not(.in-index) .settings-panel .size,.typeset .settings-panel .alignment{display:none}
 .typeset.in-index #page,#measure.index-measure{container-type:size;align-items:center;justify-content:flex-start}
 .typeset #page{container-type:size;align-items:center;justify-content:center}
 .text-sheet{font:400 min(3.64cqw,5.2cqh)/1.24 var(--fronk);width:26em;text-align:center;flex:none}
 .text-sheet b{font-weight:700}
-.text-sheet.index{font-size:calc(min(3.97cqw,22px) * var(--scale));width:100%;text-align:right}
+/* Leave room for five full lines per entry on short landscape screens. */
+.text-sheet.index{font-size:min(min(3.97cqw,22px) * var(--section-scale,1) * var(--scale),15.9cqh);width:100%;text-align:right}
 .text-sheet.index .title{margin:0;padding-bottom:.58em;font:700 1.33em/1.1 var(--narksim);text-align:center}
 .text-sheet.index .year{font-weight:bold;font-size:1.16em;line-height:1.17}
-.text-sheet.index .sub{padding-inline-start:2em}
+.text-sheet.index .sub{padding-inline-start:min(2em,12cqw)}
 .text-sheet.index .caption{padding-inline-start:1em}
-.text-sheet.index .nested{padding-inline-start:3em}
+.text-sheet.index .nested{padding-inline-start:min(3em,17cqw)}
 .text-sheet.index a,.synopsis .folio a{color:inherit;text-decoration:none;user-select:text;-webkit-user-drag:none}
 /* The zero-width inline leader follows the last word even after wrapping.
    Clip the dots at the gutter. The folio sits on the final line. */

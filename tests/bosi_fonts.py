@@ -78,6 +78,28 @@ with sync_playwright() as pw:
     print(report['screens'], 'screens,', len(report['samples']), 'Hebrew font styles')
     assert not report['problems'], report['problems']
     tab.evaluate("document.querySelectorAll('span[id^=probe]').forEach(node=>node.remove())")
+    # Compare each default with its original size at the requested Aa zoom.
+    ratios = tab.evaluate("""() => {
+      const result = {};
+      for (const [i,c] of test.chapters.entries()) {
+        test.move(i,0,null);
+        const sizes = [];
+        for (const el of page.querySelectorAll('.index,.body,.notes')) {
+          const px = () => parseFloat(getComputedStyle(el).fontSize);
+          const actual = px();
+          el.style.setProperty('--section-scale',1);
+          sizes.push(actual / px());
+          el.style.removeProperty('--section-scale');
+        }
+        if (sizes.length) result[c.page] = sizes;
+      }
+      return result;
+    }""")
+    expected = {'4': 1.4, '39': .8, '47': .8, '50': .8, '52': .8}
+    assert expected.keys() <= ratios.keys()
+    for part, sizes in ratios.items():
+        assert all(abs(n - expected.get(part, 1)) < .001 for n in sizes), (part,sizes)
+
     # The four requested facsimiles must load as single full-page images.
     images = tab.evaluate("""async () => {
       const printed = [];
@@ -99,7 +121,7 @@ with sync_playwright() as pw:
     tab.click('#bigger')
     tab.click('#settings summary')
     tab.wait_for_function("getComputedStyle(document.documentElement).getPropertyValue('--scale') == 1.1")
-    for width, height in [(390,844), (320,568), (568,320), (844,390), (1280,920)]:
+    for width, height in [(390,844), (320,568), (568,320), (600,400), (844,390), (1280,920)]:
         tab.set_viewport_size(dict(width=width, height=height))
         tab.wait_for_timeout(150)
         errors = tab.evaluate("""() => {
@@ -134,5 +156,5 @@ with sync_playwright() as pw:
           return failures;
         }""")
         assert not errors, (width, height, errors[:4])
-    print('Four facsimiles and 11 index links at all 15 zoom levels in five viewports')
+    print('Four facsimiles and 11 index links at all 15 zoom levels in six viewports')
     browser.close()
