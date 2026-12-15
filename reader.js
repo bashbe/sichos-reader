@@ -280,7 +280,12 @@ function noteBlocks(ranges, measuring) {
     if (!children.has(token.subkey)) children.set(token.subkey,[]);
     children.get(token.subkey).push(token);
   }
-  for (const r of ranges) {
+  // The edition sets lettered references and chapter 17 glosses above
+  // the numbered apparatus. Preserve citation order for pagination.
+  const isGloss=r=>bookId==='bosi' && (/^[א-ז]$/.test(r.key) ||
+    (record.page===7 && r.key.startsWith('*')));
+  const blocks=bookId==='bosi' ? [...ranges].sort((a,b)=>Number(isGloss(b))-Number(isGloss(a))) : ranges;
+  for (const r of blocks) {
     const main = [];
     for (const token of notes.get(r.key).slice(r.start,r.end)) {
       if (token.subkey) addChild(token);
@@ -302,7 +307,7 @@ function noteBlocks(ranges, measuring) {
         primary+='<span class="note"'+id+'>'+joined+'</span>';
       } else {
         closeRun();
-        primary+='<div class="note'+(r.key==='*'?' initial-star':'')+'"'+id+'>'+text+'</div>';
+        primary+='<div class="note'+(isGloss(r)?' gloss':r.key==='*'?' initial-star':'')+'"'+id+'>'+text+'</div>';
       }
     }
   }
@@ -545,7 +550,11 @@ function fitNextCall(p,carry,stop) {
 function composeBody(start,carry,stop) {
   let p=composeTo(start,stop,carry);
   const withCall=fitNextCall(p,carry,stop);
-  if (withCall) return withCall;
+  if (withCall) {
+    // A fitted call can leave a single word of the paragraph on the next page.
+    if (bookId!=='bosi' || withCall.end>=stop || words[withCall.end].paragraphStart ||
+        words[withCall.end+1]?.paragraph===words[withCall.end].paragraph) return withCall;
+  }
   for (let retry=0;retry<4;retry++) {
     const limit=betterBreak(p);
     if (limit>=p.end || limit<=start) break;
@@ -665,7 +674,7 @@ function grow(p,lettersOnly=false) {
 function display(p,footer) {
   if (p.displayReady) return content(p);
   measure.classList.toggle('with-notice',footer);
-  if (!endsWithStars && p.end===words.length && p.start<p.end) p.ornament=fits({...p,ornament:true});
+  if (!(bookId==='bosi' && record.style==='foreword') && !endsWithStars && p.end===words.length && p.start<p.end) p.ornament=fits({...p,ornament:true});
   // A note call can be packed at exactly 100% without any compression.
   if ((!p.fit || (p.fit===1 && p.leading===1)) && !p.noteFit && fits(p)) {
     const body=measure.querySelector('.body');
@@ -700,6 +709,18 @@ function fitEnding(start,carry) {
 
 function compose(start,carry) {
   let p=keepTitle(composeBody(start,carry,words.length),carry);
+  // Carry the entire closing paragraph with its divider where possible.
+  if (bookId==='bosi' && record.style==='foreword' && p.end<words.length) {
+    const closing=words.findLastIndex(w=>w.heading==='secondary');
+    if (closing>start && closing<p.end && fits(layout(closing,words.length,[])))
+      p=composeTo(start,closing,carry);
+  }
+  // Keep the foreword signature, date and place together if the block fits.
+  if (bookId==='bosi' && record.style==='foreword' && p.end<words.length && words[p.end]?.imprint) {
+    let sign=p.end;
+    while(sign>start && (words[sign-1].imprint || words[sign-1].heading)) sign--;
+    if (sign>start && fits(layout(sign,words.length,[]))) p=composeTo(start,sign,carry);
+  }
   if (p.end===words.length && start<words.length && endNotes.length) {
     const ranges=layout(start,p.end,carry).ranges;
     for (const key of endNotes) ranges.push(noteRange(key));
@@ -868,7 +889,7 @@ async function load() {
   status.textContent='Preparing pages…';
   try {
     if (!/^[a-z0-9-]+$/.test(bookId)) throw Error('Invalid book ID');
-    const response=await fetch('books/'+bookId+'.json');
+    const response=await fetch('books/'+bookId+'.json'+(bookId==='bosi'?'?v=2':''));
     if(!response.ok) throw Error('Book not found');
     const data=await response.json();
     await Promise.all([...document.fonts].map(face=>face.load().catch(()=>null)));

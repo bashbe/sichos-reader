@@ -72,6 +72,6 @@ Open [Chanukah](http://localhost:8000/read.html?book=chanukah) or [Hei Teves](ht
 
 ### Bosi LeGani
 
-The 56-page PDF includes internal links and bookmarks without scripting. The web edition reflows pages 7–8, 10–25 and 27–36, with separate note identifiers for each discourse. The body and notes follow the source baseline ratios of 14.5/13 and 11.4/10. Check the printed edition for exact quotations. The text was decoded from legacy font encodings.
+The 56-page PDF includes internal links and bookmarks without scripting. The web edition reflows pages 3, 7–8, 10–25 and 27–36, with separate note identifiers for each discourse. The body and notes follow the source baseline ratios of 14.5/13 and 11.4/10. Check the printed edition for exact quotations. The text was decoded from legacy font encodings.
 
-Other sections use ordered facsimiles, except for the interactive index on page 4 and the blank page 38 that is skipped in the reader. The sheet page numbers keep the PDF link aligned with the current leaf.
+Other sections use ordered facsimiles, except for the original index with linked rows on page 4 and the blank page 38 that is skipped in the reader. The sheet page numbers keep the PDF link aligned with the current leaf.

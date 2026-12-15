@@ -150,10 +150,13 @@ function createCollection(data, bookId) {
       if(c.indexLinks) {
         const indexSheet=document.createElement('div');
         indexSheet.className='index-sheet';
-        for (const part of c.indexLinks) {
+        indexSheet.append(img);
+        for (const {part,top,height} of c.indexLinks) {
           const link=document.createElement('a');
           link.href=records[part].url;
-          link.textContent=records[part].tocTitle;
+          link.setAttribute('aria-label',records[part].tocTitle);
+          link.style.top=top+'%';
+          link.style.height=height+'%';
           link.addEventListener('click',e=>{
             if (e.metaKey || e.ctrlKey || e.shiftKey) return;
             e.preventDefault();
@@ -275,7 +278,7 @@ function createCollection(data, bookId) {
       getComputedStyle(document.documentElement).fontSize,size].join('|');
     if (key===previousLayout) return;
     previousLayout=key;
-    cacheKey='sichos.v7.'+bookId+'.'+key;
+    cacheKey='sichos.v8.'+bookId+'.'+key;
     cached=[];
     try {
       const counts=JSON.parse(localStorage.getItem(cacheKey));
