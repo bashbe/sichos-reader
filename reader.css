@@ -276,6 +276,10 @@ html,body{overflow:hidden;overscroll-behavior:none}
  content:"";display:block;width:3.3rem;margin:.2em 0 .2em auto;border-top:1px solid currentColor
 }
 [data-book=bosi] .notes .gloss .opening-line{text-indent:0}
+/* On printed pages 52–54 the letter, glosses and notes use 10.9, 9.4 and 7.9 pt. */
+[data-book=bosi] .notes.letter[data-part="52"]{--note-ratio:calc(7.9 / 10.9)}
+[data-book=bosi] .notes.letter .gloss{font-size:calc(9.4em / 7.9)}
+[data-book=bosi] .notes.letter .gloss .opening-line{text-indent:1.27em}
 [data-book=bosi] .notes sup{font-size:.7em;line-height:0}
 [data-book=bosi] .notes sup a{text-decoration:none}
 [data-book=bosi] .body.foreword{line-height:calc(1.11 * var(--leading,1))}
@@ -288,7 +292,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 
 /* Printed section sizes are relative to the reader’s Aa setting. */
 [data-book=bosi] .text-sheet.index{--section-scale:1.4}
-[data-book=bosi] .paper .letter{--section-scale:.8}
+[data-book=bosi] .paper :is(.letter,.talk){--section-scale:.8}
 .kovets.typeset #running .sicha-title{visibility:hidden}
 .typeset:not(.in-index) .settings-panel .size,.typeset .settings-panel .alignment{display:none}
 .typeset.in-index #page,#measure.index-measure{container-type:size;align-items:center;justify-content:flex-start}

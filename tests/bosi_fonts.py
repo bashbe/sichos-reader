@@ -44,7 +44,7 @@ collect = r"""() => {
     const [fontFamily, fontWeight] = key.split('|');
     const span = document.createElement('span');
     span.id = 'probe' + samples.length;
-    Object.assign(span.style, {display:'block',direction:'rtl',fontSize:'32px',fontFamily,fontWeight});
+    Object.assign(span.style, {position:'fixed',display:'block',direction:'rtl',fontSize:'32px',fontFamily,fontWeight});
     span.textContent = [...letters].sort().join('');
     document.body.append(span);
     samples.push([key, span.textContent]);
@@ -95,10 +95,41 @@ with sync_playwright() as pw:
       }
       return result;
     }""")
-    expected = {'4': 1.4, '39': .8, '47': .8, '50': .8, '52': .8}
-    assert expected.keys() <= ratios.keys()
+    expected = {'4': 1.4, '39': .8, '47': .8, '48': .8, '50': .8, '52': .8}
+    assert expected.keys() <= ratios.keys(), ratios
     for part, sizes in ratios.items():
         assert all(abs(n - expected.get(part, 1)) < .001 for n in sizes), (part,sizes)
+
+    # Printed pp. 52–54 have two levels of footnotes. The references to
+    # notes 2–4 live in unnumbered glosses, not in the main letter.
+    letter = tab.evaluate("""() => {
+      const i = test.chapters.findIndex(c=>c.page===52);
+      const chapter = test.chapters[i], {words,endNotes} = chapter.engine;
+      test.move(i,0,null);
+      const calls = [], starts = [], displaced = [], anchors = [];
+      const plain = word => word.html.replace(/<[^>]+>/g,'').trim();
+      for (const word of words) {
+        if (word.refs.some(k=>/^[א-ה]$/.test(k))) anchors.push(plain(word));
+      }
+      for (const [j,p] of chapter.pages.entries()) {
+        test.showPage(j);
+        if (page.querySelector('.body :is(.annotation,.editor-note),.notes .note:not(.gloss)~.gloss'))
+          displaced.push(j);
+        for (const link of page.querySelectorAll('sup a[data-key]')) {
+          calls.push([link.dataset.key, !!link.closest('.gloss')]);
+          if (!page.querySelector(link.hash)) displaced.push(link.hash);
+        }
+        for (const r of p.ranges) if (!r.start) starts.push(r.key);
+      }
+      return {endNotes,anchors,starts,displaced,calls,
+        first:[53,54].map(n=>plain(words.find(w=>w.printedPage===n)))};
+    }""")
+    assert not letter['endNotes'] and not letter['displaced'], letter
+    assert letter['anchors'] == ['בזה', 'להוסיף', 'שעוה.', '(יסיים)', 'בתניא,']
+    assert letter['first'] == ['בשעת', 'במשך']
+    assert [k for k in letter['starts'] if k.isdigit()] == list('123456789')
+    assert [k for k in letter['starts'] if not k.isdigit()] == list('אבגדה')
+    assert sorted(letter['calls']) == [[str(n), 2 <= n <= 4] for n in range(1,10)]
 
     # The four requested facsimiles must load as single full-page images.
     images = tab.evaluate("""async () => {

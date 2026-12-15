@@ -209,7 +209,7 @@ function readSource(sections, footnotes) {
     const text=paragraphs[i]?.textContent.trim();
     return text && text.length<=80 && text.endsWith(':');
   }));
-  for (const word of words) word.keep=!!word.heading || word.kind==='abstract-title' || introductions.has(word.paragraph);
+  for (const word of words) word.keep=!!word.heading || word.kind==='abstract-title' || word.kind==='stars' || introductions.has(word.paragraph);
   const tail=paragraphs.at(-1)?.textContent.trim() || '';
   endsWithStars=/^(?:[*∗⁎]\s*){3,}$/.test(tail);
   let printed=0,characters=0;
@@ -347,7 +347,7 @@ function content(p, measuring=false) {
     html += '<img class="end-mark" src="fleuron.svg" width="76" height="10" alt="">';
   }
   if (p.ranges.length) {
-    html += '<aside class="notes '+record.style+'"'+noteFit+' dir="rtl" lang="he" aria-label="Footnotes">';
+    html += '<aside class="notes '+record.style+'" data-part="'+record.page+'"'+noteFit+' dir="rtl" lang="he" aria-label="Footnotes">';
     html += noteBlocks(p.ranges,measuring);
     html += '</aside>';
   }
@@ -593,6 +593,8 @@ function keepTitle(p,carry) {
   if (end===words.length || end===start || !words[end-1].keep) return p;
   let cut=end, first=end;
   while (cut>start && words[cut-1].keep) cut--;
+  // Move a stranded divider to the next page without shrinking the letter.
+  if (cut>start && words[cut].kind==='stars') return composeTo(start,cut,carry);
   while (first<words.length && words[first].keep) first++;
   if (first===words.length) return p;
   let stop=first+1;
@@ -905,7 +907,7 @@ async function load() {
   status.textContent='Preparing pages…';
   try {
     if (!/^[a-z0-9-]+$/.test(bookId)) throw Error('Invalid book ID');
-    const response=await fetch('books/'+bookId+'.json'+(bookId==='bosi'?'?v=5':''));
+    const response=await fetch('books/'+bookId+'.json'+(bookId==='bosi'?'?v=6':''));
     if(!response.ok) throw Error('Book not found');
     const data=await response.json();
     if (bookId==='bosi' && !document.getElementById('bosi-fonts')) {
