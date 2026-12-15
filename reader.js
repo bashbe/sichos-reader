@@ -97,12 +97,16 @@ function tokenize(paragraphs) {
           tokens.push(last);
         }
         const key = noteKey(label,last.html.replace(/<[^>]+>/g,''));
+        // A CSS sibling selector skips intervening text, so check the actual
+        // word before reserving space for an attached superscript.
+        const sup=record.style==='maamar' && last.paragraphStart && !space && last.html.endsWith('</b>')
+          ? '<sup class="word-call">' : '<sup>';
         if (!noteLabels.has(key)) {
-          last.html += escapeText(space)+'<sup>'+escapeText(n)+'</sup>';
+          last.html += escapeText(space)+sup+escapeText(n)+'</sup>';
           space = '';
           return;
         }
-        last.html += escapeText(space)+'<sup><a href="#note-'+key+'" data-key="'+key+'" lang="en" aria-label="Note '+key+'">'+escapeText(bookId==='bosi' && n.startsWith('*')?'*':n)+'</a></sup>';
+        last.html += escapeText(space)+sup+'<a href="#note-'+key+'" data-key="'+key+'" lang="en" aria-label="Note '+key+'">'+escapeText(bookId==='bosi' && n.startsWith('*')?'*':n)+'</a></sup>';
         space = '';
         last.refs.push(key);
       } else {

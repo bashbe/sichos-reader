@@ -182,7 +182,16 @@ nav{position:relative}
 }
 .kovets .body.maamar .opening-line{text-indent:0}
 .kovets .body.maamar p+p{margin-block-start:.78em}
-.kovets .maamar .opening-line>b:first-child,.kovets .maamar .opening-line>[data-seif]:first-child>b:first-child{float:right;font-size:1.5em;line-height:1.05;margin-inline-end:.28em}
+/* Keep the two-line float, raising the ink without moving the following lines.
+   Leave headroom for tall letters when a paragraph starts a screen. */
+.kovets .body.maamar .opening-line:first-child:has(b){padding-block-start:.16em}
+.kovets .body.maamar .opening-line :is(b:first-child,.seif-label+b,[data-seif]+b){
+ float:right;position:relative;top:-.14em;margin-inline-end:.48em;
+ font-size:var(--opening-size,1.5em);line-height:var(--opening-height,1.05)
+}
+/* Keep a superscript next to the opening word and put the gap after it. */
+.kovets .body.maamar .opening-line b:has(+sup.word-call){margin-inline-end:.1em}
+.kovets .body.maamar .opening-line b+sup.word-call{margin-inline-end:.65em}
 .kovets .maamar .opening-line{clear:right}
 .kovets .note-run{display:block;text-indent:0}
 .kovets .note-run .note{display:inline}
@@ -254,12 +263,9 @@ html,body{overflow:hidden;overscroll-behavior:none}
 [data-book=bosi] .body.maamar .book-heading{text-align:center;text-align-last:center}
 [data-book=bosi] .body.maamar .secondary{font-size:.885em;margin-block-start:.18em}
 [data-book=bosi] .body.maamar .book-heading+p:not(.book-heading){margin-block-start:.62em}
-[data-book=bosi] .body.maamar .opening-line{display:flow-root}
-[data-book=bosi] .body.maamar .opening-line :is(b:first-child,.seif-label+b,[data-seif]+b){
- float:right;font-size:1.385em;line-height:1.08;margin-inline-end:.34em
-}
+[data-book=bosi] .body.maamar .opening-line{display:flow-root;--opening-size:1.385em;--opening-height:1.08}
 [data-book=bosi] .body.maamar .seif-label,
-[data-book=bosi] .body.maamar .opening-line [data-seif]:has(+b){float:right;margin-inline-end:.45em;line-height:1.8}
+[data-book=bosi] .body.maamar .opening-line [data-seif]:has(+b){float:right;position:relative;top:-.2em;margin-inline-end:.45em;line-height:1.8}
 [data-book=bosi] .body.maamar sup{font-size:.54em}
 .justified [data-book=bosi] .body.maamar p:not(.continued){text-align-last:center}
 /* Match the ink height of Fronk (496 units) in Miryam (571 units). */
@@ -269,7 +275,6 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .facsimile[data-book=bosi] .print-tip{display:block;color:var(--muted)}
 .facsimile[data-book=bosi] #page{container-type:size;align-items:center;justify-content:center}
 [data-book=bosi] .body.maamar .book-heading sup{font:400 .8em/0 var(--fronk)}
-[data-book=bosi] .body.maamar .opening-line>b:first-child:has(+sup){margin-inline-end:.06em}
 
 .facsimile[data-book=bosi] #running .sicha-title{visibility:hidden}
 [data-book=bosi] .notes .gloss+.note:not(.gloss)::before{
