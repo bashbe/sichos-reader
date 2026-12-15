@@ -14,7 +14,7 @@ const escapeText = text => text.replace(/&/g,'&amp;').replace(/</g,'&lt;').repla
 
 // Keep punctuation as printed, but never include it in the lookup key.
 function callLabel(text) {
-  if (text.trim()==='*') return '*';
+  if (/^(?:[א-ז]|\*)$/.test(text.trim())) return text.trim();
   return text.trim().match(/^[,.;:!?״׳"“”()]*\s*(\*?\d+\*?)\s*[,.;:!?״׳"“”()]*$/u)?.[1];
 }
 
@@ -102,7 +102,7 @@ function tokenize(paragraphs) {
           space = '';
           return;
         }
-        last.html += escapeText(space)+'<sup><a href="#note-'+key+'" data-key="'+key+'" lang="en" aria-label="Note '+key+'">'+escapeText(n)+'</a></sup>';
+        last.html += escapeText(space)+'<sup><a href="#note-'+key+'" data-key="'+key+'" lang="en" aria-label="Note '+key+'">'+escapeText(bookId==='bosi' && n.startsWith('*')?'*':n)+'</a></sup>';
         space = '';
         last.refs.push(key);
       } else {
@@ -219,6 +219,13 @@ function readSource(sections, footnotes) {
       if (cited.has(key)) continue;
       word.newNotes.push(key);
       cited.add(key);
+      // A lettered source can itself introduce a numbered reference.
+      if (bookId==='bosi') for (const token of notes.get(key)) {
+        for (const child of token.refs) if (!cited.has(child)) {
+          word.newNotes.push(child);
+          cited.add(child);
+        }
+      }
     }
   }
   // Keep material without a reliable anchor in its original order, after the text.
@@ -249,7 +256,9 @@ function passage(tokens, start, end) {
       html+=classes.length ? '<p class="'+classes.join(' ')+'">' : '<p>';
       lastParagraph = token.paragraph;
     }
-    html += token.html;
+    if (bookId==='bosi' && token.paragraphStart && /^[א-ת]{1,2}\)$/.test(token.html) && tokens[i+1]?.html.includes('<b>')) {
+      html+='<span class="seif-label">'+token.html+'</span>';
+    } else html += token.html;
   }
   return html ? html+'</p>' : '';
 }

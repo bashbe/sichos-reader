@@ -8,8 +8,9 @@ A single-column reader for Hebrew and Yiddish texts, built with HTML, CSS and Ja
 | --- | --- | --- |
 | Chanukah, Likkutei Sichos vol. 25 · Yiddish, 8 sections | [chanukah.json](books/chanukah.json) | [Chanukah](books/chanukah.pdf) |
 | Hei Teves 5747 · Complete Hebrew collection | [teves.json](books/teves.json) | [Hei Teves](books/original.pdf) |
+| Bosi LeGani, 5727 and 5747 | [Chapter 17, both discourses and facsimiles](books/bosi.json) | [Indexed edition](books/bosi.pdf) |
 
-Both readings appear in the library. Their covers, original PDF files and font subsets are bundled with the reader. Open **Aa** to view the source PDF at the current passage.
+All readings appear in the library. Their covers, original PDF files and font subsets are bundled with the reader. Open **Aa** to view the source PDF at the current passage.
 
 ## Run locally
 
@@ -68,3 +69,9 @@ Open [Chanukah](http://localhost:8000/read.html?book=chanukah) or [Hei Teves](ht
 - **Optional files** go in `books/`. Add `"cover": "books/chanukah.png"` to the library entry and `"pdf": "books/chanukah.pdf"` to the book object. Set each chapter’s `page` to its starting PDF page, counting from 1. Use a unique number for every chapter.
 
 [books/example.json](books/example.json) is a starter template. It stays outside the library until you add an entry for it.
+
+### Bosi LeGani
+
+The 56-page PDF includes internal links and bookmarks without scripting. The web edition reflows pages 7–8, 10–25 and 27–36, with separate note identifiers for each discourse. The body and notes follow the source baseline ratios of 14.5/13 and 11.4/10. Check the printed edition for exact quotations. The text was decoded from legacy font encodings.
+
+Other sections use ordered facsimiles, except for the interactive index on page 4 and the blank page 38 that is skipped in the reader. The sheet page numbers keep the PDF link aligned with the current leaf.

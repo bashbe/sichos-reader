@@ -247,3 +247,36 @@ html,body{overflow:hidden;overscroll-behavior:none}
 [data-book="teves"] .body p.book-heading.divider{font:400 1em/1.17 var(--fronk);word-spacing:.56em}
 [data-book="teves"] .body.foreword p.opening-line:first-child{text-indent:0;font-size:1.08em}
 [data-book="teves"] .body.foreword .imprint{text-indent:0}
+
+/* Bosi LeGani, Yud Shevat. The two discourses share 13 pt text on 14.5 pt baselines. */
+[data-book=bosi] .body.maamar{line-height:calc(1.115 * var(--leading,1))}
+[data-book=bosi] .notes.maamar{--note-ratio:.77;line-height:calc(1.14 * var(--leading,1))}
+[data-book=bosi] .body.maamar .book-heading{text-align:center;text-align-last:center}
+[data-book=bosi] .body.maamar .secondary{font-size:.885em;margin-block-start:.18em}
+[data-book=bosi] .body.maamar .book-heading+p:not(.book-heading){margin-block-start:.62em}
+[data-book=bosi] .body.maamar .opening-line{display:flow-root}
+[data-book=bosi] .body.maamar .opening-line :is(b:first-child,.seif-label+b,[data-seif]+b){
+ float:right;font-size:1.385em;line-height:1.08;margin-inline-end:.34em
+}
+[data-book=bosi] .body.maamar .seif-label,
+[data-book=bosi] .body.maamar .opening-line [data-seif]:has(+b){float:right;margin-inline-end:.45em;line-height:1.8}
+[data-book=bosi] .body.maamar sup{font-size:.54em}
+.justified [data-book=bosi] .body.maamar p:not(.continued){text-align-last:center}
+[data-book=bosi] .body .lightface{font-size:.785em}
+[data-book=bosi] #running.opening-page .sicha-title{visibility:hidden}
+.print-tip,.facsimile[data-book=bosi] .settings-panel :is(.size,.alignment){display:none}
+.facsimile[data-book=bosi] .print-tip{display:block;color:var(--muted)}
+.facsimile[data-book=bosi] #page{container-type:size;align-items:center;justify-content:center}
+[data-book=bosi] .body.maamar .book-heading sup{font:400 .8em/0 var(--fronk)}
+[data-book=bosi] .body.maamar .opening-line>b:first-child:has(+sup){margin-inline-end:.06em}
+.facsimile.book-index .print-tip{display:none}
+.index-sheet{
+ width:100%;height:min(100%,36rem);display:grid;grid-template-rows:repeat(11,1fr);
+ font:400 min(1.33rem,5.4cqw,5.2cqh)/1.1 VTHadassah,VTFronk,serif
+}
+.index-sheet a{display:flex;align-items:center;text-decoration:none;border-bottom:1px solid var(--line);padding-inline:.4em}
+.index-sheet a:is(:hover,:focus-visible){background:#20766218}
+.index-sheet a:nth-child(5),.index-sheet a:nth-child(7){font-weight:bold;color:var(--accent)}
+@container (height < 380px) and (width > 460px){
+ .index-sheet{grid-template-rows:repeat(6,1fr);grid-auto-flow:column;grid-auto-columns:1fr;column-gap:1rem;font-size:min(1.1rem,6.4cqh)}
+}

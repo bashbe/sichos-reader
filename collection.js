@@ -31,7 +31,7 @@ function createCollection(data, bookId) {
       c.sections.forEach((s,j)=>{s.ordinal=j+1;s.label??=sectionNumber(j+1);});
       for (const note of c.notes) {
         note.label=String(note.label);
-        if (!/^(?:\*|\*?\d+\*?)$/.test(note.label)) throw Error('Invalid note label');
+        if (!/^(?:[א-ז]|\*|\*?\d+\*?)$/.test(note.label)) throw Error('Invalid note label');
       }
     }
     records[c.page]=c;
@@ -71,7 +71,7 @@ function createCollection(data, bookId) {
     const c=active();
     const number=c.first===null || pending!==null ? null : c.first+local;
     const digital=number!==null && offset!==null;
-    const source=(pending===null && !c.image && c.engine?.words[c.pages[local]?.start]?.printedPage) || c.page;
+    const source=c.sheets?.[local]?.page || (pending===null && !c.image && c.engine?.words[c.pages[local]?.start]?.printedPage) || c.page;
     const value=digital ? number+' / '+offset : '…';
     byId('print-label').hidden=true;
     counter.dataset.ready=String(digital);
@@ -99,6 +99,7 @@ function createCollection(data, bookId) {
   function selectChapter() {
     const c=active();
     document.body.classList.toggle('facsimile',c.image);
+    document.body.classList.toggle('book-index',Boolean(c.indexLinks));
     const head=document.querySelector('.sicha-title');
     const running=c.running || c.tocTitle || c.title;
     const split=Array.isArray(running);
@@ -119,7 +120,7 @@ function createCollection(data, bookId) {
     if (!sections || sections.length<2) return;
     const details=document.createElement('details');
     details.className='sections';
-    details.innerHTML='<summary>סעיפי השיחה</summary>';
+    details.innerHTML='<summary>'+(c.style==='maamar'?'סעיפי המאמר':'סעיפי השיחה')+'</summary>';
     for (const section of sections) {
       if (!section.label) continue;
       const button=document.createElement('button');
@@ -143,10 +144,25 @@ function createCollection(data, bookId) {
     page.classList.toggle('with-notice',footer);
     if (c.image) {
       const img=new Image();
-      img.src=c.src;
+      img.src=c.sheets?.[n]?.src || c.src;
       img.alt=c.title;
       img.className='sheet';
-      if(c.cover) {
+      if(c.indexLinks) {
+        const indexSheet=document.createElement('div');
+        indexSheet.className='index-sheet';
+        for (const part of c.indexLinks) {
+          const link=document.createElement('a');
+          link.href=records[part].url;
+          link.textContent=records[part].tocTitle;
+          link.addEventListener('click',e=>{
+            if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+            e.preventDefault();
+            move(chapters.indexOf(records[part]),0,'pushState');
+          });
+          indexSheet.append(link);
+        }
+        page.replaceChildren(indexSheet);
+      } else if(c.cover) {
         const windowEl=document.createElement('div');
         windowEl.className='cover-window';
         windowEl.append(img);
@@ -265,9 +281,9 @@ function createCollection(data, bookId) {
       const counts=JSON.parse(localStorage.getItem(cacheKey));
       if (Array.isArray(counts) && counts.length===chapters.length && counts.every(n=>Number.isInteger(n) && n>0)) cached=counts;
     } catch { /* The printed counter remains available without storage. */ }
-    if (pending===null) pending=active().image ? 0 : remember(active().pages[local]);
+    if (pending===null) pending=active().image ? local : remember(active().pages[local]);
     for (const c of chapters) {
-      c.pages=c.image ? [null] : [];
+      c.pages=c.image ? (c.sheets || [null]) : [];
       c.complete=c.image;
       c.carry=[];
     }

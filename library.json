@@ -12,5 +12,12 @@
     "edition": "Kovetz · 5747",
     "info": "Hebrew · Complete collection",
     "cover": "books/1.png"
+  },
+  {
+    "id": "bosi",
+    "title": "Bosi LeGani",
+    "edition": "Maamarim · 5727 & 5747",
+    "info": "Hebrew · Yud Shevat",
+    "cover": "books/bosi/cover.webp"
   }
 ]
