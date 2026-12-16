@@ -52,9 +52,12 @@ dialog form{float:right}dialog button{font-size:27px;padding:0 6px}dialog h3{mar
 .binding:not(:has(img)){font-size:clamp(11px,8.5cqw,20px);overflow-wrap:anywhere;line-height:1.2;padding-inline:12% 9%}
 @media(min-width:741px){.binding:not(:has(img)){padding-inline:7% 5%;font-size:clamp(15px,4cqw,20px)}}
 @media(min-width:950px){
- #shelf:has(.entry:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+ #shelf:has(.entry:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
  .caption{padding:22px 18px}.arrow{right:14px;width:32px;height:32px}
  .edition{font-size:.68rem;letter-spacing:.07em}
 }
 .entry:nth-child(3){--cloth:#263957}
 .entry:nth-child(3) .stage{background:linear-gradient(125deg,#dce5ef,#b7c8db)}
+.entry:nth-child(4){--cloth:#314b63}
+.entry:nth-child(4) .stage{background:linear-gradient(125deg,#ede7d7,#d1c7b1)}
+@media(min-width:741px){.caption{padding-right:76px}}

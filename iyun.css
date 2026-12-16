@@ -1,0 +1,76 @@
+@font-face{font-family:"Iyun Heading";font-weight:700;font-display:swap;src:url("fonts/iyun/Heading-Bold.woff2") format("woff2")}
+@font-face{font-family:"Bosi Palatino";font-weight:400;font-display:swap;src:url("fonts/bosi/Palatino.woff2") format("woff2")}
+@font-face{font-family:"Bosi VTFrank";font-weight:700;font-display:swap;src:url("fonts/bosi/VTFrank-Bold.woff2") format("woff2")}
+@font-face{font-family:"Bosi VTFrank";font-weight:400;font-display:swap;src:url("fonts/bosi/VTFrank.woff2") format("woff2")}
+@font-face{font-family:"Bosi VTHadassah";font-weight:700;font-display:swap;src:url("fonts/bosi/VTHadassah-Bold.woff2") format("woff2")}
+@font-face{font-family:"Bosi VTHadassah";font-weight:400;font-display:swap;src:url("fonts/bosi/VTHadassah.woff2") format("woff2")}
+@font-face{font-family:"Bosi VTMiryam";font-weight:400;font-display:swap;src:url("fonts/bosi/VTMiryam.woff2") format("woff2")}
+@font-face{font-family:"Iyun Hadassah";font-weight:700;font-display:swap;src:url("fonts/iyun/Hadassah-Bold.woff2") format("woff2")}
+@font-face{font-family:"Iyun Hadassah";font-weight:400;font-display:swap;src:url("fonts/iyun/Hadassah.woff2") format("woff2")}
+@font-face{font-family:"Iyun Miriam";font-weight:400;font-display:swap;src:url("fonts/iyun/Miriam.woff2") format("woff2")}
+@font-face{font-family:"Iyun VT";font-weight:700;font-display:swap;src:url("fonts/iyun/VT-Bold.woff2") format("woff2")}
+@font-face{font-family:"Iyun VT";font-weight:400;font-display:swap;src:url("fonts/iyun/VT.woff2") format("woff2")}
+@font-face{font-family:"Iyun Vilna";font-weight:700;font-display:swap;src:url("fonts/iyun/Vilna-Bold.woff2") format("woff2")}
+@font-face{font-family:"Iyun Vilna";font-weight:400;font-display:swap;src:url("fonts/iyun/Vilna.woff2") format("woff2")}
+
+/* Seder Dach. The original Lahak settings apply to the three discourses. */
+[data-book=iyun] .paper{
+ --fronk:"Bosi VTFrank","Bosi Palatino",serif;
+ --hadassah:"Bosi VTHadassah",serif;
+ --vilna:"Iyun Vilna",serif;
+ --study:"Iyun Hadassah",serif;
+ --narksim:var(--vilna)
+}
+[data-book=iyun] #running .sicha-title{font-family:"Iyun Vilna",serif}
+[data-book=iyun] .text-sheet{font-family:var(--vilna)}
+[data-book=iyun] .text-sheet.index{font-size:min(min(3.97cqw,22px) * var(--section-scale) * var(--scale),12.8cqh)}
+[data-book=iyun] .text-sheet.index .entry span{overflow-wrap:anywhere}
+[data-book=iyun] .text-sheet.index .year{padding-block:.5em .15em}
+[data-book=iyun] .text-sheet.index bdi:dir(ltr){font-family:var(--vilna)}
+[data-book=iyun] .text-sheet.index .seal{
+ text-align:center;direction:ltr;font-size:.8em;padding-top:min(6.6em,22cqh);
+ background:url("books/iyun/seal.png") center bottom 1.3em/min(4.5em,15cqh) auto no-repeat
+}
+[data-book=iyun] .text-sheet.divider .title{margin:0;text-wrap:balance;line-height:1.28}
+[data-book=iyun] .paper :is(.foreword,.transcript){
+ font-family:var(--vilna);line-height:calc(1.2 * var(--leading,1))
+}
+[data-book=iyun] .body.foreword p+p{margin-block-start:.34em}
+[data-book=iyun] .body.foreword .dateline{text-indent:0}
+[data-book=iyun] .body.foreword .book-heading.main{font:700 1.33em/1.2 var(--vilna);text-align:center;text-align-last:center}
+[data-book=iyun] .body.foreword .signature{text-align:left;text-align-last:left;text-indent:0;font-size:1.17em}
+[data-book=iyun] .body.foreword p.imprint{font:400 .75em/1.18 "Iyun Miriam",var(--vilna);margin:0;text-indent:0}
+[data-book=iyun] .paper .stars{text-align:center;text-align-last:center;text-indent:0}
+[data-book=iyun] .body.transcript p.opening-line{display:flow-root;text-indent:0;margin-block-start:.38em}
+[data-book=iyun] .body.transcript p.opening-line>b:first-child{
+ float:right;font-size:1.154em;position:relative;top:-.06em;line-height:1.1;margin-inline-end:.48em
+}
+[data-book=iyun] .paper .notes.transcript{--note-ratio:.77}
+[data-book=iyun] .paper .transcript sup{font-family:var(--vilna)}
+[data-book=iyun] .body.transcript .book-heading{font:700 1em/1.22 var(--study);text-align:center;text-align-last:center}
+[data-book=iyun] .body.transcript .book-heading.secondary{font-size:.85em;font-weight:400}
+[data-book=iyun] .body.tanya{font-family:"Iyun VT",serif;line-height:calc(1.23 * var(--leading,1))}
+[data-book=iyun] .body.tanya .context{color:#626863}
+[data-book=iyun] .body.tanya .book-heading{font:700 1.18em/1.12 var(--vilna)}
+[data-book=iyun] .body.tanya .book-heading.secondary{font:400 .8em/1.22 "Iyun VT",serif}
+[data-book=iyun] .body.tanya .opening-line{text-indent:0}
+[data-book=iyun] .body.tanya b{font-size:1.16em}
+[data-book=iyun] .body.tanya .book-heading b{font-size:1em}
+
+/* Quoted text in the interleaved explanation is set in Vilna bold,
+   surrounded by the smaller Hadassah commentary. */
+[data-book=iyun] .paper :is(.commentary,.study){
+ font-family:var(--study);line-height:calc(1.21 * var(--leading,1))
+}
+[data-book=iyun] .body.commentary{line-height:calc(1.48 * var(--leading,1))}
+[data-book=iyun] .paper .body.commentary .lightface{font:700 1.25em/0 var(--vilna)}
+[data-book=iyun] .body:is(.commentary,.study) .book-heading{font:700 1.3em/1.2 var(--vilna);text-align:center;text-align-last:center}
+[data-book=iyun] .body.commentary .book-heading.main{font-family:var(--study)}
+[data-book=iyun] .body.study .book-heading.secondary{font:700 1em/1.2 var(--study)}
+[data-book=iyun] .body:is(.study,.commentary) p+p{margin-block-start:.38em}
+[data-book=iyun] .body:is(.study,.commentary) .opening-line{text-indent:1.4em}
+[data-book=iyun] .body.study .stars{text-indent:0}
+[data-book=iyun] .notes.study{--note-ratio:.73}
+[data-book=iyun] .notes.commentary{--note-ratio:.8}
+[data-book=iyun] .body.maamar[data-part="7"] .book-heading.main{font-family:"Iyun Heading",serif}
+[data-book=iyun] .paper :is(.commentary,.study) sup{font-family:var(--study)}

@@ -20,7 +20,7 @@ function createCollection(data, bookId) {
     c.page??=i+1;
     if(!Number.isInteger(c.page)||c.page<1||records[c.page]) throw Error('Invalid or duplicate chapter page');
     c.fixed=Boolean(c.src || c.sheet);
-    c.style=['sicha','maamar','heilig','yiddish','foreword','narrow','synopsis','telegram','letter','talk'].includes(c.style)?c.style:'sicha';
+    c.style=['sicha','maamar','heilig','yiddish','foreword','narrow','synopsis','telegram','letter','talk','transcript','commentary','study','tanya'].includes(c.style)?c.style:'sicha';
     c.lang=c.lang==='yi'?'yi':'he';
     c.offsets??=[[c.page,0]];
     c.notes??=[];
@@ -122,7 +122,7 @@ function createCollection(data, bookId) {
     if (!sections || sections.length<2) return;
     const details=document.createElement('details');
     details.className='sections';
-    details.innerHTML='<summary>'+(c.style==='maamar'?'סעיפי המאמר':'סעיפי השיחה')+'</summary>';
+    details.innerHTML='<summary>'+(c.style==='study'?'עיונים':c.style==='tanya'?'פרקים':c.style==='maamar'?'סעיפי המאמר':'סעיפי השיחה')+'</summary>';
     for (const section of sections) {
       if (!section.label) continue;
       const button=document.createElement('button');
@@ -151,6 +151,7 @@ function createCollection(data, bookId) {
         row.dataset.destination=part;
         const number=document.createElement('bdi');
         number.textContent=folio;
+        if (/^\d+$/.test(folio)) number.dir='ltr';
         label.append(document.createElement('i'));
         row.append(number);
       }
@@ -175,7 +176,7 @@ function createCollection(data, bookId) {
       end=Math.max(start+1,end);
       if (end<rows.length) {
         const limit=end;
-        if (rows[end].kind==='mark') end--;
+        if (['mark','seal'].includes(rows[end].kind)) end--;
         while (end>start && !rows[end-1].part) end--;
         if (end===start) end=limit;
       }
@@ -206,7 +207,7 @@ function createCollection(data, bookId) {
     } else if (c.src) {
       const img=new Image();
       img.src=c.sheets?.[n]?.src || c.src;
-      img.alt=c.title;
+      img.alt=c.title+(c.sheets?.length>1 ? ' · '+(n+1)+' / '+c.sheets.length : '');
       img.className='sheet';
       if(c.cover) {
         const windowEl=document.createElement('div');

@@ -19,5 +19,12 @@
     "edition": "Maamarim · 5727 & 5747",
     "info": "Hebrew · Yud Shevat",
     "cover": "books/bosi/cover.webp"
+  },
+  {
+    "id": "iyun",
+    "title": "Bosi LeGani · LeIyuna",
+    "edition": "Seder Dach · 5727 & 5747",
+    "info": "Hebrew & Yiddish · Study edition",
+    "cover": "books/iyun/cover.webp"
   }
 ]

@@ -1,5 +1,7 @@
 # Sichos Reader
 
+[Guide éditorial et décisions de mise en page](GUIDE-EDITORIAL.md)
+
 A single-column reader for Hebrew and Yiddish texts, built with HTML, CSS and JavaScript. The controls are in English and the table of contents is in Hebrew. Text and footnotes reflow when you change the text size or resize the window.
 
 ## Included readings
@@ -9,6 +11,7 @@ A single-column reader for Hebrew and Yiddish texts, built with HTML, CSS and Ja
 | Chanukah, Likkutei Sichos vol. 25 · Yiddish, 8 sections | [chanukah.json](books/chanukah.json) | [Chanukah](books/chanukah.pdf) |
 | Hei Teves 5747 · Complete Hebrew collection | [teves.json](books/teves.json) | [Hei Teves](books/original.pdf) |
 | Bosi LeGani, 5727 and 5747 | [Chapter 17, both discourses and correspondence](books/bosi.json) | [Indexed edition](books/bosi.pdf) |
+| Bosi LeGani · LeIyuna, Seder Dach | [Discourses, sources, Yiddish transcripts and studies](books/iyun.json) | [140-page edition](books/iyun.pdf) |
 
 All readings appear in the library. Their covers, original PDF files and font subsets are bundled with the reader. Open **Aa** to view the source PDF at the current passage.
 
@@ -77,3 +80,19 @@ The 56-page PDF includes internal links and bookmarks without scripting. The web
 Pages 1, 2, 55 and 56 are images of the printed pages. Page 4 is a selectable index. Aa resizes its entries, and long entries wrap with their leaders and folios on the final line. Page 37 is a text divider. Page 38 is blank and skipped. Unnumbered letter glosses cite word offsets within the chapter. Recheck these anchors when editing the letter. The index and both summaries link to the corresponding chapters.
 
 The reader loads the embedded font subsets from `fonts/bosi/` for this book. To regenerate them from `books/bosi.pdf`, install PyMuPDF, fonttools and Brotli and run `python scripts/bosi_fonts.py`. The glyph mappings are specific to this edition. After changes, serve the repo on port 8765 and run `python tests/bosi_fonts.py` with Playwright and Chromium installed.
+
+### Bosi LeGani · LeIyuna
+
+Open [Seder Dach](http://localhost:8000/read.html?book=iyun) or the [detailed index](http://localhost:8000/read.html?book=iyun&p=4). The [page inventory](docs/iyun-pages.md) documents the choice of text or facsimile for every leaf, the missing references in the original excerpt and the limits of the checks.
+
+The importer requires the exact bundled PDF plus the Lahak PDF and JSON. It compares both complete discourses before reusing the text. Run from the repository root with PyMuPDF, Pillow, fonttools, Brotli and lxml installed. The importer keeps existing WebP reproductions. To rebuild those files too, move the old `books/iyun/` directory aside before running the importer.
+
+```sh
+python scripts/iyun_fonts.py
+python scripts/iyun.py
+npm install --prefix /tmp/iyun-test linkedom@0.18.15
+NODE_PATH=/tmp/iyun-test/node_modules node tests/iyun.cjs /tmp/iyun-render.json
+python tests/iyun_source.py /tmp/iyun-render.json
+```
+
+The tests exercise the reader’s composition code, compare character counts in the body by page and in the notes by chapter, and check font coverage. They do not measure browser layout. See the [editorial guide](GUIDE-EDITORIAL.md) for the visual checks.

@@ -6,6 +6,7 @@ const bookId=new URLSearchParams(location.search).get('book') || 'example';
 
 // A composer owns the words, footnotes and page breaks of a single chapter.
 function createComposer(record) {
+const lahak=bookId==='bosi' || bookId==='iyun';
 const notes = new Map();
 const sectionWords = new Map();
 let endsWithStars=false;
@@ -106,7 +107,7 @@ function tokenize(paragraphs) {
           space = '';
           return;
         }
-        last.html += escapeText(space)+sup+'<a href="#note-'+key+'" data-key="'+key+'" lang="en" aria-label="Note '+key+'">'+escapeText(bookId==='bosi' && n.startsWith('*')?'*':n)+'</a></sup>';
+        last.html += escapeText(space)+sup+'<a href="#note-'+key+'" data-key="'+key+'" lang="en" aria-label="Note '+key+'">'+escapeText(lahak && n.startsWith('*')?'*':n)+'</a></sup>';
         space = '';
         last.refs.push(key);
       } else {
@@ -114,14 +115,14 @@ function tokenize(paragraphs) {
       }
     }
     read(p);
-    if (bookId==='bosi' && last) {
-      const kind=['abstract-title','folio','annotation','editor-note','signature','address','dateline','translation','stars']
+    if (lahak && last) {
+      const kind=['abstract-title','context','folio','annotation','editor-note','signature','address','dateline','translation','stars']
         .find(name=>p.classList.contains(name));
       if (kind) {
         for (let i=tokens.length-1;i>=0 && tokens[i].paragraph===paragraph;i--) tokens[i].kind=kind;
         if (kind==='folio') {
           const part=p.dataset.destination;
-          if (/^\d+$/.test(part)) last.html='<a data-destination="'+part+'" href="?book=bosi&amp;p='+part+'">'+last.html+'</a>';
+          if (/^\d+$/.test(part)) last.html='<a data-destination="'+part+'" href="?book='+bookId+'&amp;p='+part+'">'+last.html+'</a>';
         }
       }
     }
@@ -239,7 +240,7 @@ function readSource(sections, footnotes) {
       word.newNotes.push(key);
       cited.add(key);
       // A lettered source can itself introduce a numbered reference.
-      if (bookId==='bosi') for (const token of notes.get(key)) {
+      if (lahak) for (const token of notes.get(key)) {
         for (const child of token.refs) if (!cited.has(child)) {
           word.newNotes.push(child);
           cited.add(child);
@@ -276,7 +277,7 @@ function passage(tokens, start, end) {
       html+=classes.length ? '<p class="'+classes.join(' ')+'">' : '<p>';
       lastParagraph = token.paragraph;
     }
-    if (bookId==='bosi' && token.paragraphStart && /^[א-ת]{1,2}\)$/.test(token.html) && tokens[i+1]?.html.includes('<b>')) {
+    if (lahak && token.paragraphStart && /^[א-ת]{1,2}\)$/.test(token.html) && tokens[i+1]?.html.includes('<b>')) {
       html+='<span class="seif-label">'+token.html+'</span>';
     } else html += token.html;
   }
@@ -302,9 +303,9 @@ function noteBlocks(ranges, measuring) {
   }
   // The edition sets lettered references and chapter 17 glosses above
   // the numbered apparatus. Preserve citation order for pagination.
-  const isGloss=r=>bookId==='bosi' && (/^[א-ז]$/.test(r.key) ||
+  const isGloss=r=>lahak && (/^[א-ז]$/.test(r.key) ||
     (record.page===7 && r.key.startsWith('*')));
-  const blocks=bookId==='bosi' ? [...ranges].sort((a,b)=>Number(isGloss(b))-Number(isGloss(a))) : ranges;
+  const blocks=lahak ? [...ranges].sort((a,b)=>Number(isGloss(b))-Number(isGloss(a))) : ranges;
   for (const r of blocks) {
     const main = [];
     for (const token of notes.get(r.key).slice(r.start,r.end)) {
@@ -572,7 +573,7 @@ function composeBody(start,carry,stop) {
   const withCall=fitNextCall(p,carry,stop);
   if (withCall) {
     // A fitted call can leave a single word of the paragraph on the next page.
-    if (bookId!=='bosi' || withCall.end>=stop || words[withCall.end].paragraphStart ||
+    if (!lahak || withCall.end>=stop || words[withCall.end].paragraphStart ||
         words[withCall.end+1]?.paragraph===words[withCall.end].paragraph) return withCall;
   }
   for (let retry=0;retry<4;retry++) {
@@ -696,7 +697,7 @@ function grow(p,lettersOnly=false) {
 function display(p,footer) {
   if (p.displayReady) return content(p);
   measure.classList.toggle('with-notice',footer);
-  if (!(bookId==='bosi' && ['foreword','telegram'].includes(record.style)) && !endsWithStars && p.end===words.length && p.start<p.end) p.ornament=fits({...p,ornament:true});
+  if (!(lahak && ['foreword','telegram','transcript','commentary','tanya','study'].includes(record.style)) && !endsWithStars && p.end===words.length && p.start<p.end) p.ornament=fits({...p,ornament:true});
   // A note call can be packed at exactly 100% without any compression.
   if ((!p.fit || (p.fit===1 && p.leading===1)) && !p.noteFit && fits(p)) {
     const body=measure.querySelector('.body');
@@ -732,13 +733,13 @@ function fitEnding(start,carry) {
 function compose(start,carry) {
   let p=keepTitle(composeBody(start,carry,words.length),carry);
   // Carry the entire closing paragraph with its divider where possible.
-  if (bookId==='bosi' && record.style==='foreword' && p.end<words.length) {
+  if (lahak && record.style==='foreword' && p.end<words.length) {
     const closing=words.findLastIndex(w=>w.heading==='secondary');
     if (closing>start && closing<p.end && fits(layout(closing,words.length,[])))
       p=composeTo(start,closing,carry);
   }
   // Keep the foreword signature, date and place together if the block fits.
-  if (bookId==='bosi' && record.style==='foreword' && p.end<words.length && words[p.end]?.imprint) {
+  if (lahak && record.style==='foreword' && p.end<words.length && words[p.end]?.imprint) {
     let sign=p.end;
     while(sign>start && (words[sign-1].imprint || words[sign-1].heading)) sign--;
     if (sign>start && fits(layout(sign,words.length,[]))) p=composeTo(start,sign,carry);
@@ -914,11 +915,11 @@ async function load() {
     const response=await fetch('books/'+bookId+'.json'+(bookId==='bosi'?'?v=6':''));
     if(!response.ok) throw Error('Book not found');
     const data=await response.json();
-    if (bookId==='bosi' && !document.getElementById('bosi-fonts')) {
+    if (['bosi','iyun'].includes(bookId) && !document.getElementById('book-fonts')) {
       const css=document.createElement('link');
-      css.id='bosi-fonts';
+      css.id='book-fonts';
       css.rel='stylesheet';
-      css.href='bosi.css?v=1';
+      css.href=bookId+'.css?v=1';
       await new Promise((resolve,reject)=>{
         css.onload=resolve;
         css.onerror=()=>{css.remove();reject(Error('Font stylesheet unavailable'));};

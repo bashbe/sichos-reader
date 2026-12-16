@@ -3,7 +3,7 @@ const shelf=document.querySelector('#shelf');
 const guide=document.querySelector('#help');
 document.querySelector('#guide').onclick=()=>guide.showModal();
 async function showLibrary(){
-  const response=await fetch('library.json?v=3');
+  const response=await fetch('library.json?v=4');
   if(!response.ok) throw Error('Library unavailable');
   for(const item of await response.json()){
     const entry=document.querySelector('#entry').content.firstElementChild.cloneNode(true);

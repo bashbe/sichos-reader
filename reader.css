@@ -258,35 +258,35 @@ html,body{overflow:hidden;overscroll-behavior:none}
 [data-book="teves"] .body.foreword .imprint{text-indent:0}
 
 /* Bosi LeGani, Yud Shevat. The two discourses share 13 pt text on 14.5 pt baselines. */
-[data-book=bosi] .body.maamar{line-height:calc(1.115 * var(--leading,1))}
-[data-book=bosi] .notes.maamar{--note-ratio:.77;line-height:calc(1.14 * var(--leading,1))}
-[data-book=bosi] .body.maamar .book-heading{text-align:center;text-align-last:center}
-[data-book=bosi] .body.maamar .secondary{font-size:.885em;margin-block-start:.18em}
-[data-book=bosi] .body.maamar .book-heading+p:not(.book-heading){margin-block-start:.62em}
-[data-book=bosi] .body.maamar .opening-line{display:flow-root;--opening-size:1.385em;--opening-height:1.08}
-[data-book=bosi] .body.maamar .seif-label,
-[data-book=bosi] .body.maamar .opening-line [data-seif]:has(+b){float:right;position:relative;top:-.2em;margin-inline-end:.45em;line-height:1.8}
-[data-book=bosi] .body.maamar sup{font-size:.54em}
-.justified [data-book=bosi] .body.maamar p:not(.continued){text-align-last:center}
+:is([data-book=bosi],[data-book=iyun]) .body.maamar{line-height:calc(1.115 * var(--leading,1))}
+:is([data-book=bosi],[data-book=iyun]) .notes.maamar{--note-ratio:.77;line-height:calc(1.14 * var(--leading,1))}
+:is([data-book=bosi],[data-book=iyun]) .body.maamar .book-heading{text-align:center;text-align-last:center}
+:is([data-book=bosi],[data-book=iyun]) .body.maamar .secondary{font-size:.885em;margin-block-start:.18em}
+:is([data-book=bosi],[data-book=iyun]) .body.maamar .book-heading+p:not(.book-heading){margin-block-start:.62em}
+:is([data-book=bosi],[data-book=iyun]) .body.maamar .opening-line{display:flow-root;--opening-size:1.385em;--opening-height:1.08}
+:is([data-book=bosi],[data-book=iyun]) .body.maamar .seif-label,
+:is([data-book=bosi],[data-book=iyun]) .body.maamar .opening-line [data-seif]:has(+b){float:right;position:relative;top:-.2em;margin-inline-end:.45em;line-height:1.8}
+:is([data-book=bosi],[data-book=iyun]) .body.maamar sup{font-size:.54em}
+.justified :is([data-book=bosi],[data-book=iyun]) .body.maamar p:not(.continued){text-align-last:center}
 /* Match the ink height of Fronk (496 units) in Miryam (571 units). */
-[data-book=bosi] .paper :is(.body,.notes) .lightface{font-family:"Bosi VTMiryam",serif;font-size:.87em}
-[data-book=bosi] #running.opening-page .sicha-title{visibility:hidden}
-.print-tip,.facsimile[data-book=bosi] .settings-panel :is(.size,.alignment){display:none}
-.facsimile[data-book=bosi] .print-tip{display:block;color:var(--muted)}
-.facsimile[data-book=bosi] #page{container-type:size;align-items:center;justify-content:center}
-[data-book=bosi] .body.maamar .book-heading sup{font:400 .8em/0 var(--fronk)}
+:is([data-book=bosi],[data-book=iyun]) .paper :is(.body,.notes) .lightface{font-family:"Bosi VTMiryam",serif;font-size:.87em}
+:is([data-book=bosi],[data-book=iyun]) #running.opening-page .sicha-title{visibility:hidden}
+.print-tip,.facsimile:is([data-book=bosi],[data-book=iyun]) .settings-panel :is(.size,.alignment){display:none}
+.facsimile:is([data-book=bosi],[data-book=iyun]) .print-tip{display:block;color:var(--muted)}
+.facsimile:is([data-book=bosi],[data-book=iyun]) #page{container-type:size;align-items:center;justify-content:center}
+:is([data-book=bosi],[data-book=iyun]) .body.maamar .book-heading sup{font:400 .8em/0 var(--fronk)}
 
-.facsimile[data-book=bosi] #running .sicha-title{visibility:hidden}
-[data-book=bosi] .notes .gloss+.note:not(.gloss)::before{
+.facsimile:is([data-book=bosi],[data-book=iyun]) #running .sicha-title{visibility:hidden}
+:is([data-book=bosi],[data-book=iyun]) .notes .gloss+.note:not(.gloss)::before{
  content:"";display:block;width:3.3rem;margin:.2em 0 .2em auto;border-top:1px solid currentColor
 }
-[data-book=bosi] .notes .gloss .opening-line{text-indent:0}
+:is([data-book=bosi],[data-book=iyun]) .notes .gloss .opening-line{text-indent:0}
 /* On printed pages 52–54 the letter, glosses and notes use 10.9, 9.4 and 7.9 pt. */
 [data-book=bosi] .notes.letter[data-part="52"]{--note-ratio:calc(7.9 / 10.9)}
-[data-book=bosi] .notes.letter .gloss{font-size:calc(9.4em / 7.9)}
-[data-book=bosi] .notes.letter .gloss .opening-line{text-indent:1.27em}
-[data-book=bosi] .notes sup{font-size:.7em;line-height:0}
-[data-book=bosi] .notes sup a{text-decoration:none}
+:is([data-book=bosi],[data-book=iyun]) .notes.letter .gloss{font-size:calc(9.4em / 7.9)}
+:is([data-book=bosi],[data-book=iyun]) .notes.letter .gloss .opening-line{text-indent:1.27em}
+:is([data-book=bosi],[data-book=iyun]) .notes sup{font-size:.7em;line-height:0}
+:is([data-book=bosi],[data-book=iyun]) .notes sup a{text-decoration:none}
 [data-book=bosi] .body.foreword{line-height:calc(1.11 * var(--leading,1))}
 [data-book=bosi] .body.foreword p+p{margin-block-start:.29em}
 [data-book=bosi] .body.foreword .book-heading.main{font-size:1.23em}
@@ -296,7 +296,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 [data-book=bosi] .notes.foreword{--note-ratio:.77;line-height:calc(1.14 * var(--leading,1))}
 
 /* Printed section sizes are relative to the reader’s Aa setting. */
-[data-book=bosi] .text-sheet.index{--section-scale:1.4}
+:is([data-book=bosi],[data-book=iyun]) .text-sheet.index{--section-scale:1.4}
 [data-book=bosi] .paper :is(.letter,.talk){--section-scale:.8}
 .kovets.typeset #running .sicha-title{visibility:hidden}
 .typeset:not(.in-index) .settings-panel .size,.typeset .settings-panel .alignment{display:none}
