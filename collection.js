@@ -28,8 +28,9 @@ function createCollection(data, bookId) {
       if(!c.sections?.length) throw Error('Empty chapter '+c.page);
       c.sections.forEach((s,j)=>{s.ordinal=j+1;s.label??=sectionNumber(j+1);});
       for (const note of c.notes) {
+        if (note.anchor) continue;
         note.label=String(note.label);
-        if (!/^(?:[א-ז]|\*|\*?\d+\*?)$/.test(note.label)) throw Error('Invalid note label');
+        if (!/^(?:[א-ת]{1,2}|\*|\*?\d+\*?)$/.test(note.label)) throw Error('Invalid note label');
       }
     }
     records[c.page]=c;
@@ -89,7 +90,7 @@ function createCollection(data, bookId) {
 
   function sourcePage(c,p) {
     if (c.scans && p && p.start===p.end && p.ranges.length)
-      return c.notes.find(n=>n.label===p.ranges[0].key)?.page || c.page;
+      return c.engine.notePage(p.ranges[0].key) || c.page;
     return c.sheets?.[local]?.page || c.engine?.words[p?.start]?.printedPage || c.page;
   }
   function refreshNumbers() {
@@ -373,7 +374,7 @@ function createCollection(data, bookId) {
       getComputedStyle(document.documentElement).fontSize,size].join('|');
     if (key===previousLayout) return;
     previousLayout=key;
-    cacheKey='sichos.v18.'+bookId+'.'+data.formatKey+'.'+key;
+    cacheKey='sichos.v19.'+bookId+'.'+data.formatKey+'.'+key;
     cached=[];
     try {
       const counts=JSON.parse(localStorage.getItem(cacheKey));

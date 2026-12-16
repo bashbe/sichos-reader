@@ -453,9 +453,12 @@ transcripts = [
 extra = [(123, 'ביאור משולב על סעיף י"ז'), (127, "עיונים")]
 
 
+SOURCE_CALL = re.compile(r"\{(\d+|[א-ת]{1,2})\}")
+
+
 def source_paragraph(role, text):
-    # The transcription uses {number} only for references seen on the scan.
-    text = re.sub(r"\{(\d+)\}", r"<sup>\1</sup>", escape(text, quote=False))
+    # The transcription uses {label} only for references seen on the scan.
+    text = SOURCE_CALL.sub(r"<sup>\1</sup>", escape(text, quote=False))
     if role == "key-title":
         return para("<b>" + text + "</b>", "book-heading source-key")
     if role in ("title", "date"):
@@ -498,10 +501,17 @@ def sources(items, end):
             for role, text in data["paragraphs"]:
                 if role in ("context", "muted-note", "muted-title"):
                     continue
-                calls.update(re.findall(r"\{(\d+)\}", text))
+                if role == "note":
+                    raise ValueError(f"Page {number}: put unnumbered references in phraseNotes")
+                calls.update(SOURCE_CALL.findall(text))
                 paragraphs.append(source_paragraph(role, text))
             body = "".join(paragraphs)
             sections.append(dict(label=str(number - 2), html=body))
+            if data.get("continues"):
+                sections[-1]["continues"] = True
+            for entry in data.get("phraseNotes", []):
+                anchor = dict(section=len(sections), **entry["anchor"])
+                notes.append(dict(anchor=anchor, page=number, html=para(escape(entry["text"], quote=False))))
             offsets.append([number, offset])
             offset += len(plain(body))
         for number, _ in offsets:

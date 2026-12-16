@@ -21,7 +21,7 @@ function inventory({chapters,pdf}){
         assert(read(s.src).length);
         scans++;
       }
-      expected.set(c.page,c.page===57?42:c.page===80?12:0);
+      expected.set(c.page,({39:8,52:4,54:2,57:42,77:21,80:12,82:1,87:7})[c.page]??0);
     }
     if(c.sheets){
       for(const s of c.sheets){
@@ -56,6 +56,18 @@ for(const bookId of ['iyun','bosi','teves']){
    const engine=vm.runInNewContext(code+';createComposer(c)',{document,Node,NodeFilter:{SHOW_TEXT:4},DOMParser,bookId,c});
    const ranges=Array.from(engine.notes,([key,t])=>({key,start:0,end:t.length}));
    const html=engine.content({start:0,end:engine.words.length,ranges});
+   const phrases=c.notes.filter(n=>n.anchor);
+   assert.equal((html.match(/class="note phrase-note"/g)||[]).length,phrases.length);
+   for(const [i,n] of c.notes.entries()){
+     if(!n.anchor)continue;
+     const key='phrase-'+(i+1);
+     const anchors=engine.words.filter(w=>w.newNotes.includes(key));
+     assert.equal(anchors.length,1);
+     assert.equal(anchors[0].printedPage,n.page);
+     assert.equal(engine.notePage(key),n.page);
+     assert(!html.includes('data-key="'+key+'"'));
+   }
+   assert(!html.includes('source-note'));
    if(bookId!=='iyun')continue;
    const tree=new DOMParser().parseFromString('<html><body>'+html+'</body></html>','text/html');
    assert.equal(tree.querySelector('.context,.source-context,.source-muted-note,.source-muted-title'),null);
@@ -95,6 +107,35 @@ for(const bookId of ['iyun','bosi','teves']){
  }
 }
 assert.equal(expected.size,0);
-assert.equal(totalCalls,372);
+assert.equal(totalCalls,373);
 if(process.argv[2]) write(process.argv[2],JSON.stringify(outputs));
-console.log('140 pages accounted for, 56 index entries, 357 notes and 372 linked calls.');
+console.log('140 pages accounted for, 56 index entries, 358 marked notes, 42 phrase notes and 373 linked calls.');
+
+// Scope quotation matching to one paragraph. Repeated words, superscripts,
+// niqqud and an inline preset must not generate a spurious numbered call.
+function quotation(anchor) {
+  const {document}=parseHTML('<html><body></body></html>');
+  const c={
+    page:1,offsets:[[1,0]],
+    format:{rules:{kind:'maamar',footnotes:{layout:'inline',glosses:'none'},pagination:{}}},
+    sections:[
+      {ordinal:1,html:'<p>דבר אחר</p>'},
+      {ordinal:2,html:'<p>דבר אחר <b>דָבָר</b><sup>1</sup> אחר.</p><p>מילה</p>'}
+    ],
+    notes:[{label:'1',html:'<p>1) הערה</p>'},{anchor,page:9,html:'<p>דבר אחר: פירוש</p>'}]
+  };
+  return vm.runInNewContext(code+';createComposer(c)',{document,Node,NodeFilter:{SHOW_TEXT:4},DOMParser,bookId:'test',c});
+}
+const phrase={text:'דבר אחר',section:2};
+const mixed=quotation({...phrase,occurrence:2});
+assert.equal(mixed.words.findIndex(w=>w.refs.includes('phrase-2')),4);
+assert.equal(mixed.notePage('phrase-2'),9);
+const mixedHTML=mixed.content({start:0,end:mixed.words.length,
+  ranges:Array.from(mixed.notes,([key,t])=>({key,start:0,end:t.length}))});
+assert.match(mixedHTML,/<\/span><\/p><div class="note phrase-note"/);
+assert.equal((mixedHTML.match(/data-key=/g)||[]).length,1);
+assert.throws(()=>quotation(phrase),/ambiguous phrase/);
+assert.throws(()=>quotation({...phrase,occurrence:3}),/Missing/);
+assert.throws(()=>quotation({text:'אחר מילה'}),/Missing/);
+assert.throws(()=>quotation({text:'דבר אחר',section:0}),/Invalid phrase/);
+assert.throws(()=>quotation({text:'...'}),/Invalid phrase/);

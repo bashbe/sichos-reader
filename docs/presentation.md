@@ -74,6 +74,26 @@ Keep `page`, `offsets`, `running`, `title`, `tocTitle`, `lang`, `unreviewed`, `c
 
 Unversioned files without either presentation field use the legacy adapter. The catalog's `legacy` table reproduces original book and page exceptions, including Teves captions, starred glosses and letter headings. New files should reference a preset directly. The old `style`, `inline` and `cover` fields cannot be combined with a modern presentation source.
 
+### Phrase anchors
+
+When the source cites words instead of printing a call, store the reference in the chapter’s `notes` array. The following example comes from LeIyuna, PDF page 88.
+
+```json
+{
+  "page": 88,
+  "anchor": { "section": 2, "text": "השם כמו שהוא כלול בעצמותו" },
+  "html": "<p>השם כמו שהוא כלול בעצמותו: ראה בארוכה לקו״ת פינחס עז, ג.</p>"
+}
+```
+
+- `page` records where the note is printed. The optional one-based `anchor.section` selects the section containing the cited text, which may be on another leaf. Omitting it searches the whole chapter.
+- Supply consecutive words from one paragraph in `anchor.text`. The match ignores markup, superscripts, punctuation and vowel marks. Keep the printed wording, including abbreviations, in `html`. If several matches remain, add a one-based `anchor.occurrence` within the search scope. The composer rejects missing and ambiguous matches.
+- Use only one anchor mechanism per entry. Existing `label` calls and positional `word` glosses still work. Phrase references print as separate blocks, even when numbered notes use inline runs. They add no visible marker.
+- Set `continues: true` on a section when its opening paragraph continues the last paragraph of the previous section. The scan destination remains available.
+- For LeIyuna, edit `scripts/iyun_sources.json` and regenerate the book. Each `phraseNotes` entry contains an `anchor` and plain `text`. The importer supplies the section number. Keep actual printed calls such as `{יא}` in the transcription.
+
+Run `python -B tests/phrase_notes.py` with Playwright and Chromium installed. The mobile check verifies placement, split ranges and overflow at 60%, 100%, 140% and 200% Aa.
+
 ### Current assignments
 
 Entries below are chapter starts in the source PDF. The collection contains 54 reflowable chapters with 233 sections, 15 index or divider chapters and 10 image chapters.
