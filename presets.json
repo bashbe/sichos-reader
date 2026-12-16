@@ -1,0 +1,986 @@
+{
+  "version": 1,
+  "presets": {
+    "standard": {
+      "kind": "sicha",
+      "fontSet": "standard",
+      "body": {
+        "lineHeight": 1.28,
+        "scale": 1
+      },
+      "footnotes": {
+        "layout": "block",
+        "lineHeight": 1.27,
+        "ratio": 0.79,
+        "glosses": "none",
+        "nestedCalls": false,
+        "shortStars": false
+      },
+      "header": {
+        "hideOnOpening": false
+      },
+      "pagination": {
+        "ornament": true,
+        "avoidOrphanAfterCall": false,
+        "keepSignature": false,
+        "shrinkSteps": 10,
+        "growSteps": 10,
+        "leadingSteps": 16,
+        "keepTitles": true,
+        "largeNoteShare": 0.42,
+        "carryBodyShare": 0.55,
+        "shortLine": 0.6,
+        "growShortLine": 0.35,
+        "justifyContinuation": 0.75
+      }
+    },
+    "sicha-yiddish": {
+      "extends": "standard",
+      "kind": "yiddish",
+      "body": {
+        "lineHeight": 1.33
+      },
+      "footnotes": {
+        "lineHeight": 1.32
+      },
+      "styles": {
+        "yiddishText": {
+          "font-family": "\"LS Heilig\",\"Heilig\",serif"
+        },
+        "yiddishOpening": {
+          "text-indent": "1.28em"
+        },
+        "yiddishEmphasis": {
+          "font-family": "\"LS Meilig\",\"LS Heilig\",serif",
+          "font-size": "1.01em"
+        },
+        "source": {
+          "font-size": ".84em",
+          "line-height": "1.38"
+        },
+        "yiddishTitle": {
+          "font": "700 1.76em/1.15 \"LS Narkis\",serif"
+        },
+        "yiddishCall": {
+          "font": "700 .74em/0 \"LS Fronk\",\"LS Heilig\",serif"
+        }
+      }
+    },
+    "teves": {
+      "extends": "standard",
+      "body": {
+        "lineHeight": 1.17
+      },
+      "footnotes": {
+        "lineHeight": 1.16
+      },
+      "header": {
+        "hideOnOpening": true
+      },
+      "headings": {
+        "starDivider": true
+      },
+      "styles": {
+        "title": {
+          "line-height": "1.20"
+        },
+        "subtitle": {
+          "font-size": ".84em"
+        },
+        "caption": {
+          "font-size": ".75em"
+        },
+        "consecutiveTitles": {
+          "margin-block-start": ".08em"
+        },
+        "unreviewed": {
+          "margin-block-start": ".32em"
+        },
+        "divider": {
+          "font": "400 1em/1.17 var(--fronk)",
+          "word-spacing": ".56em"
+        }
+      }
+    },
+    "sicha-teves-block": {
+      "extends": "teves",
+      "kind": "sicha",
+      "styles": {
+        "sichaParagraph": {
+          "margin-block-start": ".29em"
+        }
+      }
+    },
+    "sicha-teves": {
+      "extends": "sicha-teves-block",
+      "footnotes": {
+        "layout": "inline"
+      }
+    },
+    "sicha-teves-caption": {
+      "extends": "sicha-teves",
+      "headings": {
+        "caption": true
+      }
+    },
+    "sicha-teves-block-caption": {
+      "extends": "sicha-teves-block",
+      "headings": {
+        "caption": true
+      }
+    },
+    "foreword-teves": {
+      "extends": "teves",
+      "kind": "foreword",
+      "body": {
+        "lineHeight": 1.28
+      },
+      "styles": {
+        "forewordOpening": {
+          "text-indent": "0",
+          "font-size": "1.08em"
+        },
+        "forewordImprint": {
+          "text-indent": "0"
+        }
+      }
+    },
+    "heilig-teves": {
+      "extends": "teves",
+      "kind": "heilig",
+      "body": {
+        "lineHeight": 1.38
+      },
+      "footnotes": {
+        "lineHeight": 1.41
+      },
+      "styles": {
+        "heiligCall": {
+          "font-family": "var(--fronk)",
+          "font-weight": "700"
+        },
+        "heiligTitle": {
+          "font-size": "1.26em"
+        },
+        "afterHeiligHeading": {
+          "margin-block-start": "1.12em"
+        }
+      }
+    },
+    "narrow-teves": {
+      "extends": "teves",
+      "kind": "narrow",
+      "body": {
+        "lineHeight": 1.1
+      },
+      "footnotes": {
+        "lineHeight": 1.12,
+        "ratio": 0.78
+      },
+      "styles": {
+        "narrowTitle": {
+          "font-size": "1.045em"
+        }
+      }
+    },
+    "maamar-teves": {
+      "extends": "teves",
+      "kind": "maamar",
+      "body": {
+        "lineHeight": 1.145
+      },
+      "footnotes": {
+        "layout": "inline",
+        "indent": 0,
+        "lastLine": "right"
+      },
+      "openingWord": {
+        "scale": 1.5,
+        "verticalOffset": -0.14,
+        "gap": 0.48,
+        "lineHeight": 1.05
+      },
+      "styles": {
+        "maamarParagraph": {
+          "margin-block-start": ".72em"
+        },
+        "paragraphEnd": {
+          "text-align-last": "center"
+        },
+        "maamarUnreviewed": {
+          "margin-block-start": ".18em"
+        },
+        "afterUnreviewed": {
+          "margin-block-start": ".21em"
+        }
+      }
+    },
+    "facsimile": {
+      "kind": "image"
+    },
+    "cover-teves": {
+      "extends": "facsimile",
+      "image": {
+        "crop": true
+      }
+    },
+    "lahak": {
+      "extends": "standard",
+      "fontSet": "lahak",
+      "header": {
+        "hideOnOpening": true
+      },
+      "footnotes": {
+        "glosses": "letters",
+        "nestedCalls": true,
+        "shortStars": true
+      },
+      "pagination": {
+        "avoidOrphanAfterCall": true
+      },
+      "headings": {
+        "seifLabel": true
+      },
+      "styles": {
+        "emphasis": {
+          "font-family": "\"Bosi VTMiryam\",serif",
+          "font-size": ".87em"
+        },
+        "glossRule": {
+          "content": "\"\"",
+          "display": "block",
+          "width": "3.3rem",
+          "margin": ".2em 0 .2em auto",
+          "border-top": "1px solid currentColor"
+        },
+        "glossaryOpening": {
+          "text-indent": "0"
+        },
+        "noteCall": {
+          "font-size": ".7em",
+          "line-height": "0"
+        },
+        "noteLink": {
+          "text-decoration": "none"
+        },
+        "faces": {
+          "--fronk": "\"Bosi VTFrank\",serif",
+          "--hadassah": "\"Bosi VTHadassah\",serif",
+          "--narksim": "\"Bosi VTNarksim\",serif"
+        },
+        "running": {
+          "font-family": "\"Bosi VTFrank\",serif"
+        }
+      }
+    },
+    "seder-dach": {
+      "extends": "lahak",
+      "fontSet": "study",
+      "styles": {
+        "faces": {
+          "--fronk": "\"Bosi VTFrank\",\"Bosi Palatino\",serif",
+          "--hadassah": "\"Bosi VTHadassah\",serif",
+          "--vilna": "\"Iyun Vilna\",serif",
+          "--study": "\"Iyun Hadassah\",serif",
+          "--narksim": "var(--vilna)"
+        },
+        "running": {
+          "font-family": "\"Iyun Vilna\",serif"
+        },
+        "centeredStars": {
+          "text-align": "center",
+          "text-align-last": "center",
+          "text-indent": "0"
+        }
+      }
+    },
+    "maamar-lahak": {
+      "extends": "lahak",
+      "kind": "maamar",
+      "body": {
+        "lineHeight": 1.115
+      },
+      "footnotes": {
+        "lineHeight": 1.14,
+        "ratio": 0.77,
+        "indent": 0,
+        "lastLine": "right"
+      },
+      "openingWord": {
+        "scale": 1.385,
+        "verticalOffset": -0.14,
+        "gap": 0.48,
+        "lineHeight": 1.08,
+        "containFloat": true
+      },
+      "styles": {
+        "maamarHeading": {
+          "text-align": "center",
+          "text-align-last": "center"
+        },
+        "maamarSubtitle": {
+          "font-size": ".885em",
+          "margin-block-start": ".18em"
+        },
+        "afterMaamarHeading": {
+          "margin-block-start": ".62em"
+        },
+        "seifLabel": {
+          "float": "right",
+          "position": "relative",
+          "top": "-.2em",
+          "margin-inline-end": ".45em",
+          "line-height": "1.8"
+        },
+        "maamarCall": {
+          "font-size": ".54em"
+        },
+        "centeredEnd": {
+          "text-align-last": "center"
+        },
+        "headingCall": {
+          "font": "400 .8em/0 var(--fronk)"
+        }
+      }
+    },
+    "maamar-seder-dach": {
+      "extends": "maamar-lahak",
+      "fontSet": "study",
+      "styles": {
+        "faces": {
+          "--fronk": "\"Bosi VTFrank\",\"Bosi Palatino\",serif",
+          "--hadassah": "\"Bosi VTHadassah\",serif",
+          "--vilna": "\"Iyun Vilna\",serif",
+          "--study": "\"Iyun Hadassah\",serif",
+          "--narksim": "var(--vilna)"
+        },
+        "running": {
+          "font-family": "\"Iyun Vilna\",serif"
+        },
+        "centeredStars": {
+          "text-align": "center",
+          "text-align-last": "center",
+          "text-indent": "0"
+        }
+      }
+    },
+    "maamar-lahak-glosses": {
+      "extends": "maamar-lahak",
+      "footnotes": {
+        "glosses": "letters-and-stars"
+      }
+    },
+    "maamar-seder-dach-glosses": {
+      "extends": "maamar-seder-dach",
+      "footnotes": {
+        "glosses": "letters-and-stars"
+      },
+      "styles": {
+        "title": {
+          "font-family": "\"Iyun Heading\",serif"
+        }
+      }
+    },
+    "foreword-lahak": {
+      "extends": "lahak",
+      "kind": "foreword",
+      "body": {
+        "lineHeight": 1.11
+      },
+      "footnotes": {
+        "ratio": 0.77,
+        "lineHeight": 1.14
+      },
+      "pagination": {
+        "ornament": false,
+        "keepSignature": true
+      },
+      "styles": {
+        "prefaceParagraph": {
+          "margin-block-start": ".29em"
+        },
+        "prefaceTitle": {
+          "font-size": "1.23em"
+        },
+        "prefaceSubtitle": {
+          "font": "400 1em/1 var(--fronk)"
+        },
+        "prefaceEmphasis": {
+          "font": "400 .87em/0 \"Bosi VTMiryam\",serif"
+        },
+        "prefaceImprint": {
+          "font": "400 .6154em/1.375 \"Bosi VTMiryam\",var(--fronk)",
+          "margin": "0"
+        }
+      }
+    },
+    "synopsis-lahak": {
+      "extends": "lahak",
+      "kind": "synopsis",
+      "styles": {
+        "synopsis": {
+          "font-family": "var(--narksim)"
+        },
+        "synopsisTitle": {
+          "font": "700 1.44em/1.15 var(--narksim)",
+          "margin-bottom": ".62em"
+        },
+        "synopsisParagraph": {
+          "margin": "0",
+          "text-indent": "0"
+        },
+        "synopsisOpening": {
+          "text-indent": "1.08em"
+        },
+        "abstractTitle": {
+          "font-size": "1.1em",
+          "text-align": "right",
+          "text-indent": "0"
+        },
+        "abstractBold": {
+          "font-size": "1.1em"
+        },
+        "folio": {
+          "text-indent": "0",
+          "font-weight": "700"
+        },
+        "summaryHeader": {
+          "font-family": "\"Bosi VTNarksim\",serif"
+        }
+      },
+      "body": {
+        "lineHeight": 1.25
+      }
+    },
+    "letter-general": {
+      "extends": "correspondence",
+      "kind": "letter",
+      "body": {
+        "scale": 0.8
+      },
+      "styles": {
+        "letterHeading": {
+          "font": "700 1.32em/1.16 \"Bosi Heilig\",serif"
+        },
+        "translation": {
+          "text-align": "center",
+          "text-align-last": "center",
+          "font-size": ".81em",
+          "margin": "0 0 1.1em",
+          "text-indent": "0"
+        },
+        "letterGloss": {
+          "font-size": "calc(9.4em / 7.9)"
+        },
+        "letterGlossOpening": {
+          "text-indent": "1.27em"
+        },
+        "letterText": {
+          "font-family": "\"Bosi Heilig\",serif"
+        },
+        "letterEmphasis": {
+          "font": "400 1.12em/0 \"Bosi Meilig\",serif"
+        },
+        "translationFace": {
+          "font-family": "\"Bosi Translation\",serif"
+        },
+        "signatureBold": {
+          "font-family": "\"Bosi LetterTitle\",serif"
+        }
+      }
+    },
+    "letter-yahrzeit": {
+      "extends": "letter-general",
+      "styles": {
+        "firstLetterTitle": {
+          "font-family": "\"Bosi LetterTitle\",serif"
+        },
+        "laterLetterTitle": {
+          "font-family": "\"Bosi LetterLabel\",serif"
+        }
+      }
+    },
+    "letter-yahrzeit-glosses": {
+      "extends": "letter-general",
+      "footnotes": {
+        "ratio": 0.7247706422018348
+      }
+    },
+    "telegram": {
+      "extends": "correspondence",
+      "kind": "telegram",
+      "pagination": {
+        "ornament": false
+      },
+      "styles": {
+        "telegramAnnotation": {
+          "font-family": "\"Bosi VTDavid\",serif"
+        },
+        "telegramEditor": {
+          "font": "400 .84em \"Bosi VTMiryam\",serif"
+        }
+      }
+    },
+    "talk-supplement": {
+      "extends": "correspondence",
+      "kind": "talk",
+      "body": {
+        "scale": 0.8
+      },
+      "styles": {
+        "talkText": {
+          "font-family": "\"Bosi Heilig\",serif"
+        },
+        "talkEmphasis": {
+          "font": "400 1.12em/0 \"Bosi Meilig\",serif"
+        },
+        "talkOpening": {
+          "text-indent": "1.3em"
+        }
+      }
+    },
+    "image-lahak": {
+      "extends": "lahak",
+      "kind": "image",
+      "image": {
+        "center": true
+      }
+    },
+    "index-lahak": {
+      "extends": "lahak",
+      "kind": "index",
+      "body": {
+        "scale": 1.4
+      }
+    },
+    "divider-lahak": {
+      "extends": "lahak",
+      "kind": "divider"
+    },
+    "image-seder-dach": {
+      "extends": "seder-dach",
+      "kind": "image",
+      "image": {
+        "center": true
+      }
+    },
+    "index-seder-dach": {
+      "extends": "seder-dach",
+      "kind": "index",
+      "body": {
+        "scale": 1.4
+      },
+      "styles": {
+        "sheet": {
+          "font-family": "var(--vilna)"
+        },
+        "index": {
+          "font-size": "min(min(3.97cqw,22px) * var(--section-scale) * var(--scale),12.8cqh)"
+        },
+        "indexEntry": {
+          "overflow-wrap": "anywhere"
+        },
+        "indexYear": {
+          "padding-block": ".5em .15em"
+        },
+        "indexFolio": {
+          "font-family": "var(--vilna)"
+        },
+        "seal": {
+          "text-align": "center",
+          "direction": "ltr",
+          "font-size": ".8em",
+          "padding-top": "min(6.6em,22cqh)"
+        }
+      }
+    },
+    "divider-seder-dach": {
+      "extends": "seder-dach",
+      "kind": "divider",
+      "styles": {
+        "sheet": {
+          "font-family": "var(--vilna)"
+        },
+        "dividerTitle": {
+          "margin": "0",
+          "text-wrap": "balance",
+          "line-height": "1.28"
+        }
+      }
+    },
+    "foreword-seder-dach": {
+      "extends": "seder-dach",
+      "kind": "foreword",
+      "pagination": {
+        "ornament": false,
+        "keepSignature": true
+      },
+      "styles": {
+        "vilnaText": {
+          "font-family": "var(--vilna)"
+        },
+        "openingParagraph": {
+          "margin-block-start": ".34em"
+        },
+        "date": {
+          "text-indent": "0"
+        },
+        "openingTitle": {
+          "font": "700 1.33em/1.2 var(--vilna)",
+          "text-align": "center",
+          "text-align-last": "center"
+        },
+        "openingSignature": {
+          "text-align": "left",
+          "text-align-last": "left",
+          "text-indent": "0",
+          "font-size": "1.17em"
+        },
+        "imprint": {
+          "font": "400 .75em/1.18 \"Iyun Miriam\",var(--vilna)",
+          "margin": "0",
+          "text-indent": "0"
+        }
+      },
+      "body": {
+        "lineHeight": 1.2
+      },
+      "footnotes": {
+        "lineHeight": 1.2
+      }
+    },
+    "transcript": {
+      "extends": "seder-dach",
+      "kind": "transcript",
+      "footnotes": {
+        "ratio": 0.77,
+        "lineHeight": 1.2
+      },
+      "pagination": {
+        "ornament": false
+      },
+      "styles": {
+        "vilnaText": {
+          "font-family": "var(--vilna)"
+        },
+        "transcriptParagraph": {
+          "display": "flow-root",
+          "text-indent": "0",
+          "margin-block-start": ".38em"
+        },
+        "transcriptOpening": {
+          "float": "right",
+          "font-size": "1.154em",
+          "position": "relative",
+          "top": "-.06em",
+          "line-height": "1.1",
+          "margin-inline-end": ".48em"
+        },
+        "transcriptCall": {
+          "font-family": "var(--vilna)"
+        },
+        "transcriptTitle": {
+          "font": "700 1em/1.22 var(--study)",
+          "text-align": "center",
+          "text-align-last": "center"
+        },
+        "transcriptSubtitle": {
+          "font-size": ".85em",
+          "font-weight": "400"
+        }
+      },
+      "body": {
+        "lineHeight": 1.2
+      }
+    },
+    "tanya": {
+      "extends": "seder-dach",
+      "kind": "tanya",
+      "pagination": {
+        "ornament": false
+      },
+      "styles": {
+        "tanya": {
+          "font-family": "\"Iyun VT\",serif"
+        },
+        "tanyaHeading": {
+          "font": "700 1.18em/1.12 var(--vilna)"
+        },
+        "tanyaSubtitle": {
+          "font": "400 .8em/1.22 \"Iyun VT\",serif"
+        },
+        "tanyaOpening": {
+          "text-indent": "0"
+        },
+        "tanyaBold": {
+          "font-size": "1.16em"
+        },
+        "tanyaTitleBold": {
+          "font-size": "1em"
+        }
+      },
+      "body": {
+        "lineHeight": 1.23
+      }
+    },
+    "study": {
+      "extends": "seder-dach",
+      "kind": "study",
+      "footnotes": {
+        "ratio": 0.73,
+        "lineHeight": 1.21
+      },
+      "pagination": {
+        "ornament": false
+      },
+      "styles": {
+        "studyText": {
+          "font-family": "var(--study)"
+        },
+        "studyHeading": {
+          "font": "700 1.3em/1.2 var(--vilna)",
+          "text-align": "center",
+          "text-align-last": "center"
+        },
+        "studyParagraph": {
+          "margin-block-start": ".38em"
+        },
+        "studyOpening": {
+          "text-indent": "1.4em"
+        },
+        "studyCall": {
+          "font-family": "var(--study)"
+        },
+        "studySubtitle": {
+          "font": "700 1em/1.2 var(--study)"
+        },
+        "studyStars": {
+          "text-indent": "0"
+        }
+      },
+      "body": {
+        "lineHeight": 1.21
+      }
+    },
+    "commentary": {
+      "extends": "seder-dach",
+      "kind": "commentary",
+      "footnotes": {
+        "ratio": 0.8,
+        "lineHeight": 1.21
+      },
+      "pagination": {
+        "ornament": false
+      },
+      "styles": {
+        "studyText": {
+          "font-family": "var(--study)"
+        },
+        "studyHeading": {
+          "font": "700 1.3em/1.2 var(--vilna)",
+          "text-align": "center",
+          "text-align-last": "center"
+        },
+        "studyParagraph": {
+          "margin-block-start": ".38em"
+        },
+        "studyOpening": {
+          "text-indent": "1.4em"
+        },
+        "studyCall": {
+          "font-family": "var(--study)"
+        },
+        "quotation": {
+          "font": "700 1.25em/0 var(--vilna)"
+        },
+        "commentaryTitle": {
+          "font-family": "var(--study)"
+        }
+      },
+      "body": {
+        "lineHeight": 1.48
+      }
+    },
+    "archive-vilna": {
+      "extends": "seder-dach",
+      "kind": "archive",
+      "footnotes": {
+        "ratio": 0.77,
+        "lineHeight": 1.23
+      },
+      "pagination": {
+        "ornament": false
+      },
+      "styles": {
+        "archiveText": {
+          "font-family": "var(--vilna)",
+          "overflow-wrap": "anywhere"
+        },
+        "archiveCall": {
+          "font-family": "var(--vilna)"
+        },
+        "archiveOpening": {
+          "text-indent": "1.35em"
+        },
+        "archiveTitle": {
+          "font": "700 1.17em/1.23 var(--vilna)"
+        },
+        "archiveSubtitle": {
+          "font": "400 .94em/1.24 var(--vilna)"
+        },
+        "archiveNote": {
+          "font-size": ".8em",
+          "line-height": "1.2",
+          "text-indent": "0",
+          "margin-block-start": ".27em"
+        },
+        "archiveRule": {
+          "margin-block-start": ".86em",
+          "border-block-start": "1px solid var(--line)",
+          "padding-block-start": ".42em"
+        }
+      },
+      "body": {
+        "lineHeight": 1.23
+      }
+    },
+    "archive-manuscript": {
+      "extends": "archive-vilna",
+      "styles": {
+        "manuscriptPair": {
+          "display": "grid",
+          "grid-template-columns": "minmax(0,1fr) min(clamp(25%,100% - 9em,46%),23dvh)",
+          "gap": ".45em",
+          "align-items": "center",
+          "margin-block-start": ".5em"
+        },
+        "manuscript": {
+          "display": "block",
+          "width": "100%",
+          "aspect-ratio": "995/2000",
+          "min-width": "0",
+          "padding": "0",
+          "cursor": "zoom-in"
+        },
+        "handwriting": {
+          "display": "block",
+          "width": "100%",
+          "height": "auto",
+          "mix-blend-mode": "multiply"
+        },
+        "manuscriptItem": {
+          "font": "700 1em/1.23 var(--vilna)",
+          "text-indent": "0",
+          "text-align": "right",
+          "text-align-last": "right",
+          "margin-block-start": ".18em"
+        },
+        "manuscriptKey": {
+          "text-decoration": "underline",
+          "text-underline-offset": ".15em"
+        }
+      }
+    },
+    "correspondence": {
+      "extends": "lahak",
+      "styles": {
+        "letterParagraph": {
+          "margin-block-start": ".26em"
+        },
+        "letterBlocks": {
+          "text-indent": "0"
+        },
+        "address": {
+          "width": "68%",
+          "margin-right": "auto",
+          "text-align": "right",
+          "text-align-last": "right"
+        },
+        "signature": {
+          "text-align": "left",
+          "text-align-last": "left",
+          "font-size": "1.12em"
+        },
+        "stars": {
+          "text-align": "center",
+          "text-align-last": "center"
+        },
+        "annotation": {
+          "font-size": ".8em",
+          "margin": "0",
+          "text-indent": "1.6em",
+          "line-height": "1.32"
+        },
+        "annotationContinuation": {
+          "text-indent": "0"
+        },
+        "annotationRule": {
+          "content": "\"\"",
+          "display": "block",
+          "width": "4.6em",
+          "margin": ".66em 0 .5em auto",
+          "border-top": "1px solid"
+        },
+        "afterAnnotation": {
+          "margin-top": ".95em"
+        }
+      }
+    }
+  },
+  "legacy": {
+    "styles": {
+      "teves": {
+        "foreword": "foreword-teves",
+        "heilig": "heilig-teves",
+        "narrow": "narrow-teves",
+        "maamar": "maamar-teves",
+        "sicha": "sicha-teves-block",
+        "image": "facsimile"
+      },
+      "bosi": {
+        "foreword": "foreword-lahak",
+        "maamar": "maamar-lahak",
+        "telegram": "telegram",
+        "letter": "letter-general",
+        "talk": "talk-supplement",
+        "synopsis": "synopsis-lahak",
+        "index": "index-lahak",
+        "image": "image-lahak",
+        "divider": "divider-lahak"
+      },
+      "iyun": {
+        "maamar": "maamar-seder-dach",
+        "foreword": "foreword-seder-dach",
+        "archive": "archive-vilna",
+        "transcript": "transcript",
+        "commentary": "commentary",
+        "study": "study",
+        "tanya": "tanya",
+        "image": "image-seder-dach",
+        "index": "index-seder-dach",
+        "divider": "divider-seder-dach"
+      },
+      "chanukah": {
+        "yiddish": "sicha-yiddish"
+      }
+    },
+    "pages": {
+      "teves": {
+        "1": "cover-teves",
+        "43": "sicha-teves-caption",
+        "56": "sicha-teves-block-caption",
+        "76": "sicha-teves-caption",
+        "94": "sicha-teves-caption"
+      },
+      "bosi": {
+        "7": "maamar-lahak-glosses",
+        "50": "letter-yahrzeit",
+        "52": "letter-yahrzeit-glosses"
+      },
+      "iyun": {
+        "7": "maamar-seder-dach-glosses",
+        "35": "archive-manuscript"
+      }
+    }
+  }
+}

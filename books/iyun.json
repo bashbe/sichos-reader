@@ -1,4 +1,5 @@
 {
+  "presentationVersion": 1,
   "title": "Bosi LeGani · LeIyuna",
   "pdf": "books/iyun.pdf",
   "chapters": [
@@ -11,7 +12,8 @@
           "page": 1,
           "src": "books/iyun/1.webp"
         }
-      ]
+      ],
+      "preset": "image-seder-dach"
     },
     {
       "page": 2,
@@ -82,17 +84,18 @@
             "text": "SederDach770.com"
           }
         ]
-      }
+      },
+      "preset": "index-seder-dach"
     },
     {
       "page": 3,
       "title": "פתח דבר",
-      "style": "foreword",
       "sections": [
         {
           "html": "<p class=\"dateline\">ב\"ה.</p><p class=\"book-heading\"><b>פתח דבר</b></p><p>לקראת יום הבהיר יו\"ד שבט הבעל\"ט, יום מלואת שבעים ושבע שנה לנשיאות כ\"ק אדמו\"ר, ויום ההילולא של כ\"ק אדמו\"ר מהוריי\"צ זצוקללה\"ה נבג\"מ זי\"ע, הננו מוציאים לאור קובץ זה - מאמרי באתי לגני ה'תשכ\"ז, ה'תשמ\"ז עם הוספות.</p><p class=\"stars\">*</p><p><b>קובץ זה מחולק לארבעה חלקים:</b></p><p><b>חלק א':</b> המאמר הרביעי בהמשך באתי לגני ה'שי\"ת - המאמרים דשנת תשכ\"ז ותשמ\"ז מיוסדים <b>בעיקרם</b> על פרק י\"ז, הפרק השני במאמר הרביעי והאחרון בההמשך.</p><p><b>חלק ב':</b> מאמרי באתי לגני תשכ\"ז ותשמ\"ז עם דרושי רבותינו נשיאנו שהובאו במאמרים אלו. ותודתנו נתונה לקה\"ת וכן לועד הנחות בלה\"ק עבור עזרתם המרובה בכל זה.</p><p><b>חלק ג':</b> רשימה מילולית של המאמרים דשנת תשכ\"ז ותשמ\"ז מסרט ההקלטה. המאמרים נרשמו ע\"י ר' צבי הירש שי' נאטיק ותודתנו נתונה לו על כך.</p><p><b>חלק ד':</b> ביאור משולב לפרק זה (י\"ז) של ההמשך [מיוסד בעיקרו על ספר הערכים כמצויין בהערות] עם כמה עיונים [מיוסדים בעיקר ע\"פ המאמר דשנת תשכ\"ז], נערך ע\"י המערכת ועל אחריותם בלבד. ותודתנו נתונה לת' ארי' לייב שי' הכהן הענדל עבור עזרתו בעריכת הביאורים.</p><p class=\"stars\">*</p><p>ויה\"ר אשר בזכות ההתעסקות בלימוד החסידות נזכה בקרוב לקיום היעוד \"ומלאה הארץ דעה את הוי'\" בגאולה האמיתית והשלימה, ונלך כולנו יחד לארצנו הקדושה ומלכנו נשיאנו בראשנו, תיכף ומיד ממש.</p><p class=\"signature\"><b>ועד סדר דא\"ח</b></p><p class=\"imprint\">ימים הסמוכים ליום הבהיר ה' טבת, דידן - דהספרים - נצח, ארבעים שנה, ה'תשפ\"ז,</p><p class=\"imprint\">שנת השבעים ושבע לנשיאות כ\"ק אדמו\"ר</p><p class=\"imprint\">ברוקלין, נ.י.</p>"
         }
-      ]
+      ],
+      "preset": "foreword-seder-dach"
     },
     {
       "page": 4,
@@ -275,7 +278,8 @@
             "folio": "125"
           }
         ]
-      }
+      },
+      "preset": "index-seder-dach"
     },
     {
       "page": 5,
@@ -288,12 +292,12 @@
             "text": "מאמר הרביעי בהמשך באתי לגני ה'שי\"ת"
           }
         ]
-      }
+      },
+      "preset": "divider-seder-dach"
     },
     {
       "page": 7,
       "title": "המשך באתי לגני ה׳שי״ת • פרקים טז–כ",
-      "style": "maamar",
       "sections": [
         {
           "label": "טז",
@@ -496,7 +500,8 @@
           "label": "195",
           "html": "<p>195) ויק\"ר שם, ב.</p>"
         }
-      ]
+      ],
+      "preset": "maamar-seder-dach-glosses"
     },
     {
       "page": 15,
@@ -509,7 +514,8 @@
             "text": "באתי לגני ה'תשכ\"ז"
           }
         ]
-      }
+      },
+      "preset": "divider-seder-dach"
     },
     {
       "page": 17,
@@ -1219,10 +1225,10 @@
           17669
         ]
       ],
-      "style": "maamar",
       "title": "באתי לגני • יו״ד שבט תשכ״ז",
       "tocTitle": "באתי לגני • יו״ד שבט תשכ״ז",
-      "running": "באתי לגני • יו״ד שבט תשכ״ז"
+      "running": "באתי לגני • יו״ד שבט תשכ״ז",
+      "preset": "maamar-seder-dach"
     },
     {
       "page": 33,
@@ -1235,7 +1241,8 @@
             "text": "דרושי רבותינו נשיאנו - תשכ\"ז -"
           }
         ]
-      }
+      },
+      "preset": "divider-seder-dach"
     },
     {
       "page": 34,
@@ -1310,7 +1317,8 @@
             "folio": "55"
           }
         ]
-      }
+      },
+      "preset": "index-seder-dach"
     },
     {
       "page": 35,
@@ -1320,7 +1328,6 @@
         "width": 995,
         "height": 2000
       },
-      "style": "archive",
       "scans": [
         {
           "page": 35,
@@ -1339,12 +1346,12 @@
           0
         ]
       ],
-      "notes": []
+      "notes": [],
+      "preset": "archive-manuscript"
     },
     {
       "page": 36,
       "title": "ס\"ד: אדמו\"ר הרש\"ב - ד\"ה צאינה וראינה תרנ\"ד",
-      "style": "archive",
       "scans": [
         {
           "page": 36,
@@ -1387,12 +1394,12 @@
           2666
         ]
       ],
-      "notes": []
+      "notes": [],
+      "preset": "archive-vilna"
     },
     {
       "page": 39,
       "title": "הוספה לד\"ה צאינה וראינה תרנ\"ד",
-      "style": "archive",
       "scans": [
         {
           "page": 39,
@@ -1423,12 +1430,12 @@
           2143
         ]
       ],
-      "notes": []
+      "notes": [],
+      "preset": "archive-vilna"
     },
     {
       "page": 41,
       "title": "ס\"ה: אדמו\"ר הזקן - ד\"ה ועתה ישראל תקס\"ב",
-      "style": "archive",
       "scans": [
         {
           "page": 41,
@@ -1459,12 +1466,12 @@
           1246
         ]
       ],
-      "notes": []
+      "notes": [],
+      "preset": "archive-vilna"
     },
     {
       "page": 43,
       "title": "ס\"ו: אדמו\"ר האמצעי - שער היחוד פרק יא",
-      "style": "archive",
       "scans": [
         {
           "page": 43,
@@ -1507,12 +1514,12 @@
           3306
         ]
       ],
-      "notes": []
+      "notes": [],
+      "preset": "archive-vilna"
     },
     {
       "page": 46,
       "title": "ס\"ח: אדמו\"ר הצמח צדק - אור התורה בשלח",
-      "style": "archive",
       "scans": [
         {
           "page": 46,
@@ -1555,12 +1562,12 @@
           3064
         ]
       ],
-      "notes": []
+      "notes": [],
+      "preset": "archive-vilna"
     },
     {
       "page": 49,
       "title": "ס\"ח: הבעש\"ט - מאור עינים יתרו",
-      "style": "archive",
       "scans": [
         {
           "page": 49,
@@ -1603,12 +1610,12 @@
           2578
         ]
       ],
-      "notes": []
+      "notes": [],
+      "preset": "archive-vilna"
     },
     {
       "page": 52,
       "title": "ס\"ח: הה\"מ - אור תורה עקב סימן קס",
-      "style": "archive",
       "scans": [
         {
           "page": 52,
@@ -1639,12 +1646,12 @@
           1175
         ]
       ],
-      "notes": []
+      "notes": [],
+      "preset": "archive-vilna"
     },
     {
       "page": 54,
       "title": "ס\"י: אדמו\"ר המהר\"ש - ד\"ה ועתה יגדל נא תרכ\"ו",
-      "style": "archive",
       "scans": [
         {
           "page": 54,
@@ -1687,12 +1694,12 @@
           2780
         ]
       ],
-      "notes": []
+      "notes": [],
+      "preset": "archive-vilna"
     },
     {
       "page": 57,
       "title": "סי\"א: אדמו\"ר הרש\"ב - ד\"ה אתם נצבים תרד\"ע",
-      "style": "archive",
       "scans": [
         {
           "page": 57,
@@ -1958,7 +1965,8 @@
           "page": 60,
           "html": "<p>49) קג, ג.</p>"
         }
-      ]
+      ],
+      "preset": "archive-vilna"
     },
     {
       "page": 61,
@@ -1971,7 +1979,8 @@
             "text": "באתי לגני ה'תשמ\"ז"
           }
         ]
-      }
+      },
+      "preset": "divider-seder-dach"
     },
     {
       "page": 63,
@@ -2442,10 +2451,10 @@
           10944
         ]
       ],
-      "style": "maamar",
       "title": "באתי לגני • יו״ד שבט תשמ״ז",
       "tocTitle": "באתי לגני • יו״ד שבט תשמ״ז",
-      "running": "באתי לגני • יו״ד שבט תשמ״ז"
+      "running": "באתי לגני • יו״ד שבט תשמ״ז",
+      "preset": "maamar-seder-dach"
     },
     {
       "page": 73,
@@ -2458,7 +2467,8 @@
             "text": "דרושי רבותינו נשיאנו - תשמ\"ז -"
           }
         ]
-      }
+      },
+      "preset": "divider-seder-dach"
     },
     {
       "page": 74,
@@ -2509,12 +2519,12 @@
             "folio": "87"
           }
         ]
-      }
+      },
+      "preset": "index-seder-dach"
     },
     {
       "page": 75,
       "title": "תניא • שער היחוד והאמונה",
-      "style": "tanya",
       "sections": [
         {
           "label": "א",
@@ -2530,12 +2540,12 @@
           76,
           973
         ]
-      ]
+      ],
+      "preset": "tanya"
     },
     {
       "page": 77,
       "title": "ס\"ו: הה\"מ - אור תורה סימן יד",
-      "style": "archive",
       "scans": [
         {
           "page": 77,
@@ -2578,12 +2588,12 @@
           3223
         ]
       ],
-      "notes": []
+      "notes": [],
+      "preset": "archive-vilna"
     },
     {
       "page": 80,
       "title": "ס\"ח: אדמו\"ר האמצעי - תו\"ח בשלח",
-      "style": "archive",
       "scans": [
         {
           "page": 80,
@@ -2675,12 +2685,12 @@
           "page": 81,
           "html": "<p>273) מה נשתנו אלו מאלו: נסמן לעיל פ' בא פת, ד.</p>"
         }
-      ]
+      ],
+      "preset": "archive-vilna"
     },
     {
       "page": 82,
       "title": "ס\"ח: אדמו\"ר הצמח צדק - אור התורה בשלח",
-      "style": "archive",
       "scans": [
         {
           "page": 82,
@@ -2699,12 +2709,12 @@
           0
         ]
       ],
-      "notes": []
+      "notes": [],
+      "preset": "archive-vilna"
     },
     {
       "page": 83,
       "title": "ס\"ח: אדמו\"ר הזקן - תו\"א בשלח",
-      "style": "archive",
       "scans": [
         {
           "page": 83,
@@ -2759,12 +2769,12 @@
           8496
         ]
       ],
-      "notes": []
+      "notes": [],
+      "preset": "archive-vilna"
     },
     {
       "page": 87,
       "title": "ס\"ח: אדמו\"ר המהר\"ש - ד\"ה נפתלי אילה תרכ\"ז",
-      "style": "archive",
       "scans": [
         {
           "page": 87,
@@ -2795,12 +2805,12 @@
           852
         ]
       ],
-      "notes": []
+      "notes": [],
+      "preset": "archive-vilna"
     },
     {
       "page": 89,
       "title": "ס\"ח: אדמו\"ר הרש\"ב - ד\"ה ויאמר אד' ה' עטר\"ת",
-      "style": "archive",
       "scans": [
         {
           "page": 89,
@@ -2843,7 +2853,8 @@
           2579
         ]
       ],
-      "notes": []
+      "notes": [],
+      "preset": "archive-vilna"
     },
     {
       "page": 93,
@@ -2856,7 +2867,8 @@
             "text": "רשימה מילולית"
           }
         ]
-      }
+      },
+      "preset": "divider-seder-dach"
     },
     {
       "page": 94,
@@ -2877,12 +2889,12 @@
             "folio": "109"
           }
         ]
-      }
+      },
+      "preset": "index-seder-dach"
     },
     {
       "page": 95,
       "title": "רשימה מילולית • תשכ״ז",
-      "style": "transcript",
       "lang": "yi",
       "sections": [
         {
@@ -2997,12 +3009,12 @@
           109,
           26008
         ]
-      ]
+      ],
+      "preset": "transcript"
     },
     {
       "page": 111,
       "title": "רשימה מילולית • תשמ״ז",
-      "style": "transcript",
       "lang": "yi",
       "sections": [
         {
@@ -3057,7 +3069,8 @@
           120,
           13958
         ]
-      ]
+      ],
+      "preset": "transcript"
     },
     {
       "page": 121,
@@ -3070,7 +3083,8 @@
             "text": "הוספות לסעיף י\"ז"
           }
         ]
-      }
+      },
+      "preset": "divider-seder-dach"
     },
     {
       "page": 122,
@@ -3091,12 +3105,12 @@
             "folio": "125"
           }
         ]
-      }
+      },
+      "preset": "index-seder-dach"
     },
     {
       "page": 123,
       "title": "ביאור משולב על סעיף י\"ז",
-      "style": "commentary",
       "lang": "he",
       "sections": [
         {
@@ -3163,12 +3177,12 @@
           126,
           4319
         ]
-      ]
+      ],
+      "preset": "commentary"
     },
     {
       "page": 127,
       "title": "עיונים בסעיף י״ז",
-      "style": "study",
       "lang": "he",
       "sections": [
         {
@@ -3267,7 +3281,8 @@
           136,
           14243
         ]
-      ]
+      ],
+      "preset": "study"
     },
     {
       "page": 139,
@@ -3278,7 +3293,8 @@
           "page": 139,
           "src": "books/iyun/139.webp"
         }
-      ]
+      ],
+      "preset": "image-seder-dach"
     },
     {
       "page": 140,
@@ -3289,7 +3305,8 @@
           "page": 140,
           "src": "books/iyun/140.webp"
         }
-      ]
+      ],
+      "preset": "image-seder-dach"
     }
   ]
 }

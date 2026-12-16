@@ -1,0 +1,465 @@
+{
+  "type": "object",
+  "properties": {
+    "kind": {
+      "enum": [
+        "sicha",
+        "maamar",
+        "heilig",
+        "yiddish",
+        "foreword",
+        "narrow",
+        "synopsis",
+        "telegram",
+        "letter",
+        "talk",
+        "transcript",
+        "commentary",
+        "study",
+        "tanya",
+        "archive",
+        "index",
+        "divider",
+        "image"
+      ]
+    },
+    "fontSet": {
+      "enum": [
+        "standard",
+        "lahak",
+        "study"
+      ]
+    },
+    "body": {
+      "type": "object",
+      "properties": {
+        "font": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9 -]*$"
+        },
+        "lineHeight": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 4
+        },
+        "indent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "alignment": {
+          "enum": [
+            "justify",
+            "right",
+            "left",
+            "center"
+          ]
+        },
+        "lastLine": {
+          "enum": [
+            "justify",
+            "right",
+            "left",
+            "center",
+            "start"
+          ]
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 4
+        }
+      },
+      "additionalProperties": false
+    },
+    "footnotes": {
+      "type": "object",
+      "properties": {
+        "font": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9 -]*$"
+        },
+        "lineHeight": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 4
+        },
+        "indent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "alignment": {
+          "enum": [
+            "justify",
+            "right",
+            "left",
+            "center"
+          ]
+        },
+        "lastLine": {
+          "enum": [
+            "justify",
+            "right",
+            "left",
+            "center",
+            "start"
+          ]
+        },
+        "layout": {
+          "enum": [
+            "inline",
+            "block"
+          ]
+        },
+        "ratio": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 2
+        },
+        "glosses": {
+          "enum": [
+            "none",
+            "letters",
+            "letters-and-stars"
+          ]
+        },
+        "nestedCalls": {
+          "type": "boolean"
+        },
+        "shortStars": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "headings": {
+      "type": "object",
+      "properties": {
+        "starDivider": {
+          "type": "boolean"
+        },
+        "caption": {
+          "type": "boolean"
+        },
+        "seifLabel": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "openingWord": {
+      "type": "object",
+      "properties": {
+        "scale": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 4
+        },
+        "verticalOffset": {
+          "type": "number",
+          "minimum": -2,
+          "maximum": 2
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "lineHeight": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 4
+        },
+        "containFloat": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "header": {
+      "type": "object",
+      "properties": {
+        "hideOnOpening": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "crop": {
+          "type": "boolean"
+        },
+        "center": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "pagination": {
+      "type": "object",
+      "properties": {
+        "ornament": {
+          "type": "boolean"
+        },
+        "avoidOrphanAfterCall": {
+          "type": "boolean"
+        },
+        "keepSignature": {
+          "type": "boolean"
+        },
+        "keepTitles": {
+          "type": "boolean"
+        },
+        "carryBodyShare": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "largeNoteShare": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "shortLine": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "growShortLine": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "justifyContinuation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "shrinkSteps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "growSteps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "leadingSteps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30
+        }
+      },
+      "additionalProperties": false
+    },
+    "styles": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "yiddishText",
+          "yiddishOpening",
+          "yiddishEmphasis",
+          "source",
+          "yiddishTitle",
+          "yiddishCall",
+          "title",
+          "subtitle",
+          "caption",
+          "consecutiveTitles",
+          "unreviewed",
+          "divider",
+          "sichaParagraph",
+          "forewordOpening",
+          "forewordImprint",
+          "heiligCall",
+          "heiligTitle",
+          "afterHeiligHeading",
+          "narrowTitle",
+          "maamarParagraph",
+          "paragraphEnd",
+          "maamarUnreviewed",
+          "afterUnreviewed",
+          "emphasis",
+          "glossRule",
+          "glossaryOpening",
+          "noteCall",
+          "noteLink",
+          "faces",
+          "running",
+          "centeredStars",
+          "maamarHeading",
+          "maamarSubtitle",
+          "afterMaamarHeading",
+          "seifLabel",
+          "maamarCall",
+          "centeredEnd",
+          "headingCall",
+          "prefaceParagraph",
+          "prefaceTitle",
+          "prefaceSubtitle",
+          "prefaceEmphasis",
+          "prefaceImprint",
+          "synopsis",
+          "synopsisTitle",
+          "synopsisParagraph",
+          "synopsisOpening",
+          "abstractTitle",
+          "abstractBold",
+          "folio",
+          "summaryHeader",
+          "letterParagraph",
+          "letterBlocks",
+          "address",
+          "signature",
+          "stars",
+          "annotation",
+          "annotationContinuation",
+          "annotationRule",
+          "afterAnnotation",
+          "letterHeading",
+          "translation",
+          "letterGloss",
+          "letterGlossOpening",
+          "letterText",
+          "letterEmphasis",
+          "translationFace",
+          "signatureBold",
+          "firstLetterTitle",
+          "laterLetterTitle",
+          "telegramAnnotation",
+          "telegramEditor",
+          "talkText",
+          "talkEmphasis",
+          "talkOpening",
+          "sheet",
+          "index",
+          "indexEntry",
+          "indexYear",
+          "indexFolio",
+          "seal",
+          "dividerTitle",
+          "vilnaText",
+          "openingParagraph",
+          "date",
+          "openingTitle",
+          "openingSignature",
+          "imprint",
+          "transcriptParagraph",
+          "transcriptOpening",
+          "transcriptCall",
+          "transcriptTitle",
+          "transcriptSubtitle",
+          "tanya",
+          "tanyaHeading",
+          "tanyaSubtitle",
+          "tanyaOpening",
+          "tanyaBold",
+          "tanyaTitleBold",
+          "studyText",
+          "studyHeading",
+          "studyParagraph",
+          "studyOpening",
+          "studyCall",
+          "studySubtitle",
+          "studyStars",
+          "quotation",
+          "commentaryTitle",
+          "archiveText",
+          "archiveCall",
+          "archiveOpening",
+          "archiveTitle",
+          "archiveSubtitle",
+          "archiveNote",
+          "archiveRule",
+          "manuscriptPair",
+          "manuscript",
+          "handwriting",
+          "manuscriptItem",
+          "manuscriptKey",
+          "paragraph",
+          "bold",
+          "bodyCall",
+          "noteSeparator",
+          "noteParagraph",
+          "ornament",
+          "indexHeading",
+          "leader",
+          "folioNumber"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "enum": [
+            "--fronk",
+            "--hadassah",
+            "--narksim",
+            "--study",
+            "--vilna",
+            "align-items",
+            "aspect-ratio",
+            "border-block-start",
+            "border-top",
+            "color",
+            "content",
+            "cursor",
+            "direction",
+            "display",
+            "float",
+            "font",
+            "font-family",
+            "font-size",
+            "font-style",
+            "font-weight",
+            "gap",
+            "grid-template-columns",
+            "height",
+            "letter-spacing",
+            "line-height",
+            "margin",
+            "margin-block",
+            "margin-block-start",
+            "margin-bottom",
+            "margin-inline",
+            "margin-inline-end",
+            "margin-inline-start",
+            "margin-right",
+            "margin-top",
+            "min-width",
+            "mix-blend-mode",
+            "overflow-wrap",
+            "padding",
+            "padding-block",
+            "padding-block-start",
+            "padding-inline",
+            "padding-inline-start",
+            "padding-top",
+            "position",
+            "text-align",
+            "text-align-last",
+            "text-decoration",
+            "text-indent",
+            "text-underline-offset",
+            "text-wrap",
+            "top",
+            "vertical-align",
+            "width",
+            "word-spacing"
+          ]
+        },
+        "additionalProperties": {
+          "type": "string",
+          "pattern": "^[^{};@!\\\\]+$"
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "kind"
+  ]
+}

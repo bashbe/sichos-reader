@@ -15,21 +15,3 @@
 @font-face{font-family:"Bosi VTMiryam";font-weight:400;font-display:swap;src:url("fonts/bosi/VTMiryam.woff2") format("woff2")}
 @font-face{font-family:"Bosi VTNarksim";font-weight:700;font-display:swap;src:url("fonts/bosi/VTNarksim-Bold.woff2") format("woff2")}
 @font-face{font-family:"Bosi VTNarksim";font-weight:400;font-display:swap;src:url("fonts/bosi/VTNarksim.woff2") format("woff2")}
-
-/* Bosi alone uses these source-specific font subsets. */
-[data-book=bosi] .paper{
- --fronk:"Bosi VTFrank",serif;
- --hadassah:"Bosi VTHadassah",serif;
- --narksim:"Bosi VTNarksim",serif;
-}
-[data-book=bosi] .paper .letter{font-family:"Bosi Heilig",serif}
-[data-book=bosi] .paper .letter .lightface{font:400 1.12em/0 "Bosi Meilig",serif}
-[data-book=bosi] .paper .letter .translation{font-family:"Bosi Translation",serif}
-[data-book=bosi] .letter[data-part="50"] .book-heading:first-child,
-[data-book=bosi] .letter .signature b{font-family:"Bosi LetterTitle",serif}
-[data-book=bosi] .letter[data-part="50"] .book-heading+.book-heading,
-[data-book=bosi] .letter[data-part="52"] .book-heading{font-family:"Bosi LetterLabel",serif}
-[data-book=bosi] .telegram .annotation{font-family:"Bosi VTDavid",serif}
-[data-book=bosi] .telegram .editor-note b{font:400 .84em "Bosi VTMiryam",serif}
-[data-book=bosi] #running .sicha-title{font-family:"Bosi VTFrank",serif}
-[data-book=bosi] #running .summary-heading{font-family:"Bosi VTNarksim",serif}

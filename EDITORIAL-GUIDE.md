@@ -2,6 +2,10 @@
 
 Use this record of reader preferences and edition-specific decisions for every new kovetz. Start with the actual PDF, even if an earlier volume has a similar title. Write repository documentation, code comments, commit messages and reader controls in English. Keep the original language of the books, their titles, indexes and source references.
 
+## Presentation sources
+
+Use one [preset or local presentation](docs/presentation.md) per chapter. Compare each new edition with the source before choosing an existing preset. Store reusable differences as named variants in the catalog. Keep one-off decisions in local rules. A chapter must retain its presentation when moved to a different PDF page. Keep all old book and page mappings inside the legacy adapter.
+
 ## Reading on a phone
 
 - Set Hebrew and Yiddish right to left in one comfortable column. Keep the established mobile size even when it produces more screens than the printed book.

@@ -1,6 +1,6 @@
 # Sichos Reader
 
-[Editorial guide and design decisions](EDITORIAL-GUIDE.md)
+[Editorial guide and design decisions](EDITORIAL-GUIDE.md) · [Presets, local rules and visual tests](docs/presentation.md)
 
 A single-column reader for Hebrew and Yiddish texts, built with HTML, CSS and JavaScript. The controls are in English and the table of contents is in Hebrew. Text and footnotes reflow when you change the text size or resize the window.
 
@@ -28,9 +28,11 @@ Open [Chanukah](http://localhost:8000/read.html?book=chanukah) or [Hei Teves](ht
 
 ```json
 {
+  "presentationVersion": 1,
   "title": "My book",
   "chapters": [
     {
+      "preset": "standard",
       "title": "My book",
       "tocTitle": "לימוד",
       "running": ["לקוטי", "לימוד", "שיחות"],
@@ -62,13 +64,15 @@ Open [Chanukah](http://localhost:8000/read.html?book=chanukah) or [Hei Teves](ht
 
 ## Data format
 
+Set `presentationVersion` to 1. Each chapter selects a `preset` from [the catalog](presets.json) or supplies its own `presentation` object. See the [complete inventory and schema](docs/presentation.md) for examples. Older books still load through a compatibility adapter.
+
 - **Book ID** matches the filename without `.json`. Use lowercase English letters, digits and hyphens.
 - **Chapters and sections** go in reading order. Add one entry to `chapters` for each sicha and one to `sections` for each se’if. Footnote numbering is local to each chapter.
 - **Contents** use `tocTitle` for the Hebrew title of a book or chapter. Section labels default to א, ב, ג and so on. Use `"label": "יג"` to specify a section number or `"label": ""` to hide an introduction from the section list.
 - **Running titles** accept a string such as `"running": "חנוכה"` or a three-item array ordered right, center, left. The reader hides the center on the opening page if it already has a `book-heading`.
 - **Paragraphs** must be wrapped in `<p>…</p>`. Use `<b>…</b>` for bold text and `<p class="book-heading">…</p>` for a title. Escape double quotes inside JSON strings as `\"`.
-- **Footnotes** pair an inline call such as `<sup>1</sup>` with a note whose `label` is `"1"`. Include the visible number in the note text too. Omit `notes` for chapters without footnotes. Add `"inline": true` to a chapter to run consecutive notes together.
-- **Yiddish** chapters can use `"lang": "yi"` and `"style": "yiddish"`.
+- **Footnotes** pair an inline call such as `<sup>1</sup>` with a note whose `label` is `"1"`. Include the visible number in the note text too. Omit `notes` for chapters without footnotes. Set `footnotes.layout` to `inline` in the presentation to run consecutive notes together. Use `block` for separate notes.
+- **Yiddish** chapters can use `"lang": "yi"` and `"preset": "sicha-yiddish"`.
 - **Optional files** go in `books/`. Add `"cover": "books/chanukah.png"` to the library entry and `"pdf": "books/chanukah.pdf"` to the book object. Set each chapter’s `page` to its starting PDF page, counting from 1. Use a unique number for every chapter.
 
 [books/example.json](books/example.json) is a starter template. It stays outside the library until you add an entry for it.
@@ -79,7 +83,7 @@ The 56-page PDF includes internal links and bookmarks without scripting. The web
 
 Pages 1, 2, 55 and 56 are images of the printed pages. Page 4 is a selectable index. Aa resizes its entries, and long entries wrap with their leaders and folios on the final line. Page 37 is a text divider. Page 38 is blank and skipped. Unnumbered letter glosses cite word offsets within the chapter. Recheck these anchors when editing the letter. The index and both summaries link to the corresponding chapters.
 
-The reader loads the embedded font subsets from `fonts/bosi/` for this book. To regenerate them from `books/bosi.pdf`, install PyMuPDF, fonttools and Brotli and run `python scripts/bosi_fonts.py`. The glyph mappings are specific to this edition. After changes, serve the repo on port 8765 and run `python tests/bosi_fonts.py` with Playwright and Chromium installed.
+The reader loads the embedded font subsets from `fonts/bosi/` for this book. To regenerate them from `books/bosi.pdf`, install PyMuPDF, fonttools and Brotli and run `python scripts/bosi_fonts.py`. The glyph mappings are specific to this edition. With Playwright and Chromium installed, run `python -B tests/bosi_fonts.py --offline` or serve the repo on port 8765 and run `python tests/bosi_fonts.py`.
 
 ### Bosi LeGani · LeIyuna
 

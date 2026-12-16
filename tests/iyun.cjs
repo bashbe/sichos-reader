@@ -14,7 +14,7 @@ function inventory({chapters,pdf}){
   for(const c of chapters){
     if(c.scans){
       assert(!c.src && !c.sheets);
-      assert.equal(c.style,'archive');
+      assert.equal(c.format.rules.kind,'archive');
       assert.deepEqual(c.scans.map(s=>s.page),c.offsets.map(([page])=>page));
       assert.deepEqual(c.sections.map(s=>Number(s.label)+2),c.scans.map(s=>s.page));
       for(const s of c.scans){
@@ -48,6 +48,7 @@ function inventory({chapters,pdf}){
 }
 for(const bookId of ['iyun','bosi','teves']){
  const data=JSON.parse(read('books/'+bookId+'.json'));
+ require('../presentation').prepare(data,bookId,require('../presets.json'));
  if(bookId==='iyun')inventory(data);
  for (const c of data.chapters.filter(c=>c.sections)){
    c.offsets??=[[c.page,0]];c.notes??=[];c.sections.forEach((s,i)=>s.ordinal=i+1);

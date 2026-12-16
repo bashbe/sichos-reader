@@ -577,13 +577,26 @@ def build():
     photo(140, 140, "כריכה אחורית")
     ids = {c["page"] for c in chapters}
     assert len(ids) == len(chapters)
+    # The shared Lahak text inherits this edition's faces and running header.
     for c in chapters:
+        kind = c.pop("style", c.get("sheet", {}).get("layout", "image"))
+        if "preset" in c:
+            assert c["preset"] == "maamar-lahak"
+            c["preset"] = "maamar-seder-dach"
+        elif kind == "archive":
+            c["preset"] = "archive-manuscript" if "manuscript" in c else "archive-vilna"
+        elif kind == "maamar":
+            c["preset"] = "maamar-seder-dach-glosses"
+        elif kind in ("image", "foreword", "index", "divider"):
+            c["preset"] = kind + "-seder-dach"
+        else:
+            c["preset"] = kind
         for r in c.get("sheet", {}).get("rows", []):
             if "part" in r:
                 assert r["part"] in ids
     Path("books/iyun.json").write_text(
         json.dumps(
-            dict(title="Bosi LeGani · LeIyuna", pdf="books/iyun.pdf", chapters=chapters),
+            dict(presentationVersion=1, title="Bosi LeGani · LeIyuna", pdf="books/iyun.pdf", chapters=chapters),
             ensure_ascii=False,
             indent=2,
         )

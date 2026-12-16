@@ -1,4 +1,5 @@
 {
+  "presentationVersion": 1,
   "title": "Sample reading",
   "chapters": [
     {
@@ -22,7 +23,8 @@
         }
       ],
       "tocTitle": "סדר הלימוד",
-      "running": "סדר הלימוד"
+      "running": "סדר הלימוד",
+      "preset": "standard"
     }
   ],
   "tocTitle": "תוכן העניינים"

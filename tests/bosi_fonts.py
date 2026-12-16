@@ -54,18 +54,22 @@ collect = r"""() => {
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
-    tab = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True)
-    source = Path('collection.js').read_text()
-    hook = 'return {start,schedule,turn,select,followNote};'
-    assert source.count(hook) == 1
-    code = source.replace(hook, 'window.test={chapters,move,showPage,indexPages};' + hook)
-    tab.route('**/collection.js*', lambda route: route.fulfill(
-        content_type='application/javascript', body=code))
-    tab.goto(url + '?book=bosi&p=5')
-    tab.wait_for_function('window.test && test.chapters.every(c=>c.complete)', timeout=120000)
-    session = tab.context.new_cdp_session(tab)
-    session.send('DOM.enable')
-    session.send('CSS.enable')
+    if url == '--offline':
+        from visual import open_book
+        tab, session = open_book(browser, Path.cwd(), 'bosi')
+    else:
+        tab = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True)
+        source = Path('collection.js').read_text()
+        hook = 'return {start,schedule,turn,select,followNote};'
+        assert source.count(hook) == 1
+        code = source.replace(hook, 'window.test={chapters,move,showPage,indexPages};' + hook)
+        tab.route('**/collection.js*', lambda route: route.fulfill(
+            content_type='application/javascript', body=code))
+        tab.goto(url + '?book=bosi&p=5')
+        tab.wait_for_function('window.test && test.chapters.every(c=>c.complete)', timeout=120000)
+        session = tab.context.new_cdp_session(tab)
+        session.send('DOM.enable')
+        session.send('CSS.enable')
     report = tab.evaluate(collect)
     tab.evaluate('document.fonts.ready')
     root = session.send('DOM.getDocument')['root']['nodeId']
