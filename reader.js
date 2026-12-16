@@ -6,7 +6,7 @@ const bookId=new URLSearchParams(location.search).get('book') || 'example';
 
 // A composer owns the words, footnotes and page breaks of a single chapter.
 function createComposer(record) {
-const lahak=bookId==='bosi' || bookId==='iyun';
+const {kind:layoutKind,footnotes:noteRules,headings={},pagination}=record.format.rules;
 const notes = new Map();
 const sectionWords = new Map();
 let endsWithStars=false;
@@ -100,14 +100,14 @@ function tokenize(paragraphs) {
         const key = noteKey(label,last.html.replace(/<[^>]+>/g,''));
         // A CSS sibling selector skips intervening text, so check the actual
         // word before reserving space for an attached superscript.
-        const sup=record.style==='maamar' && last.paragraphStart && !space && last.html.endsWith('</b>')
+        const sup=layoutKind==='maamar' && last.paragraphStart && !space && last.html.endsWith('</b>')
           ? '<sup class="word-call">' : '<sup>';
         if (!noteLabels.has(key)) {
           last.html += escapeText(space)+sup+escapeText(n)+'</sup>';
           space = '';
           return;
         }
-        last.html += escapeText(space)+sup+'<a href="#note-'+key+'" data-key="'+key+'" lang="en" aria-label="Note '+key+'">'+escapeText(lahak && n.startsWith('*')?'*':n)+'</a></sup>';
+        last.html += escapeText(space)+sup+'<a href="#note-'+key+'" data-key="'+key+'" lang="en" aria-label="Note '+key+'">'+escapeText(noteRules.shortStars && n.startsWith('*')?'*':n)+'</a></sup>';
         space = '';
         last.refs.push(key);
       } else {
@@ -115,7 +115,7 @@ function tokenize(paragraphs) {
       }
     }
     read(p);
-    if (lahak && last) {
+    if (last) {
       const kind=['source-key','source-note','source-item','abstract-title','folio','annotation','editor-note','signature','address','dateline','translation','stars']
         .find(name=>p.classList.contains(name));
       if (kind) {
@@ -240,7 +240,7 @@ function readSource(sections, footnotes) {
       word.newNotes.push(key);
       cited.add(key);
       // A lettered source can itself introduce a numbered reference.
-      if (lahak) for (const token of notes.get(key)) {
+      if (noteRules.nestedCalls) for (const token of notes.get(key)) {
         for (const child of token.refs) if (!cited.has(child)) {
           word.newNotes.push(child);
           cited.add(child);
@@ -262,9 +262,9 @@ function passage(tokens, start, end) {
       if (token.kind) classes.push(token.kind);
       if (token.heading) {
         classes.push('book-heading',token.heading);
-        if (token.heading==='secondary' && bookId==='teves') {
-          if (token.html.trim()==='*') classes.push('divider');
-          else if ([43,56,76,94].includes(record.page)) classes.push('caption');
+        if (token.heading==='secondary') {
+          if (headings.starDivider && token.html.trim()==='*') classes.push('divider');
+          else if (headings.caption) classes.push('caption');
         }
       }
       else if (token.source) classes.push('sicha-source');
@@ -277,7 +277,7 @@ function passage(tokens, start, end) {
       html+=classes.length ? '<p class="'+classes.join(' ')+'">' : '<p>';
       lastParagraph = token.paragraph;
     }
-    if (lahak && token.paragraphStart && /^[א-ת]{1,2}\)$/.test(token.html) && tokens[i+1]?.html.includes('<b>')) {
+    if (headings.seifLabel && token.paragraphStart && /^[א-ת]{1,2}\)$/.test(token.html) && tokens[i+1]?.html.includes('<b>')) {
       html+='<span class="seif-label">'+token.html+'</span>';
     } else html += token.html;
   }
@@ -295,17 +295,17 @@ function noteBlocks(ranges, measuring) {
   let primary = '', runOpen=false;
   const closeRun=()=>{if(runOpen) primary+='</p>';runOpen=false;};
   const tail=ranges.at(-1);
-  const splitRun=record.style==='maamar' && tail && tail.end<notes.get(tail.key).length;
+  const splitRun=layoutKind==='maamar' && tail && tail.end<notes.get(tail.key).length;
   const children = new Map();
   function addChild(token) {
     if (!children.has(token.subkey)) children.set(token.subkey,[]);
     children.get(token.subkey).push(token);
   }
-  // The edition sets lettered references and chapter 17 glosses above
+  // The edition sets lettered references and selected starred glosses above
   // the numbered apparatus. Preserve citation order for pagination.
-  const isGloss=r=>lahak && (/^[א-ז]$/.test(r.key) ||
-    (record.page===7 && r.key.startsWith('*')));
-  const blocks=lahak ? [...ranges].sort((a,b)=>Number(isGloss(b))-Number(isGloss(a))) : ranges;
+  const isGloss=r=>noteRules.glosses!=='none' && (/^[א-ז]$/.test(r.key) ||
+    (noteRules.glosses==='letters-and-stars' && r.key.startsWith('*')));
+  const blocks=noteRules.glosses!=='none' ? [...ranges].sort((a,b)=>Number(isGloss(b))-Number(isGloss(a))) : ranges;
   for (const r of blocks) {
     const main = [];
     for (const token of notes.get(r.key).slice(r.start,r.end)) {
@@ -318,7 +318,7 @@ function noteBlocks(ranges, measuring) {
     if (main.length) {
       const id=measuring?'':' id="note-'+r.key+'" tabindex="-1"';
       const text=passage(main,0,main.length);
-      if (record.inline && r.key!=='*') {
+      if (noteRules.layout==='inline' && r.key!=='*') {
         if (!runOpen) {
           primary+='<p class="note-run'+(r.start===0?' opening-line':'')+(splitRun?' continued':'')+'">';
           runOpen=true;
@@ -358,12 +358,12 @@ function content(p, measuring=false) {
   const fit=scale(p.fit,p.leading);
   const noteFit=p.noteFit ? scale(p.noteFit,1) : fit;
   const body = bodyPassage(p.start,p.end);
-  let html = body ? '<div class="body '+record.style+'" data-part="'+record.page+'"'+fit+' dir="rtl" lang="'+(record.lang||'he')+'">'+body+'</div>' : '';
+  let html = body ? '<div class="body '+layoutKind+'" data-part="'+record.page+'"'+fit+' dir="rtl" lang="'+(record.lang||'he')+'">'+body+'</div>' : '';
   if (body && p.ornament) {
     html += '<img class="end-mark" src="fleuron.svg" width="76" height="10" alt="">';
   }
   if (p.ranges.length) {
-    html += '<aside class="notes '+record.style+'" data-part="'+record.page+'"'+noteFit+' dir="rtl" lang="he" aria-label="Footnotes">';
+    html += '<aside class="notes '+layoutKind+'" data-part="'+record.page+'"'+noteFit+' dir="rtl" lang="he" aria-label="Footnotes">';
     html += noteBlocks(p.ranges,measuring);
     html += '</aside>';
   }
@@ -452,7 +452,7 @@ function composeTo(start,limit,carry) {
   if (!newCall && end>start && full.ranges.length && !words[end].paragraphStart) {
     fits(full);
     const aside=measure.querySelector('.notes');
-    if (aside.offsetHeight>measure.clientHeight*.42 &&
+    if (aside.offsetHeight>measure.clientHeight*pagination.largeNoteShare &&
         (lines(measure.querySelector('.body'))<4 || betterBreak(full)<end)) {
       const key=full.ranges.at(-1).key;
       const minimum=full.ranges.slice();
@@ -488,7 +488,7 @@ function composeTo(start,limit,carry) {
   if (!newCall) {
     target=longest(end,available,i=>{
       fits({start,end:i,ranges:minimum});
-      return measure.querySelector('.body').offsetHeight<=measure.clientHeight*.55;
+      return measure.querySelector('.body').offsetHeight<=measure.clientHeight*pagination.carryBodyShare;
     });
   }
   const candidate=packNotes(layout(start,Math.max(end+1,target),carry));
@@ -503,7 +503,7 @@ function paragraphLines(start,end) {
 
 // A note on the next word can stop a page after just one or two words
 // on the final line. Check their natural width before stretching that line.
-function shortContinuation(paragraph,minimum=.6) {
+function shortContinuation(paragraph,minimum=pagination.shortLine) {
   paragraph.style.textAlignLast='start';
   const range=document.createRange();
   range.selectNodeContents(paragraph);
@@ -567,7 +567,7 @@ function fitNextCall(p,carry,stop) {
   const note=next.ranges.at(-1);
   let limit=end+1;
   while (limit<stop && !words[limit].newNotes.length && !words[limit].paragraphStart) limit++;
-  for (let step=0;step<=10;step++) {
+  for (let step=0;step<=pagination.shrinkSteps;step++) {
     const trial=adjusted(next,-step);
     const ranges=trial.ranges.slice();
     ranges[ranges.length-1]=opening(note,1,trial);
@@ -584,7 +584,7 @@ function composeBody(start,carry,stop) {
   const withCall=fitNextCall(p,carry,stop);
   if (withCall) {
     // A fitted call can leave a single word of the paragraph on the next page.
-    if (!lahak || withCall.end>=stop || words[withCall.end].paragraphStart ||
+    if (!pagination.avoidOrphanAfterCall || withCall.end>=stop || words[withCall.end].paragraphStart ||
         words[withCall.end+1]?.paragraph===words[withCall.end].paragraph) return withCall;
   }
   for (let retry=0;retry<4;retry++) {
@@ -616,7 +616,7 @@ function keepTitle(p,carry) {
   let stop=first+1;
   while (stop<words.length && words[stop].paragraph===words[first].paragraph) stop++;
   // Include a full line, not just an isolated word below the title.
-  for (let step=0;step<=10;step++) {
+  for (let step=0;step<=pagination.shrinkSteps;step++) {
     const endLine=longest(first,stop,i=>{
       const sample=adjusted({start:first,end:i,ranges:[]},-step);
       measure.innerHTML=content(sample,true);
@@ -644,7 +644,7 @@ function finishShortNote(p) {
   ranges[ranges.length-1]={...visible,end};
   const rest=p.pending.slice(1);
   if (end<pending.end) rest.unshift({...pending,start:end});
-  for (let step=1;step<=10;step++) {
+  for (let step=1;step<=pagination.shrinkSteps;step++) {
     const noteFit=1-step/200;
     if (noteFit>=(p.fit || 1)) continue;
     const trial={...p,ranges,pending:rest,noteFit};
@@ -653,7 +653,7 @@ function finishShortNote(p) {
   // A page already tightened for this call may need the body to share
   // the adjustment. Keep both within the same absolute 5% limit.
   if (p.fit && p.fit<1) {
-    for (let step=1;step<=10;step++) {
+    for (let step=1;step<=pagination.shrinkSteps;step++) {
       const trial=adjusted({...p,ranges,pending:rest},-step);
       if (trial.fit<p.fit && fits(trial)) return trial;
     }
@@ -671,14 +671,14 @@ function finishShortNote(p) {
 
 // Font and actual line height move together in half-percent steps. Leading
 // is a multiplier of the scaled font, so it must not compound the two values.
-function adjusted(p,step,heightStep=step<0 ? Math.max(-10,step*2) : step) {
+function adjusted(p,step,heightStep=step<0 ? Math.max(-pagination.shrinkSteps,step*2) : step) {
   const fit=1+step/200;
   return {...p,fit,leading:(1+heightStep/200)/fit};
 }
 
 function grow(p,lettersOnly=false) {
   const lastLine=()=>measure.querySelector('.justified .body > p.continued:last-child');
-  if (lettersOnly && (!lastLine() || !shortContinuation(lastLine(),.35))) return;
+  if (lettersOnly && (!lastLine() || !shortContinuation(lastLine(),pagination.growShortLine))) return;
   const paragraphs=()=>Array.from(measure.querySelectorAll('p'),lines);
   const original=paragraphs();
   function accepts(size,height) {
@@ -689,7 +689,7 @@ function grow(p,lettersOnly=false) {
   // On a full page, try the smallest font increase that brings another
   // word onto a very short line. Keep the line height and page breaks.
   if (lettersOnly) {
-    for (let step=1;step<=10;step++) {
+    for (let step=1;step<=pagination.growSteps;step++) {
       if (accepts(step,0) && !shortContinuation(lastLine())) {
         Object.assign(p,adjusted(p,step,0));
         break;
@@ -697,10 +697,9 @@ function grow(p,lettersOnly=false) {
     }
     return;
   }
-  // First grow both to 5%. When another font step would wrap text or reach
-  // the page edge, freeze the letters and use the remaining room up to 8%.
-  const size=longest(0,10,n=>accepts(n,n));
-  const height=longest(size,16,n=>accepts(size,n));
+  // Grow letters and leading together, then use any remaining leading allowance.
+  const size=longest(0,pagination.growSteps,n=>accepts(n,n));
+  const height=longest(size,pagination.leadingSteps,n=>accepts(size,n));
   if (height) Object.assign(p,adjusted(p,size,height));
 }
 
@@ -708,7 +707,7 @@ function grow(p,lettersOnly=false) {
 function display(p,footer) {
   if (p.displayReady) return content(p);
   measure.classList.toggle('with-notice',footer);
-  if (!(lahak && ['foreword','telegram','transcript','commentary','tanya','study','archive'].includes(record.style)) && !endsWithStars && p.end===words.length && p.start<p.end) p.ornament=fits({...p,ornament:true});
+  if (pagination.ornament && !endsWithStars && p.end===words.length && p.start<p.end) p.ornament=fits({...p,ornament:true});
   // A note call can be packed at exactly 100% without any compression.
   if ((!p.fit || (p.fit===1 && p.leading===1)) && !p.noteFit && fits(p)) {
     const body=measure.querySelector('.body');
@@ -725,16 +724,16 @@ function display(p,footer) {
 }
 
 // Try a complete chapter ending before moving text to a nearly empty last
-// page. Cap both the font size change and the actual line height change at 5%.
+// page. Both size and line height obey the configured shrink limit.
 function fitEnding(start,carry) {
   const full=layout(start,words.length,carry);
   if (start<words.length) {
     for (const key of endNotes) full.ranges.push(noteRange(key));
   }
   if (fits(full)) return full;
-  const smallest=adjusted(full,-10);
+  const smallest=adjusted(full,-pagination.shrinkSteps);
   if (!fits(smallest)) return null;
-  for (let step=1;step<10;step++) {
+  for (let step=1;step<pagination.shrinkSteps;step++) {
     const trial=adjusted(full,-step);
     if (fits(trial)) return trial;
   }
@@ -742,15 +741,16 @@ function fitEnding(start,carry) {
 }
 
 function compose(start,carry) {
-  let p=keepTitle(composeBody(start,carry,words.length),carry);
+  let p=composeBody(start,carry,words.length);
+  if (pagination.keepTitles) p=keepTitle(p,carry);
   // Carry the entire closing paragraph with its divider where possible.
-  if (lahak && record.style==='foreword' && p.end<words.length) {
+  if (pagination.keepSignature && p.end<words.length) {
     const closing=words.findLastIndex(w=>w.heading==='secondary');
     if (closing>start && closing<p.end && fits(layout(closing,words.length,[])))
       p=composeTo(start,closing,carry);
   }
   // Keep the foreword signature, date and place together if the block fits.
-  if (lahak && record.style==='foreword' && p.end<words.length && words[p.end]?.imprint) {
+  if (pagination.keepSignature && p.end<words.length && words[p.end]?.imprint) {
     let sign=p.end;
     while(sign>start && (words[sign-1].imprint || words[sign-1].heading)) sign--;
     if (sign>start && fits(layout(sign,words.length,[]))) p=composeTo(start,sign,carry);
@@ -774,7 +774,7 @@ function render(p,footer) {
   page.style.removeProperty('--scale');
   page.innerHTML=display(p,footer);
   for (const paragraph of page.querySelectorAll('.justified p.continued')) {
-    if (!shortContinuation(paragraph,.75)) paragraph.classList.add('fill-line');
+    if (!shortContinuation(paragraph,pagination.justifyContinuation)) paragraph.classList.add('fill-line');
   }
   // An indivisible token can exceed a very short viewport at high zoom.
   // Limit the correction to this page, preserving the user's zoom preference.
@@ -924,20 +924,12 @@ async function load() {
   status.textContent='Preparing pages…';
   try {
     if (!/^[a-z0-9-]+$/.test(bookId)) throw Error('Invalid book ID');
-    const response=await fetch('books/'+bookId+'.json'+(bookId==='bosi'?'?v=6':bookId==='iyun'?'?v=3':''));
-    if(!response.ok) throw Error('Book not found');
+    const [response,definitions]=await Promise.all([
+      fetch('books/'+bookId+'.json?v=7'), fetch('presets.json?v=1')
+    ]);
+    if(!response.ok || !definitions.ok) throw Error('Book or presets unavailable');
     const data=await response.json();
-    if (['bosi','iyun'].includes(bookId) && !document.getElementById('book-fonts')) {
-      const css=document.createElement('link');
-      css.id='book-fonts';
-      css.rel='stylesheet';
-      css.href=bookId+'.css?v=3';
-      await new Promise((resolve,reject)=>{
-        css.onload=resolve;
-        css.onerror=()=>{css.remove();reject(Error('Font stylesheet unavailable'));};
-        document.head.append(css);
-      });
-    }
+    await Presentation.install(data,bookId,await definitions.json());
     await Promise.all([...document.fonts].map(face=>face.load().catch(()=>null)));
     await document.fonts.ready;
     collection=createCollection(data,bookId);

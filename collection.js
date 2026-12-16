@@ -10,7 +10,6 @@ function sectionNumber(n) {
 
 function createCollection(data, bookId) {
   const chapters=data.chapters;
-  document.body.dataset.book=bookId;
   if (!chapters?.length) throw Error('No chapters in this book');
   const records={}, links=[], toc=byId('toc-rows');
   toc.replaceChildren();
@@ -20,7 +19,6 @@ function createCollection(data, bookId) {
     c.page??=i+1;
     if(!Number.isInteger(c.page)||c.page<1||records[c.page]) throw Error('Invalid or duplicate chapter page');
     c.fixed=Boolean(c.src || c.sheet);
-    c.style=['sicha','maamar','heilig','yiddish','foreword','narrow','synopsis','telegram','letter','talk','transcript','commentary','study','tanya','archive'].includes(c.style)?c.style:'sicha';
     c.lang=c.lang==='yi'?'yi':'he';
     c.offsets??=[[c.page,0]];
     c.notes??=[];
@@ -141,6 +139,12 @@ function createCollection(data, bookId) {
 
   function selectChapter() {
     const c=active();
+    const {key,rules}=c.format;
+    const kind=rules.kind;
+    document.body.dataset.header=key;
+    page.dataset.format=key;
+    document.body.classList.toggle('hide-opening',!!rules.header.hideOnOpening);
+    document.body.classList.toggle('center-sheet',!!rules.image?.center);
     document.body.classList.toggle('facsimile',Boolean(c.src));
     document.body.classList.toggle('typeset',Boolean(c.sheet));
     document.body.classList.toggle('in-index',c.sheet?.layout==='index');
@@ -149,7 +153,7 @@ function createCollection(data, bookId) {
     const running=c.running || c.tocTitle || c.title;
     const split=Array.isArray(running);
     head.classList.toggle('triptych',split);
-    head.classList.toggle('summary-heading',c.style==='synopsis');
+    head.classList.toggle('summary-heading',kind==='synopsis');
     if (split) {
       head.replaceChildren(...running.map((text,i)=>{
         const part=document.createElement(i===1?'b':'span');
@@ -166,7 +170,7 @@ function createCollection(data, bookId) {
     if (!sections || sections.length<2) return;
     const details=document.createElement('details');
     details.className='sections';
-    details.innerHTML='<summary>'+(c.scans?'עמודי הדפוס':c.style==='study'?'עיונים':c.style==='tanya'?'פרקים':c.style==='maamar'?'סעיפי המאמר':'סעיפי השיחה')+'</summary>';
+    details.innerHTML='<summary>'+(c.scans?'עמודי הדפוס':kind==='study'?'עיונים':kind==='tanya'?'פרקים':kind==='maamar'?'סעיפי המאמר':'סעיפי השיחה')+'</summary>';
     for (const section of sections) {
       if (!section.label) continue;
       const button=document.createElement('button');
@@ -207,6 +211,7 @@ function createCollection(data, bookId) {
   // Measure whole entries at the current Aa size. A heading should travel
   // with the following entry, and the final ornament with the last one.
   function indexPages(c) {
+    measure.dataset.format=c.format.key;
     const {rows}=c.sheet;
     const sheet=makeSheet(c.sheet);
     measure.classList.add('index-measure');
@@ -236,7 +241,7 @@ function createCollection(data, bookId) {
     const c=active();
     pending=null;
     local=n;
-    byId('running').classList.toggle('opening-page',n===0 && Boolean(c.engine?.words[0]?.heading || c.style==='foreword'));
+    byId('running').classList.toggle('opening-page',n===0 && Boolean(c.engine?.words[0]?.heading || c.format.rules.kind==='foreword'));
     const footer=hasFooter(c,n);
     byId('notice').hidden=!footer;
     page.classList.toggle('with-notice',footer);
@@ -253,13 +258,14 @@ function createCollection(data, bookId) {
       img.src=c.sheets?.[n]?.src || c.src;
       img.alt=c.title+(c.sheets?.length>1 ? ' · '+(n+1)+' / '+c.sheets.length : '');
       img.className='sheet';
-      if(c.cover) {
+      if(c.format.rules.image?.crop) {
         const windowEl=document.createElement('div');
         windowEl.className='cover-window';
         windowEl.append(img);
         page.replaceChildren(windowEl);
       } else page.replaceChildren(img);
     } else {
+      measure.dataset.format=c.format.key;
       c.engine.render(c.pages[n],footer);
     }
     page.scrollTop=0;
@@ -321,6 +327,7 @@ function createCollection(data, bookId) {
   }
 
   function buildOne(c) {
+    measure.dataset.format=c.format.key;
     if (!c.engine) c.engine=createComposer(records[c.page]);
     measure.classList.toggle('with-notice',hasFooter(c,c.pages.length));
     const p=c.engine.compose(c.pages.at(-1)?.end || 0,c.carry);
@@ -366,7 +373,7 @@ function createCollection(data, bookId) {
       getComputedStyle(document.documentElement).fontSize,size].join('|');
     if (key===previousLayout) return;
     previousLayout=key;
-    cacheKey='sichos.v17.'+bookId+'.'+key;
+    cacheKey='sichos.v18.'+bookId+'.'+data.formatKey+'.'+key;
     cached=[];
     try {
       const counts=JSON.parse(localStorage.getItem(cacheKey));

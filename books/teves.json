@@ -1,4 +1,5 @@
 {
+  "presentationVersion": 1,
   "title": "Hei Teves 5747",
   "pdf": "books/original.pdf",
   "chapters": [
@@ -6,9 +7,9 @@
       "page": 1,
       "src": "books/1.png",
       "title": "Cover",
-      "cover": true,
       "tocTitle": "שער",
-      "running": "ה׳ טבת, ה׳תשמ״ז"
+      "running": "ה׳ טבת, ה׳תשמ״ז",
+      "preset": "cover-teves"
     },
     {
       "sections": [
@@ -27,11 +28,10 @@
         ]
       ],
       "page": 3,
-      "style": "foreword",
-      "inline": false,
       "title": "Foreword",
       "tocTitle": "פתח דבר",
-      "running": "פתח דבר"
+      "running": "פתח דבר",
+      "preset": "foreword-teves"
     },
     {
       "sections": [
@@ -589,12 +589,11 @@
         ]
       ],
       "page": 4,
-      "style": "sicha",
-      "inline": true,
       "title": "5 Teves · After Mincha",
       "unreviewed": true,
       "tocTitle": "ה׳ טבת • לאחר תפילת מנחה",
-      "running": "ה׳ טבת, ה׳תשמ״ז"
+      "running": "ה׳ טבת, ה׳תשמ״ז",
+      "preset": "sicha-teves"
     },
     {
       "sections": [
@@ -842,12 +841,11 @@
         ]
       ],
       "page": 15,
-      "style": "sicha",
-      "inline": true,
       "title": "6 Teves · After Maariv",
       "unreviewed": true,
       "tocTitle": "ו׳ טבת • לאחר תפילת ערבית",
-      "running": "ו׳ טבת, ה׳תשמ״ז"
+      "running": "ו׳ טבת, ה׳תשמ״ז",
+      "preset": "sicha-teves"
     },
     {
       "sections": [
@@ -1369,12 +1367,11 @@
         ]
       ],
       "page": 18,
-      "style": "sicha",
-      "inline": true,
       "title": "Eve of 8 Teves · After Maariv",
       "unreviewed": true,
       "tocTitle": "אור לח׳ טבת • לאחר תפילת ערבית",
-      "running": "אור ליום ועש״ק, ח׳ טבת, ה׳תשמ״ז"
+      "running": "אור ליום ועש״ק, ח׳ טבת, ה׳תשמ״ז",
+      "preset": "sicha-teves"
     },
     {
       "sections": [
@@ -1557,12 +1554,11 @@
         ]
       ],
       "page": 27,
-      "style": "maamar",
-      "inline": true,
       "title": "9 Teves · Vayigash discourse",
       "unreviewed": true,
       "tocTitle": "ט׳ טבת • שבת פרשת ויגש",
-      "running": "ש״פ ויגש, ט׳ טבת, ה׳תשמ״ז"
+      "running": "ש״פ ויגש, ט׳ טבת, ה׳תשמ״ז",
+      "preset": "maamar-teves"
     },
     {
       "sections": [
@@ -2417,11 +2413,10 @@
         ]
       ],
       "page": 30,
-      "style": "heilig",
-      "inline": false,
       "title": "Shabbos Vayigash",
       "tocTitle": "משיחות שבת פרשת ויגש",
-      "running": "משיחות ש״פ ויגש, ט׳ טבת, ה׳תשמ״ז"
+      "running": "משיחות ש״פ ויגש, ט׳ טבת, ה׳תשמ״ז",
+      "preset": "heilig-teves"
     },
     {
       "sections": [
@@ -2597,12 +2592,11 @@
         ]
       ],
       "page": 43,
-      "style": "sicha",
-      "inline": true,
       "title": "Supplements · Vayigash",
       "unreviewed": true,
       "tocTitle": "השלמות • שבת פרשת ויגש",
-      "running": "ש״פ ויגש, ט׳ טבת, ה׳תשמ״ז"
+      "running": "ש״פ ויגש, ט׳ טבת, ה׳תשמ״ז",
+      "preset": "sicha-teves-caption"
     },
     {
       "sections": [
@@ -2970,13 +2964,12 @@
         ]
       ],
       "page": 48,
-      "style": "sicha",
-      "inline": true,
       "title": "Vayigash · Sections 13–23",
       "continued": true,
       "unreviewed": true,
       "tocTitle": "שבת פרשת ויגש • סעיף יג ואילך",
-      "running": "ש״פ ויגש, ט׳ טבת, ה׳תשמ״ז"
+      "running": "ש״פ ויגש, ט׳ טבת, ה׳תשמ״ז",
+      "preset": "sicha-teves"
     },
     {
       "sections": [
@@ -3006,11 +2999,10 @@
         ]
       ],
       "page": 56,
-      "style": "sicha",
-      "inline": false,
       "title": "10 Teves · Before Selichos",
       "tocTitle": "עשרה בטבת • ברכה לפני סליחות",
-      "running": "ברכה לפני סליחות, עשרה בטבת"
+      "running": "ברכה לפני סליחות, עשרה בטבת",
+      "preset": "sicha-teves-block-caption"
     },
     {
       "sections": [
@@ -3943,11 +3935,10 @@
         ]
       ],
       "page": 57,
-      "style": "narrow",
-      "inline": false,
       "title": "10 Teves · After Mincha",
       "tocTitle": "עשרה בטבת • לאחר תפילת מנחה",
-      "running": "עשרה בטבת, ה׳תשמ״ז"
+      "running": "עשרה בטבת, ה׳תשמ״ז",
+      "preset": "narrow-teves"
     },
     {
       "sections": [
@@ -4344,11 +4335,10 @@
         ]
       ],
       "page": 70,
-      "style": "heilig",
-      "inline": false,
       "title": "Eve of 12 Teves · After Maariv",
       "tocTitle": "אור לי״ב טבת • לאחר תפילת ערבית",
-      "running": "משיחות אור ליום ג׳, י״ב טבת, ה׳תשמ״ז"
+      "running": "משיחות אור ליום ג׳, י״ב טבת, ה׳תשמ״ז",
+      "preset": "heilig-teves"
     },
     {
       "sections": [
@@ -4587,12 +4577,11 @@
         ]
       ],
       "page": 76,
-      "style": "sicha",
-      "inline": true,
       "title": "Supplements · 12 Teves",
       "unreviewed": true,
       "tocTitle": "השלמות • אור לי״ב טבת",
-      "running": "אור לי״ב טבת, ה׳תשמ״ז"
+      "running": "אור לי״ב טבת, ה׳תשמ״ז",
+      "preset": "sicha-teves-caption"
     },
     {
       "sections": [
@@ -4780,12 +4769,11 @@
         ]
       ],
       "page": 83,
-      "style": "maamar",
-      "inline": true,
       "title": "16 Teves · Vayechi discourse",
       "unreviewed": true,
       "tocTitle": "ט״ז טבת • שבת פרשת ויחי",
-      "running": "ש״פ ויחי, ט״ז טבת, ה׳תשמ״ז"
+      "running": "ש״פ ויחי, ט״ז טבת, ה׳תשמ״ז",
+      "preset": "maamar-teves"
     },
     {
       "sections": [
@@ -5363,11 +5351,10 @@
         ]
       ],
       "page": 86,
-      "style": "heilig",
-      "inline": false,
       "title": "Shabbos Vayechi",
       "tocTitle": "משיחות שבת פרשת ויחי",
-      "running": "משיחות ש״פ ויחי, ט״ז טבת, ה׳תשמ״ז"
+      "running": "משיחות ש״פ ויחי, ט״ז טבת, ה׳תשמ״ז",
+      "preset": "heilig-teves"
     },
     {
       "sections": [
@@ -5559,19 +5546,19 @@
         ]
       ],
       "page": 94,
-      "style": "sicha",
-      "inline": true,
       "title": "Supplements · Vayechi",
       "unreviewed": true,
       "tocTitle": "השלמות • שבת פרשת ויחי",
-      "running": "ש״פ ויחי, ט״ז טבת, ה׳תשמ״ז"
+      "running": "ש״פ ויחי, ט״ז טבת, ה׳תשמ״ז",
+      "preset": "sicha-teves-caption"
     },
     {
       "page": 99,
       "src": "books/99.png",
       "title": "Appendix",
       "tocTitle": "הוספה",
-      "running": "הוספה"
+      "running": "הוספה",
+      "preset": "facsimile"
     },
     {
       "sections": [
@@ -6061,19 +6048,19 @@
         ]
       ],
       "page": 101,
-      "style": "sicha",
-      "inline": true,
       "title": "12 Tammuz 5745 · Didan Notzach",
       "unreviewed": true,
       "tocTitle": "י״ב תמוז תשמ״ה • דידן נצח",
-      "running": "משיחות י״ב תמוז (והתוועדויות שלאח״ז), ה׳תשמ״ה"
+      "running": "משיחות י״ב תמוז (והתוועדויות שלאח״ז), ה׳תשמ״ה",
+      "preset": "sicha-teves"
     },
     {
       "page": 126,
       "src": "books/126.png",
       "title": "Dedication",
       "tocTitle": "לעילוי נשמת",
-      "running": "לעילוי נשמת"
+      "running": "לעילוי נשמת",
+      "preset": "facsimile"
     }
   ],
   "tocTitle": "שיחות ה׳ טבת והימים הסמוכים · ה׳תשמ״ז"

@@ -1,4 +1,5 @@
 {
+  "presentationVersion": 1,
   "title": "Chanukah",
   "pdf": "books/chanukah.pdf",
   "chapters": [
@@ -6,7 +7,6 @@
       "page": 3,
       "title": "Chanukah",
       "lang": "yi",
-      "style": "yiddish",
       "sections": [
         {
           "label": "א",
@@ -310,7 +310,8 @@
         "לקוטי",
         "חנוכה",
         "שיחות"
-      ]
+      ],
+      "preset": "sicha-yiddish"
     }
   ],
   "tocTitle": "לקוטי שיחות · חלק כ״ה"

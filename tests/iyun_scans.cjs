@@ -6,6 +6,7 @@ const { parseHTML } = require('linkedom');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const book = JSON.parse(read('books/iyun.json'));
+require('../presentation').prepare(book,'iyun',require('../presets.json'));
 const chapters = book.chapters.filter(c => c.scans);
 const { document, window } = parseHTML(read('read.html', 'utf8'));
 const byId = id => document.getElementById(id);

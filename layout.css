@@ -60,13 +60,3 @@
 @font-face{font-family:"LS Narkis";src:url("fonts/LS-VTNarkis.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"LS Narkis";font-weight:700;src:url("fonts/LS-VTNarkis-Bold.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"LS Fronk";font-weight:700;src:url("fonts/LS-Fronk-Bold.woff2") format("woff2");font-display:swap}
-.kovets .body.yiddish,.kovets .notes.yiddish{font-family:"LS Heilig","Heilig",serif}
-.kovets .body.yiddish{line-height:calc(1.33 * var(--leading,1))}
-.kovets .notes.yiddish{line-height:calc(1.32 * var(--leading,1))}
-.kovets .body.yiddish .opening-line,.kovets .notes.yiddish .opening-line{text-indent:1.28em}
-.kovets .paper .yiddish .lightface,.kovets .yiddish .sicha-source{
- font-family:"LS Meilig","LS Heilig",serif;font-size:1.01em
-}
-.kovets .yiddish .sicha-source{font-size:.84em;line-height:1.38}
-.kovets .body.yiddish .book-heading.main{font:700 1.76em/1.15 "LS Narkis",serif}
-.kovets .yiddish sup{font:700 .74em/0 "LS Fronk","LS Heilig",serif}
