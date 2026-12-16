@@ -36,6 +36,7 @@ Use this record of reader preferences and edition-specific decisions for every n
 
 ## Footnotes and blank space
 
+- In every maamar, justify full lines of footnotes and align the final line to the right. Start notes flush with the right margin. Separate consecutive notes with a normal space that disappears at a line break.
 - Preserve superscripts, stars, letters and printed numbers. Connect calls to their notes, including calls inside notes. Keep a single copy of a note cited more than once.
 - Keep the opening of a note with its call where space allows. Continue long notes on the next screen in order. Preserve the distinction between notes and subnotes.
 - Attach unnumbered glosses to the phrase they explain where the alignment is known. When a source supplies a block of references without explicit anchors, set it separately in smaller type. Retain the numbers of out-of-excerpt calls and document the missing targets.
