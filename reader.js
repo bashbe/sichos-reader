@@ -8,6 +8,8 @@ const bookId=new URLSearchParams(location.search).get('book') || 'example';
 function createComposer(record) {
 const {kind:layoutKind,footnotes:noteRules,headings={},pagination}=record.format.rules;
 const notes = new Map();
+// Internal IDs identify ranges and scan pages. They never become printed calls.
+const phraseNotes = new Map();
 const sectionWords = new Map();
 let endsWithStars=false;
 let words = [], endNotes = [], noteLabels = new Set();
@@ -15,7 +17,7 @@ const escapeText = text => text.replace(/&/g,'&amp;').replace(/</g,'&lt;').repla
 
 // Keep punctuation as printed, but never include it in the lookup key.
 function callLabel(text) {
-  if (/^(?:[א-ז]|\*)$/.test(text.trim())) return text.trim();
+  if (/^(?:[א-ת]{1,2}|\*)$/.test(text.trim())) return text.trim();
   return text.trim().match(/^[,.;:!?״׳"“”()]*\s*(\*?\d+\*?)\s*[,.;:!?״׳"“”()]*$/u)?.[1];
 }
 
@@ -33,7 +35,7 @@ function noteKey(label,previous='') {
 // Some imports lost the superscript tag. Repair only a unique numeric suffix
 // attached to a Hebrew word, with an existing note and no explicit call.
 function restoreCalls(paragraphs) {
-  const missing = new Set(noteLabels);
+  const missing = new Set([...noteLabels].filter(key=>!phraseNotes.has(key)));
   for (const p of paragraphs) {
     for (const sup of p.querySelectorAll('sup')) {
       missing.delete(noteKey(callLabel(sup.textContent),sup.previousSibling?.textContent));
@@ -180,13 +182,51 @@ function saveNote(key, paragraphs) {
   if (flow.length) notes.set(key,flow);
 }
 
+// Locate a quotation by whole words before pagination. Keep the printed
+// wording of the note independent of abbreviations in the quoted lemma.
+function attachPhrases(sections) {
+  if (!phraseNotes.size) return;
+  const normalize = s => s.normalize('NFD').replace(/[^\p{L}\p{N}]/gu,'');
+  const tokens=words.map(w=>normalize(w.html.replace(/<sup\b[^>]*>.*?<\/sup>|<[^>]+>|&\w+;/g,'')));
+  for (const [key,{anchor}] of phraseNotes) {
+    const {text,section,occurrence}=anchor;
+    const target=typeof text==='string' ? text.split(/\s+/).map(normalize).filter(Boolean) : [];
+    const scope=section==null ? 0 : sections[section-1]?.index;
+    const limit=section==null ? Infinity : sections[section]?.index ?? Infinity;
+    if (!target.length || scope==null || (section!=null && !Number.isInteger(section)) ||
+        (occurrence!=null && (!Number.isInteger(occurrence) || occurrence<1))) {
+      throw Error('Invalid phrase anchor in chapter '+record.page+' ('+key+')');
+    }
+    const matches=[];
+    for (let i=0;i<words.length;i++) {
+      if (words[i].paragraph<scope || words[i].paragraph>=limit || tokens[i]!==target[0]) continue;
+      let j=1;
+      for (let k=i+1;j<target.length && words[k]?.paragraph===words[i].paragraph;k++) {
+        if (!tokens[k]) continue;
+        if (tokens[k]!==target[j]) break;
+        j++;
+      }
+      if (j===target.length) matches.push(i);
+    }
+    const index=matches[(occurrence ?? 1)-1];
+    if (index==null || (occurrence==null && matches.length!==1)) {
+      throw Error('Missing or ambiguous phrase in chapter '+record.page+': '+text);
+    }
+    words[index].refs.push(key);
+  }
+}
+
 function readSource(sections, footnotes) {
   const parse = html => [...new DOMParser().parseFromString(html,'text/html').querySelectorAll('p')];
   notes.clear();
   const grouped = new Map();
   const seen = new Set();
-  for (const note of footnotes) {
-    const key = note.label || 'unlabelled-'+note.ordinal;
+  for (const [i,note] of footnotes.entries()) {
+    const key = note.anchor ? 'phrase-'+(i+1) : note.label || 'unlabelled-'+note.ordinal;
+    if (note.anchor) {
+      if (note.label!=null || note.word!=null) throw Error('Conflicting anchor for '+key);
+      phraseNotes.set(key,note);
+    }
     // Retain distinct text even when the source repeats a note number.
     const signature = key+'|'+note.html;
     if (seen.has(signature)) continue;
@@ -205,6 +245,7 @@ function readSource(sections, footnotes) {
   noteLabels = new Set(notes.keys());
   if (!footnotes.some(note=>Number.isInteger(note.word))) restoreCalls(paragraphs);
   words=tokenize(paragraphs);
+  attachPhrases(sectionStarts);
   // Unnumbered letter glosses cite phrases without adding a printed marker.
   for (const note of footnotes) {
     if (Number.isInteger(note.word)) words[note.word].refs.push(note.label);
@@ -231,6 +272,18 @@ function readSource(sections, footnotes) {
     sectionWords.set(id,start);
     words[start].html='<span data-seif="'+id+'" tabindex="-1">'+words[start].html+'</span>';
   });
+  // A scan can begin halfway through the preceding paragraph. Keep the
+  // scan destination even when both halves fit on the same reader screen.
+  for (const {section,index} of sectionStarts) {
+    if (!section.continues) continue;
+    const start=sectionWords.get('seif-'+section.ordinal);
+    if (!start) throw Error('Missing preceding paragraph');
+    const previous=words[start-1];
+    previous.paragraphEnd=false;
+    words[start].paragraphStart=false;
+    words[start].html=' '+words[start].html;
+    for (let i=start;words[i]?.paragraph===index;i++) words[i].paragraph=previous.paragraph;
+  }
   if (!words.length || words.some(w => w.refs.some(k => !notes.has(k)))) throw new Error('Incomplete text');
   const cited = new Set();
   for (const word of words) {
@@ -318,7 +371,10 @@ function noteBlocks(ranges, measuring) {
     if (main.length) {
       const id=measuring?'':' id="note-'+r.key+'" tabindex="-1"';
       const text=passage(main,0,main.length);
-      if (noteRules.layout==='inline' && r.key!=='*') {
+      if (phraseNotes.has(r.key)) {
+        closeRun();
+        primary+='<div class="note phrase-note"'+id+'>'+text+'</div>';
+      } else if (noteRules.layout==='inline' && r.key!=='*') {
         if (!runOpen) {
           primary+='<p class="note-run'+(r.start===0?' opening-line':'')+(splitRun?' continued':'')+'">';
           runOpen=true;
@@ -786,7 +842,8 @@ function render(p,footer) {
 }
 readSource(record.sections,record.notes);
 const keyStart=record.manuscript ? words.findIndex(w=>w.kind==='source-key') : -1;
-return {words,notes,sectionWords,endNotes,compose,content,render};
+const notePage=key=>phraseNotes.get(key)?.page ?? record.notes.find(n=>n.label===key)?.page;
+return {words,notes,sectionWords,endNotes,compose,content,render,notePage};
 }
 
 function remember(p) {
@@ -925,7 +982,7 @@ async function load() {
   try {
     if (!/^[a-z0-9-]+$/.test(bookId)) throw Error('Invalid book ID');
     const [response,definitions]=await Promise.all([
-      fetch('books/'+bookId+'.json?v=7'), fetch('presets.json?v=1')
+      fetch('books/'+bookId+'.json?v=8'), fetch('presets.json?v=2')
     ]);
     if(!response.ok || !definitions.ok) throw Error('Book or presets unavailable');
     const data=await response.json();

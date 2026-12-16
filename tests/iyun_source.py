@@ -38,14 +38,21 @@ for p, render in js.items():
             src = transcripts[str(page)]
             visible = "".join(v for j, v, r in render["words"] if j == page)
             letters = lambda text: re.findall("[א-ת0-9]", re.sub("<[^>]+>", "", text))
-            roles = {"title", "date", "key-title", "item", "body", "note"}
+            roles = {"title", "date", "key-title", "item", "body"}
             selected = "".join(t for role, t in src["paragraphs"] if role in roles)
             assert letters(visible) == letters(selected), page
+            assert all(role != "note" for role, _ in src["paragraphs"])
+            notes = [n for n in c["notes"] if n.get("anchor") and n["page"] == page]
+            entries = src.get("phraseNotes", [])
+            assert len(notes) == len(entries), page
+            for note, entry in zip(notes, entries):
+                assert note["anchor"] == dict(section=page-p+1, **entry["anchor"])
+                assert letters(note["html"]) == letters(entry["text"]), page
             for key, line in src.get("notes", {}).items():
-                if not (8 <= int(key) <= 49 or 262 <= int(key) <= 273):
-                    assert all(n["label"] != key for n in c["notes"])
+                if key.isdigit() and not (8 <= int(key) <= 49 or 262 <= int(key) <= 273):
+                    assert all(n.get("label") != key for n in c["notes"])
                     continue
-                note = next(n for n in c["notes"] if n["label"] == key)
+                note = next(n for n in c["notes"] if n.get("label") == key)
                 assert note["page"] == page and letters(note["html"]) == letters(key + line)
         continue
     allnotes = Counter()

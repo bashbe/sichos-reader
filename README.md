@@ -72,6 +72,7 @@ Set `presentationVersion` to 1. Each chapter selects a `preset` from [the catalo
 - **Running titles** accept a string such as `"running": "חנוכה"` or a three-item array ordered right, center, left. The reader hides the center on the opening page if it already has a `book-heading`.
 - **Paragraphs** must be wrapped in `<p>…</p>`. Use `<b>…</b>` for bold text and `<p class="book-heading">…</p>` for a title. Escape double quotes inside JSON strings as `\"`.
 - **Footnotes** pair an inline call such as `<sup>1</sup>` with a note whose `label` is `"1"`. Include the visible number in the note text too. Omit `notes` for chapters without footnotes. Set `footnotes.layout` to `inline` in the presentation to run consecutive notes together. Use `block` for separate notes.
+- **Unnumbered references** can quote words from the passage. Use a [phrase anchor](docs/presentation.md#phrase-anchors) on the note to keep it with the cited words at every Aa setting.
 - **Yiddish** chapters can use `"lang": "yi"` and `"preset": "sicha-yiddish"`.
 - **Optional files** go in `books/`. Add `"cover": "books/chanukah.png"` to the library entry and `"pdf": "books/chanukah.pdf"` to the book object. Set each chapter’s `page` to its starting PDF page, counting from 1. Use a unique number for every chapter.
 

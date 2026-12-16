@@ -197,7 +197,9 @@ nav{position:relative}
 .kovets .note-run .note{display:inline}
 /* In a maamar the ordinary space between notes drops away at a line break. */
 .kovets .notes:not(.maamar) .note-run .note+.note{padding-inline-start:.26em}
-.kovets .notes.maamar .opening-line{text-indent:0}
+.kovets .notes.maamar .opening-line,.kovets .notes .phrase-note .opening-line{text-indent:0}
+.kovets .notes .phrase-note{text-align:justify;text-align-last:right}
+.kovets .notes .phrase-note+.phrase-note{margin-block-start:.25em}
 .kovets .initial-star+.note-run{margin-top:.4em;border-top:1px solid var(--line);padding-top:.35em}
 .kovets .note:focus{background:#e8eee6;outline:none}
 .kovets #counter{min-width:0;font:500 .94rem/1.1 system-ui;font-variant-numeric:tabular-nums;color:var(--ink);gap:.35rem}

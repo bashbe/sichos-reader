@@ -6,12 +6,12 @@ The reader has 41 chapter destinations. The printed folios in the indexes are tw
 
 - Aa works on **75 digital text pages, 41 transcribed pages and 6 indexes**. All 56 index entries open their targets. Seven text dividers scale to the window.
 - Only pages **1, 139 and 140** remain image-only. Eight blank pages are skipped and remain available in the PDF.
-- The book has **357 linked notes and 372 linked calls**. The table counts 371 body calls. A footnote contains the remaining call to note 85. Calls 139, 58, 127, 199 and 200 have no target in their respective excerpts. Their numbers remain visible.
+- The book has **358 notes with labels and 42 notes anchored by quoted words**. The table counts 372 of the 373 explicit calls. A footnote contains the remaining call to note 85. Calls 139, 58, 127, 199 and 200 have no target in their respective excerpts. Their numbers remain visible.
 - The 26 pages of the two complete discourses match the Lahak printing. In the Yiddish transcripts, emphasis extends to the last letter of a word where a weight change would otherwise split it.
 
 ## Reading the scanned sources
 
-Page 35 pairs an expandable image of the handwriting with a selectable key. For the other 40 leaves, 112 regions were read separately with Hebrew Tesseract. Bodies, grey context and notes were separated before reflow. The reader uses the edition’s Vilna face for these scans. A raster image cannot supply its own font file. The reader omits grey material from 27 scanned pages and the digital text on page 76. Unnumbered references in black follow the corresponding page in smaller type. The original images are available under **Scan**. The original PDF is available under **Aa**.
+Page 35 pairs an expandable image of the handwriting with a selectable key. For the other 40 leaves, 112 regions were read separately with Hebrew Tesseract. Bodies, grey context and notes were separated before reflow. The reader uses the edition’s Vilna face for these scans. A raster image cannot supply its own font file. The reader omits grey material from 27 scanned pages and the digital text on page 76. Black references that repeat words from the passage are separate footnotes. Each starts on the reader screen containing the first word of the matching phrase. These invisible anchors are excluded from the body call count. The original images are available under **Scan**. The original PDF is available under **Aa**.
 
 The two numbered series, 8–49 and 262–273, add 54 notes and 56 linked calls. Repeated calls share a target. We corrected OCR errors in headings, abbreviations, reference markers and notes. The text may still contain recognition errors, particularly in small type, punctuation and abbreviations. Check the original before quoting.
 
@@ -59,8 +59,8 @@ The tests compare each digital page’s character inventory and its chapter’s 
 | 36 | Tzeina Ureina 5654 | OCR | 0 | Start at the first black line after the introduction. |
 | 37 | Tzeina Ureina 5654 | OCR | 0 | Continue the same argument in a single column without repeating the running head. |
 | 38 | Tzeina Ureina 5654 | OCR | 0 | End the selection before the grey commentary begins. |
-| 39 | Supplement to Tzeina Ureina | OCR | 0 | Keep the selected opening and its two blocks of smaller references. |
-| 40 | Supplement to Tzeina Ureina | OCR | 0 | Retain the black selection and its three references. |
+| 39 | Supplement to Tzeina Ureina | OCR | 0 | Separate five entries, including the fourth entry that spans two OCR blocks. |
+| 40 | Supplement to Tzeina Ureina | OCR | 0 | Attach the three black references to their quoted words. |
 | 41 | Veata Yisrael 5562 | OCR | 0 | Begin section 3 after its grey introduction. |
 | 42 | Veata Yisrael 5562 | OCR | 0 | Keep the short ending in black. Omit section 4. |
 | 43 | Shaar HaYichud, chapter 11 | OCR | 0 | Open chapter 11 after the grey passage from the preceding chapter. |
@@ -72,10 +72,10 @@ The tests compare each digital page’s character inventory and its chapter’s 
 | 49 | Meor Einayim, Yitro | OCR | 0 | Read only the selected left column. |
 | 50 | Meor Einayim, Yitro | OCR | 0 | Read both columns right to left with the new paragraph openings in bold. |
 | 51 | Meor Einayim, Yitro | OCR | 0 | Finish the selection at the top of the left column before the grey passage. |
-| 52 | Or Torah, Ekev | OCR | 0 | Retain section 160, the parable and the references in black. |
-| 53 | Or Torah, Ekev | OCR | 0 | Finish the parable and retain its reference. Omit sections 161 and 162. |
-| 54 | Veata Yigdal Na 5626 | OCR | 0 | Set the date and new discourse after the grey passage. Keep the variant reading below. |
-| 55 | Veata Yigdal Na 5626 | OCR | 0 | Distinguish the summary, section 2 and the editorial variant. |
+| 52 | Or Torah, Ekev | OCR | 0 | Attach three references to section 160, the verse and the phrase about fear of punishment. |
+| 53 | Or Torah, Ekev | OCR | 0 | Attach the reference to the words about purification. Omit sections 161 and 162. |
+| 54 | Veata Yigdal Na 5626 | OCR | 0 | Attach the variant reading to the starred word in the passage. |
+| 55 | Veata Yigdal Na 5626 | OCR | 0 | Keep the variant with its phrase before the summary. |
 | 56 | Veata Yigdal Na 5626 | OCR | 0 | End with the concluding summary before the grey annotation. |
 | 57 | Atem Nitzavim 5674 | OCR | 9 | Keep the dateline, begin the selection mid-line and include notes 8–16. |
 | 58 | Atem Nitzavim 5674 | OCR | 9 | Restore notes 17–25 in right-to-left column order. Exclude the marginal folio. |
@@ -97,18 +97,18 @@ The tests compare each digital page’s character inventory and its chapter’s 
 | 74 | Source index for 5747 | Index · 7 links | — | Align the folio and dotted leader on the final line. |
 | 75 | Tanya, Shaar HaYichud VehaEmunah | Live text | 0 | Decode Vilna glyphs. Read the catchword once on the next page. |
 | 76 | Tanya, Shaar HaYichud VehaEmunah | Live text | 0 | End at the last line of chapter 1. Omit the grey opening of chapter 2. |
-| 77 | Or Torah, section 14 | OCR | 0 | Keep section 14, the opening paragraphs and a separate reference block. |
-| 78 | Or Torah, section 14 | OCR | 0 | Preserve the example from Rabbi Meir and both tiers of references. |
-| 79 | Or Torah, section 14 | OCR | 0 | Finish section 14 and keep its last reference block in smaller type. |
+| 77 | Or Torah, section 14 | OCR | 0 | Keep seven references with the section title and cited passages. |
+| 78 | Or Torah, section 14 | OCR | 1 | Anchor seven entries by phrase and preserve the separate Hebrew call יא at the end of the first paragraph. |
+| 79 | Or Torah, section 14 | OCR | 0 | Split the final reference block into six entries. |
 | 80 | Toras Chaim, Beshalach | OCR | 10 | Start near the foot of the right column, then read the left. Include notes 262–271. Call 199 is outside the excerpt. |
 | 81 | Toras Chaim, Beshalach | OCR | 2 | Finish at the top right. Retain notes 272 and 273, including the last words before 274. Call 200 is outside the excerpt. |
-| 82 | Or HaTorah, Beshalach | OCR | 0 | Keep the black passage between two grey passages and the edition note below. |
+| 82 | Or HaTorah, Beshalach | OCR | 0 | Keep the edition note with the cited folio in the black passage. |
 | 83 | Torah Or, Beshalach | OCR | 0 | The selection starts low in the right column and ends near the top left. Both source indexes link here. |
 | 84 | Torah Or, Beshalach | OCR | 0 | Begin with the black text in the right column and continue with the left column and its new discourse. |
 | 85 | Torah Or, Beshalach | OCR | 0 | Keep both columns in reading order and preserve the paragraph beginning in the right column. |
 | 86 | Torah Or, Beshalach | OCR | 0 | Stop in the right column before the grey explanation. |
-| 87 | Naftali Ayalah 5627 | OCR | 0 | Keep the selected passage and its two glosses below the grey references. |
-| 88 | Naftali Ayalah 5627 | OCR | 0 | Finish the selection before the grey paragraph. Keep the five reference entries together. |
+| 87 | Naftali Ayalah 5627 | OCR | 0 | Anchor two glosses to the opening paragraph. Continue the second paragraph onto the next leaf. |
+| 88 | Naftali Ayalah 5627 | OCR | 0 | Attach five separate notes to their phrases within the same continuing paragraph. Stop before the grey paragraph. |
 | 89 | Vayomer 5679 | OCR | 0 | Begin mid-line where the text turns black near the foot of the page. |
 | 90 | Vayomer 5679 | OCR | 0 | Continue the selected passage without the repeated running title. |
 | 91 | Vayomer 5679 | OCR | 0 | End mid-line at the last black words. |

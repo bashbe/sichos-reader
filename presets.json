@@ -509,6 +509,11 @@
     "telegram": {
       "extends": "correspondence",
       "kind": "telegram",
+      "footnotes": {
+        "ratio": 0.8,
+        "indent": 0,
+        "lastLine": "right"
+      },
       "pagination": {
         "ornament": false
       },
