@@ -1,0 +1,60 @@
+# Sichos Reader editorial guide
+
+Use this record of reader preferences and edition-specific decisions for every new kovetz. Start with the actual PDF, even if an earlier volume has a similar title. Write repository documentation, code comments, commit messages and reader controls in English. Keep the original language of the books, their titles, indexes and source references.
+
+## Reading on a phone
+
+- Set Hebrew and Yiddish right to left in one comfortable column. Keep the established mobile size even when it produces more screens than the printed book.
+- Turn pages by tapping, swiping or using the navigation buttons. Keep the reading surface fixed in both directions. The navigation menu and settings may scroll. Measure content before displaying it and move overflow to the next page. Clipping alone can hide a line or vowel.
+- Keep Aa available on reflowable text and indexes from 60% to 200%. Resetting to 100% restores the baseline for that section. Preserve the passage through resizing, rotation and changes in Aa.
+- Link to the original PDF at the current passage. Keep the PDF page, printed folio and screen number distinct.
+
+## Text and type
+
+1. Recompose the foreword (פתח דבר), index (מפתח) and contents (תוכן העניינים) as selectable, resizable letters. Preserve hierarchy, running titles, paragraph breaks, indentation and meaningful ornaments.
+2. Identify the typeface, size, weight, leading and alignment at each level. Reuse the printed faces and recover embedded glyphs as needed. Verify legacy mappings, including Hebrew letters stored as Latin characters or glyph IDs.
+3. Preserve quotations, commentary, lighter type, bold emphasis and vocalization. Keep letter size and weight consistent within each word. Check final letters, accented words, abbreviations and text near note calls.
+4. Check the faces that draw the glyphs as well as the CSS declarations. Inspect entire words at several sizes. When a scan contains no font data, choose a compatible face from the edition and document it.
+
+## Page-specific rules
+
+| Element | Decision |
+| --- | --- |
+| Index | Set the baseline to 140% of the former index size. Wrap long entries. Start the dotted leader after the last word and align the folio at the left of the same final line. Make the whole entry clickable. |
+| Contents | Preserve heading levels, opening phrases in bold, summaries and links to the passages. |
+| Discourses | Across all books, enlarge and bold the opening word where the print distinguishes it. Raise it slightly and add a clear gap before the next word. If a call is attached, add the gap after the call. Keep the section label distinct. |
+| General letters and the talk in the supplements | For the 56-page Lahak Bosi LeGani, use 80% of the normal text and note sizes. Keep the discourses at their own baseline. |
+| Yahrzeit letters | Preserve signatures, addresses and dates. In the second letter, five unnumbered glosses precede the editorial notes. Calls 2 through 4 occur inside the glosses. |
+| Outer leaves | Keep pages 1, 2, 55 and 56 of the Lahak edition as images. In the 140-page Seder Dach edition, page 2 contains the general index and must remain live text. Keep its cover, printer imprint and back cover intact. |
+
+## Scans and handwritten sources
+
+- Review every page visually. Check whether a text layer represents the ink correctly. OCR printed scans in Hebrew and compare the results with the original. Prefer an accompanying printed transcription for handwriting.
+- Separate running heads, main text, marginal folios, comments and notes. Read each set of columns from right to left. Use the actual selection boundaries, including changes within a column. Preserve the surrounding grey text in a legible secondary color.
+- Keep the original scan available alongside the transcription. Indicate where OCR was used. Keep doubtful readings open for correction. Never invent missing words or assign a reference by guesswork.
+- In the Seder Dach edition, the manuscript on PDF page 35 has a printed key. Pages 36–60 and 77–91 use OCR. Their scan images are available through **Scan**. The transcription is in [iyun_sources.json](scripts/iyun_sources.json).
+
+## Footnotes and blank space
+
+- Preserve superscripts, stars, letters and printed numbers. Connect calls to their notes, including calls inside notes. Keep a single copy of a note cited more than once.
+- Keep the opening of a note with its call where space allows. Continue long notes on the next screen in order. Preserve the distinction between notes and subnotes.
+- Attach unnumbered glosses to the phrase they explain where the alignment is known. When a source supplies a block of references without explicit anchors, set it separately in smaller type. Retain the numbers of out-of-excerpt calls and document the missing targets.
+- Avoid isolated titles and endings of only a few words. The current composition engine adjusts local type size in 0.5% steps, generally within ±5%, and may increase leading by up to 8%. A last-resort reduction handles overflow at high zoom. Keep the reader’s Aa preference unchanged.
+- For a large blank area, inspect the break, the notes and the following screen. Never stretch an individual glyph or word to fill a gap.
+
+## Checklist for a new edition
+
+1. Record each PDF page, printed folio, section, blank, scan, hidden text layer, font change and note boundary.
+2. Select a treatment for each page. Distinguish reflowable text, dividers, genuine artwork and empty versos. Compare every reused passage with its source.
+3. Check reading order, split words, punctuation, digit order and vowels. Exclude repeated running heads and footers from the body.
+4. Add the edition to [library.json](library.json). Bundle its book data, source PDF, fonts and images. Scope new styles to the edition and update the affected cache versions.
+5. Check every index destination, including cross-references between sections. Compare text and notes independently. Character inventories cannot verify spelling, word order, spaces or actual glyph weight.
+6. Test a narrow phone, landscape orientation and a larger screen. Include minimum and maximum Aa, long entries, vowel marks, page endings, nested notes and image pages. Record any checks still pending.
+7. Verify GitHub and the deployed site separately. Distinguish data checks, offline typesetting proofs and actual device screenshots in the audit.
+
+## Implementation
+
+- [Book format](README.md) and [starter book](books/example.json)
+- [Pagination and notes](reader.js), [chapters and indexes](collection.js), [shared styles](reader.css)
+- [Lahak fonts](bosi.css) and [font checks](tests/bosi_fonts.py)
+- [Seder Dach importer](scripts/iyun.py), [fonts](scripts/iyun_fonts.py), [styles](iyun.css) and [140-page inventory](docs/iyun-pages.md)

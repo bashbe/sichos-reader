@@ -9,9 +9,20 @@ function inventory({chapters,pdf}){
   assert.equal(chapters.length,41);
   assert.equal(new Set(chapters.map(c=>c.page)).size,41);
   assert(read(pdf).length);
-  let entries=0, images=0;
+  let entries=0, images=0, scans=0;
   const pages=[];
   for(const c of chapters){
+    if(c.scans){
+      assert(!c.src && !c.sheets);
+      assert.equal(c.style,'archive');
+      assert.deepEqual(c.scans.map(s=>s.page),c.offsets.map(([page])=>page));
+      assert.deepEqual(c.sections.map(s=>Number(s.label)+2),c.scans.map(s=>s.page));
+      for(const s of c.scans){
+        assert(read(s.src).length);
+        scans++;
+      }
+      expected.set(c.page,c.page===57?49:c.page===80?56:0);
+    }
     if(c.sheets){
       for(const s of c.sheets){
         assert(read(s.src).length);
@@ -28,7 +39,8 @@ function inventory({chapters,pdf}){
       entries++;
     }
   }
-  assert.equal(images,44);
+  assert.equal(images,3);
+  assert.equal(scans,41);
   assert.equal(entries,56);
   assert.deepEqual(chapters.filter(c=>c.sheet?.layout==='index').map(c=>c.page),[2,4,34,74,94,122]);
   const blanks=[6,14,16,62,92,110,137,138];
@@ -49,7 +61,7 @@ for(const bookId of ['iyun','bosi','teves']){
    expected.delete(c.page);
    totalCalls+=tree.querySelectorAll('a[data-key]').length;
    const unlinked=Array.from(tree.querySelectorAll('sup:not(:has(a))'),s=>s.textContent);
-   assert.deepEqual(unlinked,c.page===7?['139','58','127']:[]);
+   assert.deepEqual(unlinked,c.page===7?['139','58','127']:c.page===80?['199','200']:[]);
    assert.equal(engine.endNotes.length,0);
    for(const a of tree.querySelectorAll('a[data-key]'))assert(tree.getElementById(a.getAttribute('href').slice(1)));
    const samples={};
@@ -57,6 +69,11 @@ for(const bookId of ['iyun','bosi','teves']){
      const first=engine.words.findIndex(w=>w.printedPage===page);
      const last=engine.words.findLastIndex(w=>w.printedPage===page);
      assert(first>=0);
+     if(c.scans){
+       const section=engine.sectionWords.get('seif-'+(page-c.page+1));
+       assert.equal(first,section);
+       assert(last>first);
+     }
      const calls=engine.words.slice(first,last+1).flatMap(w=>w.newNotes)
      const firstNote=calls.length ? [{key:calls[0],start:0,end:Math.min(25,engine.notes.get(calls[0]).length)}] : [];
      samples[page]=engine.content({start:first,end:Math.min(last+1,first+(calls.length?108:146)),ranges:firstNote});
@@ -65,6 +82,6 @@ for(const bookId of ['iyun','bosi','teves']){
  }
 }
 assert.equal(expected.size,0);
-assert.equal(totalCalls,316);
+assert.equal(totalCalls,423);
 if(process.argv[2]) write(process.argv[2],JSON.stringify(outputs));
-console.log('140 pages accounted for, 56 index entries, 303 notes and 316 linked calls.');
+console.log('140 pages accounted for, 56 index entries, 408 notes and 423 linked calls.');

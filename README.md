@@ -1,6 +1,6 @@
 # Sichos Reader
 
-[Guide éditorial et décisions de mise en page](GUIDE-EDITORIAL.md)
+[Editorial guide and design decisions](EDITORIAL-GUIDE.md)
 
 A single-column reader for Hebrew and Yiddish texts, built with HTML, CSS and JavaScript. The controls are in English and the table of contents is in Hebrew. Text and footnotes reflow when you change the text size or resize the window.
 
@@ -85,6 +85,8 @@ The reader loads the embedded font subsets from `fonts/bosi/` for this book. To 
 
 Open [Seder Dach](http://localhost:8000/read.html?book=iyun) or the [detailed index](http://localhost:8000/read.html?book=iyun&p=4). The [page inventory](docs/iyun-pages.md) documents the choice of text or facsimile for every leaf, the missing references in the original excerpt and the limits of the checks.
 
+The 41 archival pages have selectable transcriptions. Open **Scan** to compare a passage with the original. The [transcription file](scripts/iyun_sources.json) stores paragraph roles, checked note numbers in braces, and notes by PDF page. Edit that file for corrections before regenerating the book. The importer keeps the manuscript and other source images for comparison.
+
 The importer requires the exact bundled PDF plus the Lahak PDF and JSON. It compares both complete discourses before reusing the text. Run from the repository root with PyMuPDF, Pillow, fonttools, Brotli and lxml installed. The importer keeps existing WebP reproductions. To rebuild those files too, move the old `books/iyun/` directory aside before running the importer.
 
 ```sh
@@ -92,7 +94,18 @@ python scripts/iyun_fonts.py
 python scripts/iyun.py
 npm install --prefix /tmp/iyun-test linkedom@0.18.15
 NODE_PATH=/tmp/iyun-test/node_modules node tests/iyun.cjs /tmp/iyun-render.json
+NODE_PATH=/tmp/iyun-test/node_modules node tests/iyun_scans.cjs
 python tests/iyun_source.py /tmp/iyun-render.json
 ```
 
-The tests exercise the reader’s composition code, compare character counts in the body by page and in the notes by chapter, and check font coverage. They do not measure browser layout. See the [editorial guide](GUIDE-EDITORIAL.md) for the visual checks.
+The tests exercise the reader’s composition code, compare character counts in the body by page and in the notes by chapter, and check font coverage. They do not measure browser layout. See the [editorial guide](EDITORIAL-GUIDE.md) for the visual checks.
+
+#### Recheck scanned pages
+
+The optional [OCR script](scripts/iyun_ocr.py) records the reading order and crop coordinates for 112 regions. It requires Tesseract 5, PyMuPDF, NumPy, OpenCV and the [Hebrew recognition model](https://github.com/tesseract-ocr/tessdata_best/blob/main/heb.traineddata). To rerun pages 80 and 81, place `heb.traineddata` in a model directory and run the command below. Omit the final numbers to process all 40 OCR pages.
+
+```sh
+python scripts/iyun_ocr.py /path/to/models /tmp/iyun-review 80 81
+```
+
+Compare the resulting crops, plain text and word coordinates against the source. Check superscripts, changes of ink color within a line and ambiguous abbreviations before editing the transcription. Page 35 uses the printed key next to a manuscript. The OCR script leaves that page and the edited transcription file untouched.

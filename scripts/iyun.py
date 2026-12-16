@@ -455,9 +455,61 @@ transcripts = [
 extra = [(123, 'ביאור משולב על סעיף י"ז'), (127, "עיונים")]
 
 
+def source_paragraph(role, text):
+    # The transcription uses {number} only for references seen on the scan.
+    text = re.sub(r"\{(\d+)\}", r"<sup>\1</sup>", escape(text, quote=False))
+    if role in ("title", "date"):
+        return para("<b>" + text + "</b>" if role == "title" else text, "book-heading")
+    if role == "body":
+        # These are type changes at the beginnings of extracts in this printing.
+        text = re.sub(
+            r"^((?:\(?[א-ת]{1,2}\) )?)(ולהבין|וביאור|ועתה|והנמשל|והנה|קיצור[.]?|וידבר|אך|ולכן|והעצה|מה|ונמשיל|במדרש|ולכאורה|ועל|גם|וזהו|והענין|לסוסתי|והמשכה)(?= )",
+            r"\1<b>\2</b>",
+            text,
+        )
+        return para(text)
+    return para(text, "source-" + role)
+
+
 def sources(items, end):
+    transcription = json.loads(Path("scripts/iyun_sources.json").read_text())
     for (n, title), stop in zip(items, [n for n, _ in items[1:]] + [end + 1]):
+        # Preserve the page images as optional witnesses for uncertain readings.
         photo(n, stop - 1, title)
+        chapter = chapters[-1]
+        chapter.pop("src")
+        scans = chapter.pop("sheets")
+        sections, offsets, notes = [], [], []
+        offset = 0
+        for scan in scans:
+            number = scan["page"]
+            data = transcription[str(number)]
+            body = "".join(source_paragraph(*row) for row in data["paragraphs"])
+            sections.append(dict(label=str(number - 2), html=body))
+            offsets.append([number, offset])
+            offset += len(plain(body))
+            for key, line in data.get("notes", {}).items():
+                muted = (
+                    number == 57
+                    and int(key) < 8
+                    or number == 80
+                    and int(key) < 262
+                    or number == 81
+                    and int(key) > 273
+                )
+                notes.append(
+                    dict(
+                        label=key,
+                        page=number,
+                        html=para(
+                            key + ") " + escape(line, quote=False),
+                            "source-context" if muted else "",
+                        ),
+                    )
+                )
+        chapter.update(
+            style="archive", scans=scans, sections=sections, offsets=offsets, notes=notes
+        )
 
 
 def build():

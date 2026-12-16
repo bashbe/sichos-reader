@@ -28,9 +28,21 @@ def normcall(text):
     return norm(re.sub(r"<sup>(?:<a[^>]+>)?\*\d+(?:</a>)?</sup>", "*", text))
 
 
+transcripts = json.load(open("scripts/iyun_sources.json"))
+assert len(transcripts) == 41
 for p, render in js.items():
     p = int(p)
     c = chapters[p]
+    if "scans" in c:
+        for page, _ in c["offsets"]:
+            src = transcripts[str(page)]
+            visible = "".join(v for j, v, r in render["words"] if j == page)
+            letters = lambda text: re.findall("[א-ת0-9]", re.sub("<[^>]+>", "", text))
+            assert letters(visible) == letters("".join(t for role, t in src["paragraphs"])), page
+            for key, line in src.get("notes", {}).items():
+                note = next(n for n in c["notes"] if n["label"] == key)
+                assert note["page"] == page and letters(note["html"]) == letters(key + line)
+        continue
     allnotes = Counter()
 
     for n, _ in c.get("offsets", [[p, 0]]):
@@ -77,7 +89,9 @@ for p, render in js.items():
         assert a == b, ("body", n, a - b, b - a)
     f = norm("".join(q["html"] for q in c.get("notes", [])))
     assert f == allnotes, ("notes", p, f - allnotes, allnotes - f)
-print("Body inventories match for all 75 pages. Note inventories match by chapter.")
+print(
+    "All 41 transcriptions match the imported text. Body inventories match for 75 digital pages. Note inventories match by chapter."
+)
 
 
 # Intended faces in iyun.css, independent of browser shaping.
@@ -127,7 +141,7 @@ for p, render in js.items():
                 bold = True
         if not only(word):
             continue
-        if bold:
+        if bold or "source-item" in cls or "source-muted-title" in cls:
             f += "-Bold"
         missing = set(only(word)) - coverage(f)
         if f == "bosi/VTFrank":

@@ -20,7 +20,7 @@ function createCollection(data, bookId) {
     c.page??=i+1;
     if(!Number.isInteger(c.page)||c.page<1||records[c.page]) throw Error('Invalid or duplicate chapter page');
     c.fixed=Boolean(c.src || c.sheet);
-    c.style=['sicha','maamar','heilig','yiddish','foreword','narrow','synopsis','telegram','letter','talk','transcript','commentary','study','tanya'].includes(c.style)?c.style:'sicha';
+    c.style=['sicha','maamar','heilig','yiddish','foreword','narrow','synopsis','telegram','letter','talk','transcript','commentary','study','tanya','archive'].includes(c.style)?c.style:'sicha';
     c.lang=c.lang==='yi'?'yi':'he';
     c.offsets??=[[c.page,0]];
     c.notes??=[];
@@ -46,11 +46,54 @@ function createCollection(data, bookId) {
   }
   const hasFooter=(c,n)=>Boolean(c.unreviewed && (n>0 || c.continued));
   const currentPart=()=>Number(new URLSearchParams(location.search).get('p'))||chapters[0].page;
-  let index=Math.max(0,chapters.findIndex(c=>c.page===currentPart()));
-  let local=0, pending=location.hash==='#fin' ? 'last' : 0;
+  function requestedChapter() {
+    const target=currentPart();
+    return chapters.findIndex(c=>c.page===target || c.scans?.some(s=>s.page===target));
+  }
+  function requestedPosition(c) {
+    if (location.hash==='#fin') return 'last';
+    const target=currentPart();
+    const i=c.scans?.findIndex(s=>s.page===target);
+    if (!i || i<0) return 0;
+    c.engine ??= createComposer(c);
+    return {word:c.engine.sectionWords.get('seif-'+(i+1))};
+  }
+  let index=Math.max(0,requestedChapter());
+  let local=0, pending=requestedPosition(chapters[index]);
   let ready=false, revision=0, timeout, previousLayout;
   const active=()=>chapters[index];
   let cacheKey, cached;
+  // Compare without moving the reading position. Several printed pages
+  // can fit on a single screen, and a long note can continue on its own.
+  const scanDialog=byId('original-scan');
+  let scanIndex=0;
+  function showScan(index) {
+    const c=active(), scan=c.scans?.[index];
+    if (!scan) return;
+    scanIndex=index;
+    byId('earlier-scan').disabled=index===0;
+    byId('later-scan').disabled=index===c.scans.length-1;
+    byId('scan-title').textContent='PDF page '+scan.page;
+    const image=scanDialog.querySelector('img');
+    image.alt=c.title+' · '+scan.page;
+    image.src=scan.src;
+    scanDialog.querySelector('a').href=data.pdf+'#page='+scan.page;
+  }
+  byId('compare').onclick=()=>{
+    const c=active(), p=c.pages[local];
+    if (pending!==null || !p || !c.scans) return;
+    const source=sourcePage(c,p);
+    showScan(Math.max(0,c.scans.findIndex(s=>s.page===source)));
+    scanDialog.showModal();
+  };
+  byId('earlier-scan').onclick=()=>showScan(scanIndex-1);
+  byId('later-scan').onclick=()=>showScan(scanIndex+1);
+
+  function sourcePage(c,p) {
+    if (c.scans && p && p.start===p.end && p.ranges.length)
+      return c.notes.find(n=>n.label===p.ranges[0].key)?.page || c.page;
+    return c.sheets?.[local]?.page || c.engine?.words[p?.start]?.printedPage || c.page;
+  }
   function refreshNumbers() {
     if (!cached || chapters.some(c=>!c.complete)) return;
     try {
@@ -71,7 +114,7 @@ function createCollection(data, bookId) {
     const c=active();
     const number=c.first===null || pending!==null ? null : c.first+local;
     const digital=number!==null && offset!==null;
-    const source=c.sheets?.[local]?.page || (pending===null && !c.fixed && c.engine?.words[c.pages[local]?.start]?.printedPage) || c.page;
+    const source=pending===null ? sourcePage(c,c.pages[local]) : c.page;
     const value=digital ? number+' / '+offset : '…';
     byId('print-label').hidden=true;
     counter.dataset.ready=String(digital);
@@ -101,6 +144,7 @@ function createCollection(data, bookId) {
     document.body.classList.toggle('facsimile',Boolean(c.src));
     document.body.classList.toggle('typeset',Boolean(c.sheet));
     document.body.classList.toggle('in-index',c.sheet?.layout==='index');
+    byId('compare').hidden=byId('ocr-warning').hidden=!c.scans;
     const head=document.querySelector('.sicha-title');
     const running=c.running || c.tocTitle || c.title;
     const split=Array.isArray(running);
@@ -122,7 +166,7 @@ function createCollection(data, bookId) {
     if (!sections || sections.length<2) return;
     const details=document.createElement('details');
     details.className='sections';
-    details.innerHTML='<summary>'+(c.style==='study'?'עיונים':c.style==='tanya'?'פרקים':c.style==='maamar'?'סעיפי המאמר':'סעיפי השיחה')+'</summary>';
+    details.innerHTML='<summary>'+(c.scans?'עמודי הדפוס':c.style==='study'?'עיונים':c.style==='tanya'?'פרקים':c.style==='maamar'?'סעיפי המאמר':'סעיפי השיחה')+'</summary>';
     for (const section of sections) {
       if (!section.label) continue;
       const button=document.createElement('button');
@@ -322,7 +366,7 @@ function createCollection(data, bookId) {
       getComputedStyle(document.documentElement).fontSize,size].join('|');
     if (key===previousLayout) return;
     previousLayout=key;
-    cacheKey='sichos.v14.'+bookId+'.'+key;
+    cacheKey='sichos.v15.'+bookId+'.'+key;
     cached=[];
     try {
       const counts=JSON.parse(localStorage.getItem(cacheKey));
@@ -366,8 +410,8 @@ function createCollection(data, bookId) {
     if (!window.getSelection()?.toString()) move(chapters.indexOf(records[link.dataset.destination]),0,'pushState');
   });
   window.addEventListener('popstate',()=>{
-    const dest=chapters.findIndex(c=>c.page===currentPart());
-    if (dest>=0) move(dest,0,null);
+    const dest=requestedChapter();
+    if (dest>=0) move(dest,requestedPosition(chapters[dest]),null);
   });
   return {start,schedule,turn,select,followNote};
 }

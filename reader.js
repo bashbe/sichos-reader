@@ -116,7 +116,7 @@ function tokenize(paragraphs) {
     }
     read(p);
     if (lahak && last) {
-      const kind=['abstract-title','context','folio','annotation','editor-note','signature','address','dateline','translation','stars']
+      const kind=['source-context','source-note','source-muted-note','source-muted-title','source-item','abstract-title','context','folio','annotation','editor-note','signature','address','dateline','translation','stars']
         .find(name=>p.classList.contains(name));
       if (kind) {
         for (let i=tokens.length-1;i>=0 && tokens[i].paragraph===paragraph;i--) tokens[i].kind=kind;
@@ -697,7 +697,7 @@ function grow(p,lettersOnly=false) {
 function display(p,footer) {
   if (p.displayReady) return content(p);
   measure.classList.toggle('with-notice',footer);
-  if (!(lahak && ['foreword','telegram','transcript','commentary','tanya','study'].includes(record.style)) && !endsWithStars && p.end===words.length && p.start<p.end) p.ornament=fits({...p,ornament:true});
+  if (!(lahak && ['foreword','telegram','transcript','commentary','tanya','study','archive'].includes(record.style)) && !endsWithStars && p.end===words.length && p.start<p.end) p.ornament=fits({...p,ornament:true});
   // A note call can be packed at exactly 100% without any compression.
   if ((!p.fit || (p.fit===1 && p.leading===1)) && !p.noteFit && fits(p)) {
     const body=measure.querySelector('.body');
@@ -846,7 +846,7 @@ page.addEventListener('click',e=>{
   collection.followNote(key);
 });
 document.addEventListener('keydown',e=>{
-  if (byId('screen-help').open || byId('toc').open) return;
+  if (byId('original-scan').open || byId('screen-help').open || byId('toc').open) return;
   if (settings.open) {
     if (e.key==='Escape') {
       settings.open=false;
@@ -912,14 +912,14 @@ async function load() {
   status.textContent='Preparing pages…';
   try {
     if (!/^[a-z0-9-]+$/.test(bookId)) throw Error('Invalid book ID');
-    const response=await fetch('books/'+bookId+'.json'+(bookId==='bosi'?'?v=6':''));
+    const response=await fetch('books/'+bookId+'.json'+(bookId==='bosi'?'?v=6':bookId==='iyun'?'?v=2':''));
     if(!response.ok) throw Error('Book not found');
     const data=await response.json();
     if (['bosi','iyun'].includes(bookId) && !document.getElementById('book-fonts')) {
       const css=document.createElement('link');
       css.id='book-fonts';
       css.rel='stylesheet';
-      css.href=bookId+'.css?v=1';
+      css.href=bookId+'.css?v=2';
       await new Promise((resolve,reject)=>{
         css.onload=resolve;
         css.onerror=()=>{css.remove();reject(Error('Font stylesheet unavailable'));};

@@ -8,10 +8,10 @@
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="data:,">
   <title>Sichos Reader</title>
-  <link rel="stylesheet" href="reader.css?v=51">
+  <link rel="stylesheet" href="reader.css?v=52">
   <link rel="stylesheet" href="layout.css?v=37">
-  <script defer src="collection.js?v=51"></script>
-  <script defer src="reader.js?v=51"></script>
+  <script defer src="collection.js?v=52"></script>
+  <script defer src="reader.js?v=52"></script>
 </head>
 <body class="kovets">
   <header id="running">
@@ -19,6 +19,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg>
     </a>
     <strong class="sicha-title" lang="he" dir="rtl"></strong>
+    <button id="compare" hidden aria-label="Compare transcription with original scan" aria-haspopup="dialog" aria-controls="original-scan">Scan</button>
   </header>
   <main id="frame" aria-label="Reading page">
     <article id="page" class="paper" dir="rtl"></article>
@@ -47,6 +48,7 @@
           </div>
         </div>
         <label class="alignment">Alignment <select id="align"><option value="start">Right</option><option value="justify" selected>Justified</option></select></label>
+        <p id="ocr-warning" hidden>Transcribed from scans. Use Scan to check the original wording and notes.</p>
         <a class="source" target="_blank" rel="noopener">Original PDF ↗</a>
       </div>
     </details>
@@ -56,6 +58,16 @@
     <div class="toc-heading"><h2 id="toc-title">תוכן העניינים</h2><form method="dialog"><button aria-label="סגירה">×</button></form></div>
     <div class="book-tools"><a class="source" target="_blank" rel="noopener">הקובץ המקורי ↗</a><span>עמוד</span></div>
     <div id="toc-rows"></div>
+  </dialog>
+  <dialog id="original-scan" aria-labelledby="scan-title">
+    <form method="dialog">
+      <button id="earlier-scan" type="button" aria-label="Previous scan">‹</button>
+      <strong id="scan-title" aria-live="polite"></strong>
+      <button id="later-scan" type="button" aria-label="Next scan">›</button>
+      <button class="dismiss" aria-label="Return to text">×</button>
+    </form>
+    <img alt="">
+    <p>OCR may contain errors. Check the scan before quoting. <a target="_blank" rel="noopener">Open PDF ↗</a></p>
   </dialog>
   <dialog id="screen-help" aria-labelledby="help-title">
     <h2 id="help-title">Full screen</h2><p id="help-text"></p>

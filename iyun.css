@@ -74,3 +74,39 @@
 [data-book=iyun] .notes.commentary{--note-ratio:.8}
 [data-book=iyun] .body.maamar[data-part="7"] .book-heading.main{font-family:"Iyun Heading",serif}
 [data-book=iyun] .paper :is(.commentary,.study) sup{font-family:var(--study)}
+
+/* The archival extracts combine selected passages, grey context and
+   editorial notes. Keep the distinction when a paragraph spans screens. */
+[data-book=iyun] .paper .archive{
+ font-family:var(--vilna);line-height:calc(1.23 * var(--leading,1));overflow-wrap:anywhere
+}
+[data-book=iyun] .paper .notes.archive{--note-ratio:.77}
+[data-book=iyun] .paper .archive sup{font-family:var(--vilna)}
+[data-book=iyun] .body.archive .opening-line{text-indent:1.35em}
+[data-book=iyun] .body.archive .book-heading{font:700 1.17em/1.23 var(--vilna)}
+[data-book=iyun] .body.archive .book-heading.secondary{font:400 .94em/1.24 var(--vilna)}
+[data-book=iyun] .archive :is(.source-context,.source-muted-note,.source-muted-title){color:#646b66}
+[data-book=iyun] .body.archive .source-muted-title{font-weight:bold;text-align:center;text-align-last:center;text-indent:0}
+[data-book=iyun] .body.archive p:is(.source-note,.source-muted-note){
+ font-size:.8em;line-height:1.2;text-indent:0;margin-block-start:.27em
+}
+[data-book=iyun] .body.archive p:not(.source-note,.source-muted-note)+:is(.source-note,.source-muted-note){
+ margin-block-start:.86em;border-block-start:1px solid var(--line);padding-block-start:.42em
+}
+[data-book=iyun] .body.archive p.source-item{
+ font-weight:700;text-indent:0;text-align:center;text-align-last:center;margin-top:.18em
+}
+[data-book=iyun] #compare{color:var(--accent);font:600 .85rem system-ui;min-height:44px}
+#ocr-warning{font:400 .86rem/1.35 system-ui;color:var(--muted)}
+#original-scan[open]{
+ width:min(100%,52rem);height:96dvh;max-height:100dvh;max-width:100%;
+ padding:0 .75rem;border:none;border-radius:12px;background:var(--paper);color:var(--ink);
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden
+}
+#original-scan::backdrop{background:#121c19b0}
+#original-scan form{display:flex;align-items:center;justify-content:center;position:relative;padding-inline:44px}
+#original-scan button{width:44px;height:44px;font:1.6rem system-ui}
+#original-scan .dismiss{position:absolute;right:0}
+#original-scan img{height:100%;width:100%;object-fit:contain;min-height:0}
+#original-scan p,#original-scan strong{font:500 .9rem/1.3 system-ui;text-align:center}
+#original-scan a{color:var(--accent);white-space:nowrap}
