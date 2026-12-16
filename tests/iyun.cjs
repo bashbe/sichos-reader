@@ -21,7 +21,7 @@ function inventory({chapters,pdf}){
         assert(read(s.src).length);
         scans++;
       }
-      expected.set(c.page,c.page===57?49:c.page===80?56:0);
+      expected.set(c.page,c.page===57?42:c.page===80?12:0);
     }
     if(c.sheets){
       for(const s of c.sheets){
@@ -57,6 +57,18 @@ for(const bookId of ['iyun','bosi','teves']){
    const html=engine.content({start:0,end:engine.words.length,ranges});
    if(bookId!=='iyun')continue;
    const tree=new DOMParser().parseFromString('<html><body>'+html+'</body></html>','text/html');
+   assert.equal(tree.querySelector('.context,.source-context,.source-muted-note,.source-muted-title'),null);
+   assert.equal(tree.querySelectorAll('.manuscript-pair').length,c.page===35?1:0);
+   if(c.page===35){
+     const img=tree.querySelector('.manuscript-pair button.manuscript img');
+     assert.equal(img.getAttribute('src'),c.manuscript.src);
+     assert(read(c.manuscript.src).length);
+     assert.equal(tree.querySelectorAll('.manuscript-pair .source-item').length,8);
+     const start=engine.words.findIndex(w=>w.kind==='source-key');
+     assert(start>0);
+     assert(!engine.content({start:0,end:start,ranges:[]}).includes('<img'));
+     assert(engine.content({start:engine.words.length-2,end:engine.words.length,ranges:[]}).includes('<img'));
+   }
    assert.equal(engine.notes.size,expected.get(c.page));
    expected.delete(c.page);
    totalCalls+=tree.querySelectorAll('a[data-key]').length;
@@ -82,6 +94,6 @@ for(const bookId of ['iyun','bosi','teves']){
  }
 }
 assert.equal(expected.size,0);
-assert.equal(totalCalls,423);
+assert.equal(totalCalls,372);
 if(process.argv[2]) write(process.argv[2],JSON.stringify(outputs));
-console.log('140 pages accounted for, 56 index entries, 408 notes and 423 linked calls.');
+console.log('140 pages accounted for, 56 index entries, 357 notes and 372 linked calls.');

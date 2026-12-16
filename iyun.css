@@ -50,7 +50,6 @@
 [data-book=iyun] .body.transcript .book-heading{font:700 1em/1.22 var(--study);text-align:center;text-align-last:center}
 [data-book=iyun] .body.transcript .book-heading.secondary{font-size:.85em;font-weight:400}
 [data-book=iyun] .body.tanya{font-family:"Iyun VT",serif;line-height:calc(1.23 * var(--leading,1))}
-[data-book=iyun] .body.tanya .context{color:#626863}
 [data-book=iyun] .body.tanya .book-heading{font:700 1.18em/1.12 var(--vilna)}
 [data-book=iyun] .body.tanya .book-heading.secondary{font:400 .8em/1.22 "Iyun VT",serif}
 [data-book=iyun] .body.tanya .opening-line{text-indent:0}
@@ -75,8 +74,7 @@
 [data-book=iyun] .body.maamar[data-part="7"] .book-heading.main{font-family:"Iyun Heading",serif}
 [data-book=iyun] .paper :is(.commentary,.study) sup{font-family:var(--study)}
 
-/* The archival extracts combine selected passages, grey context and
-   editorial notes. Keep the distinction when a paragraph spans screens. */
+/* Archival extracts and editorial notes. */
 [data-book=iyun] .paper .archive{
  font-family:var(--vilna);line-height:calc(1.23 * var(--leading,1));overflow-wrap:anywhere
 }
@@ -85,17 +83,22 @@
 [data-book=iyun] .body.archive .opening-line{text-indent:1.35em}
 [data-book=iyun] .body.archive .book-heading{font:700 1.17em/1.23 var(--vilna)}
 [data-book=iyun] .body.archive .book-heading.secondary{font:400 .94em/1.24 var(--vilna)}
-[data-book=iyun] .archive :is(.source-context,.source-muted-note,.source-muted-title){color:#646b66}
-[data-book=iyun] .body.archive .source-muted-title{font-weight:bold;text-align:center;text-align-last:center;text-indent:0}
-[data-book=iyun] .body.archive p:is(.source-note,.source-muted-note){
+[data-book=iyun] .body.archive p.source-note{
  font-size:.8em;line-height:1.2;text-indent:0;margin-block-start:.27em
 }
-[data-book=iyun] .body.archive p:not(.source-note,.source-muted-note)+:is(.source-note,.source-muted-note){
+[data-book=iyun] .body.archive p:not(.source-note)+.source-note{
  margin-block-start:.86em;border-block-start:1px solid var(--line);padding-block-start:.42em
 }
-[data-book=iyun] .body.archive p.source-item{
- font-weight:700;text-indent:0;text-align:center;text-align-last:center;margin-top:.18em
+[data-book=iyun] .manuscript-pair{
+ display:grid;grid-template-columns:minmax(0,1fr) min(clamp(25%,100% - 9em,46%),23dvh);
+ gap:.45em;align-items:center;margin-block-start:.5em
 }
+[data-book=iyun] .manuscript{display:block;width:100%;aspect-ratio:995/2000;min-width:0;padding:0;cursor:zoom-in}
+[data-book=iyun] .manuscript img{display:block;width:100%;height:auto;mix-blend-mode:multiply}
+[data-book=iyun] .body.archive .manuscript-pair p{
+ font:700 1em/1.23 var(--vilna);text-indent:0;text-align:right;text-align-last:right;margin-block-start:.18em
+}
+[data-book=iyun] .manuscript-pair .source-key{text-decoration:underline;text-underline-offset:.15em}
 [data-book=iyun] #compare{color:var(--accent);font:600 .85rem system-ui;min-height:44px}
 #ocr-warning{font:400 .86rem/1.35 system-ui;color:var(--muted)}
 #original-scan[open]{

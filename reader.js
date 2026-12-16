@@ -116,7 +116,7 @@ function tokenize(paragraphs) {
     }
     read(p);
     if (lahak && last) {
-      const kind=['source-context','source-note','source-muted-note','source-muted-title','source-item','abstract-title','context','folio','annotation','editor-note','signature','address','dateline','translation','stars']
+      const kind=['source-key','source-note','source-item','abstract-title','folio','annotation','editor-note','signature','address','dateline','translation','stars']
         .find(name=>p.classList.contains(name));
       if (kind) {
         for (let i=tokens.length-1;i>=0 && tokens[i].paragraph===paragraph;i--) tokens[i].kind=kind;
@@ -341,12 +341,23 @@ function noteBlocks(ranges, measuring) {
   }
   return primary+secondary+'</section>';
 }
+// Include the facsimile in layout measurements, even before its pixels load.
+// Repeat it beside the key if larger type takes more than one screen.
+function bodyPassage(start,end) {
+  if (keyStart<0 || end<=keyStart || start===end) return passage(words,start,end);
+  const {src,width,height}=record.manuscript;
+  return passage(words,start,keyStart)
+    +'<div class="manuscript-pair" dir="ltr">'
+    +'<div dir="rtl">'+passage(words,Math.max(start,keyStart),end)+'</div>'
+    +'<button type="button" class="manuscript" aria-label="Enlarge manuscript" aria-haspopup="dialog" aria-controls="original-scan">'
+    +'<img src="'+escapeText(src).replaceAll('"','&quot;')+'" width="'+width+'" height="'+height+'" alt="Handwritten references"></button></div>';
+}
 function content(p, measuring=false) {
   // Keep the adjustment local to this page, both when measuring and displaying it.
   const scale=(size,leading)=>size ? ' style="--fit:'+size+';--leading:'+leading+'"' : '';
   const fit=scale(p.fit,p.leading);
   const noteFit=p.noteFit ? scale(p.noteFit,1) : fit;
-  const body = passage(words,p.start,p.end);
+  const body = bodyPassage(p.start,p.end);
   let html = body ? '<div class="body '+record.style+'" data-part="'+record.page+'"'+fit+' dir="rtl" lang="'+(record.lang||'he')+'">'+body+'</div>' : '';
   if (body && p.ornament) {
     html += '<img class="end-mark" src="fleuron.svg" width="76" height="10" alt="">';
@@ -774,6 +785,7 @@ function render(p,footer) {
   }
 }
 readSource(record.sections,record.notes);
+const keyStart=record.manuscript ? words.findIndex(w=>w.kind==='source-key') : -1;
 return {words,notes,sectionWords,endNotes,compose,content,render};
 }
 
@@ -912,14 +924,14 @@ async function load() {
   status.textContent='Preparing pages…';
   try {
     if (!/^[a-z0-9-]+$/.test(bookId)) throw Error('Invalid book ID');
-    const response=await fetch('books/'+bookId+'.json'+(bookId==='bosi'?'?v=6':bookId==='iyun'?'?v=2':''));
+    const response=await fetch('books/'+bookId+'.json'+(bookId==='bosi'?'?v=6':bookId==='iyun'?'?v=3':''));
     if(!response.ok) throw Error('Book not found');
     const data=await response.json();
     if (['bosi','iyun'].includes(bookId) && !document.getElementById('book-fonts')) {
       const css=document.createElement('link');
       css.id='book-fonts';
       css.rel='stylesheet';
-      css.href=bookId+'.css?v=2';
+      css.href=bookId+'.css?v=3';
       await new Promise((resolve,reject)=>{
         css.onload=resolve;
         css.onerror=()=>{css.remove();reject(Error('Font stylesheet unavailable'));};

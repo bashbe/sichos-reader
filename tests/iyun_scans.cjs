@@ -31,6 +31,11 @@ reader.start();
 const dialog = byId('original-scan');
 let opened=0;
 dialog.showModal=()=>opened++;
+byId('page').innerHTML='<button class="manuscript"><img></button>';
+byId('page').querySelector('img').dispatchEvent(new window.Event('click',{bubbles:true}));
+assert.equal(opened,1);
+assert.equal(dialog.querySelector('img').src,chapters[0].manuscript.src);
+assert.equal(dialog.querySelector('a').href,book.pdf+'#page=35');
 for(const c of chapters) {
   for(const [i,s] of c.scans.entries()) {
     location.search='?book=iyun&p='+s.page;
@@ -49,5 +54,5 @@ for(const c of chapters) {
     }
   }
 }
-assert.equal(opened,41);
-console.log('All 41 printed-page links, scan controls and original PDF destinations passed.');
+assert.equal(opened,42);
+console.log('Manuscript zoom, all 41 printed-page links, scan controls and original PDF destinations passed.');

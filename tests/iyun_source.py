@@ -38,8 +38,13 @@ for p, render in js.items():
             src = transcripts[str(page)]
             visible = "".join(v for j, v, r in render["words"] if j == page)
             letters = lambda text: re.findall("[א-ת0-9]", re.sub("<[^>]+>", "", text))
-            assert letters(visible) == letters("".join(t for role, t in src["paragraphs"])), page
+            roles = {"title", "date", "key-title", "item", "body", "note"}
+            selected = "".join(t for role, t in src["paragraphs"] if role in roles)
+            assert letters(visible) == letters(selected), page
             for key, line in src.get("notes", {}).items():
+                if not (8 <= int(key) <= 49 or 262 <= int(key) <= 273):
+                    assert all(n["label"] != key for n in c["notes"])
+                    continue
                 note = next(n for n in c["notes"] if n["label"] == key)
                 assert note["page"] == page and letters(note["html"]) == letters(key + line)
         continue
@@ -50,7 +55,9 @@ for p, render in js.items():
         a = normcall(t)
         if n in (75, 76):
             # The final word on p.75 announces the first word on p.76.
-            b = norm("".join(t for y, t in tanya_rows(n) if (n, y) != (75, 602)))
+            # The grey opening of chapter 2 starts below the last black line.
+            limit = 602 if n == 75 else 410
+            b = norm("".join(t for y, t in tanya_rows(n) if y < limit))
             if n == 75:
                 b.update(norm("שער היחוד והאמונה"))
         elif n in range(7, 14):
@@ -90,7 +97,7 @@ for p, render in js.items():
     f = norm("".join(q["html"] for q in c.get("notes", [])))
     assert f == allnotes, ("notes", p, f - allnotes, allnotes - f)
 print(
-    "All 41 transcriptions match the imported text. Body inventories match for 75 digital pages. Note inventories match by chapter."
+    "Selected passages match all 41 transcriptions. Body inventories match for 75 digital pages. Note inventories match by chapter."
 )
 
 
@@ -141,7 +148,7 @@ for p, render in js.items():
                 bold = True
         if not only(word):
             continue
-        if bold or "source-item" in cls or "source-muted-title" in cls:
+        if bold or "source-item" in cls:
             f += "-Bold"
         missing = set(only(word)) - coverage(f)
         if f == "bosi/VTFrank":

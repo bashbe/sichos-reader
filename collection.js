@@ -67,16 +67,16 @@ function createCollection(data, bookId) {
   // can fit on a single screen, and a long note can continue on its own.
   const scanDialog=byId('original-scan');
   let scanIndex=0;
-  function showScan(index) {
+  function showScan(index, manuscript=false) {
     const c=active(), scan=c.scans?.[index];
     if (!scan) return;
     scanIndex=index;
     byId('earlier-scan').disabled=index===0;
     byId('later-scan').disabled=index===c.scans.length-1;
-    byId('scan-title').textContent='PDF page '+scan.page;
+    byId('scan-title').textContent=(manuscript?'Manuscript · PDF page ':'PDF page ')+scan.page;
     const image=scanDialog.querySelector('img');
     image.alt=c.title+' · '+scan.page;
-    image.src=scan.src;
+    image.src=manuscript ? c.manuscript.src : scan.src;
     scanDialog.querySelector('a').href=data.pdf+'#page='+scan.page;
   }
   byId('compare').onclick=()=>{
@@ -366,7 +366,7 @@ function createCollection(data, bookId) {
       getComputedStyle(document.documentElement).fontSize,size].join('|');
     if (key===previousLayout) return;
     previousLayout=key;
-    cacheKey='sichos.v15.'+bookId+'.'+key;
+    cacheKey='sichos.v16.'+bookId+'.'+key;
     cached=[];
     try {
       const counts=JSON.parse(localStorage.getItem(cacheKey));
@@ -403,6 +403,11 @@ function createCollection(data, bookId) {
   }
 
   page.addEventListener('click',event=>{
+    if (event.target.closest('.manuscript') && active().manuscript) {
+      showScan(0,true);
+      scanDialog.showModal();
+      return;
+    }
     if (event.target.matches('.sheet')) turn(1);
     const link=event.target.closest('a[data-destination]');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

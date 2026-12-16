@@ -410,14 +410,12 @@ def tanya():
         + " ".join(text for y, text in a.items() if y == 118 or 120 < y < 602)
     )
     rest = " ".join(t for y, t in b.items() if y < 410)
-    second = "<b>" + b[412] + "</b> " + " ".join(t for y, t in b.items() if y >= 410 and y != 412)
     add(
         75,
         "תניא • שער היחוד והאמונה",
         style="tanya",
         sections=[
             dict(label="א", html=title + para(first + " " + rest)),
-            dict(label="ב", html=para(second, "context")),
         ],
         offsets=[[75, 0], [76, len(plain(title + first))]],
     )
@@ -458,6 +456,8 @@ extra = [(123, 'ביאור משולב על סעיף י"ז'), (127, "עיונים
 def source_paragraph(role, text):
     # The transcription uses {number} only for references seen on the scan.
     text = re.sub(r"\{(\d+)\}", r"<sup>\1</sup>", escape(text, quote=False))
+    if role == "key-title":
+        return para("<b>" + text + "</b>", "book-heading source-key")
     if role in ("title", "date"):
         return para("<b>" + text + "</b>" if role == "title" else text, "book-heading")
     if role == "body":
@@ -479,34 +479,36 @@ def sources(items, end):
         chapter = chapters[-1]
         chapter.pop("src")
         scans = chapter.pop("sheets")
+        if n == 35:
+            # Just the handwriting, with the printed corrections applied.
+            manuscript = d[n - 1].get_pixmap(
+                matrix=fitz.Matrix(5, 5), clip=fitz.Rect(211, 181, 410, 581), colorspace=fitz.csGRAY
+            )
+            path = out / "manuscript.png"
+            manuscript.save(str(path))
+            chapter["manuscript"] = dict(src=str(path), width=manuscript.width, height=manuscript.height)
         sections, offsets, notes = [], [], []
         offset = 0
+        # A note may be printed on a different leaf from its call.
+        calls = set()
         for scan in scans:
             number = scan["page"]
             data = transcription[str(number)]
-            body = "".join(source_paragraph(*row) for row in data["paragraphs"])
+            paragraphs = []
+            for role, text in data["paragraphs"]:
+                if role in ("context", "muted-note", "muted-title"):
+                    continue
+                calls.update(re.findall(r"\{(\d+)\}", text))
+                paragraphs.append(source_paragraph(role, text))
+            body = "".join(paragraphs)
             sections.append(dict(label=str(number - 2), html=body))
             offsets.append([number, offset])
             offset += len(plain(body))
-            for key, line in data.get("notes", {}).items():
-                muted = (
-                    number == 57
-                    and int(key) < 8
-                    or number == 80
-                    and int(key) < 262
-                    or number == 81
-                    and int(key) > 273
-                )
-                notes.append(
-                    dict(
-                        label=key,
-                        page=number,
-                        html=para(
-                            key + ") " + escape(line, quote=False),
-                            "source-context" if muted else "",
-                        ),
-                    )
-                )
+        for number, _ in offsets:
+            for key, line in transcription[str(number)].get("notes", {}).items():
+                if key in calls:
+                    html = para(key + ") " + escape(line, quote=False))
+                    notes.append(dict(label=key, page=number, html=html))
         chapter.update(
             style="archive", scans=scans, sections=sections, offsets=offsets, notes=notes
         )
