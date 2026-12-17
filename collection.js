@@ -8,7 +8,7 @@ function sectionNumber(n) {
   return ' יכלמנסעפצ'[Math.floor(n/10)].trim()+' אבגדהוזחט'[n%10].trim();
 }
 
-function createCollection(data, bookId) {
+function createCollection(data, bookId, savedPosition, savePosition=()=>{}) {
   const chapters=data.chapters;
   if (!chapters?.length) throw Error('No chapters in this book');
   const records={}, links=[], toc=byId('toc-rows');
@@ -57,12 +57,39 @@ function createCollection(data, bookId) {
     c.engine ??= createComposer(c);
     return {word:c.engine.sectionWords.get('seif-'+(i+1))};
   }
-  let index=Math.max(0,requestedChapter());
-  let local=0, pending=requestedPosition(chapters[index]);
+  // A fresh chapter link wins over the library bookmark. Reloading a
+  // chapter URL can still recover the exact position in this history entry.
+  function resumePosition(saved) {
+    const c=records[saved?.chapter];
+    if (!c || c.page!==saved.chapter) return null;
+    const a=saved.anchor;
+    const valid=n=>Number.isSafeInteger(n) && n>=0;
+    if (c.sheet?.layout==='index') {
+      if (!valid(a?.row) || a.row>=c.sheet.rows.length) return null;
+    } else if (c.fixed) {
+      if (!valid(a) || a>=(c.sheets?.length ?? 1)) return null;
+    } else {
+      if (!valid(a?.word)) return null;
+      c.engine ??= createComposer(c);
+      if (a.key!==undefined) {
+        const note=c.engine.notes.get(a.key);
+        if (!note || !valid(a.offset) || a.offset>=note.length) return null;
+      } else if (a.word>=c.engine.words.length) return null;
+    }
+    return {index:chapters.indexOf(c),anchor:a};
+  }
+  function historyPosition() {
+    const entry=window.history?.state?.reading;
+    return entry?.book===bookId ? resumePosition(entry) : null;
+  }
+  const directed=new URLSearchParams(location.search).has('p') || location.hash==='#fin';
+  const restored=historyPosition() ?? (directed ? null : resumePosition(savedPosition));
+  let index=restored?.index ?? Math.max(0,requestedChapter());
+  let local=0, pending=restored?.anchor ?? requestedPosition(chapters[index]);
   let ready=false, revision=0, timeout, previousLayout;
   // Automatic reflows share one reading position. A shorter viewport can
   // put earlier words at the top, but those words are not a page turn.
-  let resizeAnchor=null, preferences;
+  let resizeAnchor=restored?.anchor ?? null, preferences;
   const active=()=>chapters[index];
   let cacheKey, cached;
   // Compare without moving the reading position. Several printed pages
@@ -241,6 +268,14 @@ function createCollection(data, bookId) {
     return pages;
   }
 
+  function pageAnchor() {
+    const c=active(), p=c.pages[local];
+    if (c.sheet?.layout==='index') return {row:p.start};
+    if (c.fixed) return local;
+    // Prefer the first body word. Note-only pages retain the split offset.
+    return p.start<p.end ? {word:p.start} : remember(p);
+  }
+
   function showPage(n, restoring=false) {
     if (!restoring) resizeAnchor=null;
     const c=active();
@@ -274,6 +309,12 @@ function createCollection(data, bookId) {
       c.engine.render(c.pages[n],footer);
     }
     page.scrollTop=0;
+    const position={chapter:c.page,anchor:resizeAnchor ?? pageAnchor()};
+    savePosition(position);
+    try {
+      const h=window.history;
+      h?.replaceState({...h.state,reading:{book:bookId,...position}},'');
+    } catch { /* The browser may limit history updates during rapid turns. */ }
     byId('state').hidden=true;
     buttons();
     updateCounter();
@@ -386,18 +427,12 @@ function createCollection(data, bookId) {
       const counts=JSON.parse(localStorage.getItem(cacheKey));
       if (Array.isArray(counts) && counts.length===chapters.length && counts.every(n=>Number.isInteger(n) && n>0)) cached=counts;
     } catch { /* The printed counter remains available without storage. */ }
-    const changed=settings!==preferences;
+    const changed=preferences!==undefined && settings!==preferences;
     preferences=settings;
     if (changed) resizeAnchor=null;
     if (pending===null) {
-      const c=active(), p=c.pages[local];
-      if (resizeAnchor!==null) pending=resizeAnchor;
-      else if (c.sheet?.layout==='index') pending={row:p.start};
-      else if (c.fixed) pending=local;
-      // Use the first body word even if a note continues on this screen.
-      // Note-only screens need the exact offset within the split note.
-      else if (!changed && p.start<p.end) pending={word:p.start};
-      else pending=remember(p);
+      const c=active();
+      pending=changed && !c.fixed ? remember(c.pages[local]) : resizeAnchor ?? pageAnchor();
       // A deliberate Aa change starts a new position on the resulting page.
       if (!changed) resizeAnchor=pending;
     }
@@ -440,8 +475,9 @@ function createCollection(data, bookId) {
     if (!window.getSelection()?.toString()) move(chapters.indexOf(records[link.dataset.destination]),0,'pushState');
   });
   window.addEventListener('popstate',()=>{
-    const dest=requestedChapter();
-    if (dest>=0) move(dest,requestedPosition(chapters[dest]),null);
+    const entry=historyPosition();
+    const dest=entry?.index ?? requestedChapter();
+    if (dest>=0) move(dest,entry?.anchor ?? requestedPosition(chapters[dest]),null);
   });
   return {start,schedule,turn,select,followNote};
 }
