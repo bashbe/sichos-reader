@@ -8,7 +8,11 @@
 <title>Library · Sichos Reader</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="library.css?v=4">
-<script defer src="library.js?v=4"></script>
+  <link rel="stylesheet" href="study.css?v=1">
+  <script defer src="semantic.js?v=1"></script>
+  <script defer src="offline.js?v=1"></script>
+  <script defer src="study.js?v=1"></script>
+<script defer src="library.js?v=5"></script>
 </head>
 <body>
 <header><div class="wrap"><div class="brand"><svg aria-hidden="true" viewBox="0 0 36 34"><path d="M18 10C14 6 10 5 5 5v21c5 0 9 1 13 4 4-3 8-4 13-4V5c-5 0-9 1-13 5v20M1 9v20c6 0 10 1 14 3M35 9v20c-6 0-10 1-14 3"/></svg>Sichos Reader</div>
@@ -16,6 +20,10 @@
 <main class="wrap">
 <h1>Library</h1>
 <p>Read the original texts with footnotes on the same page.</p>
+<div class="library-tools">
+  <button id="search-books"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Search all books</button>
+  <button id="offline-books"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Offline</button>
+</div>
 <div id="shelf" aria-live="polite"></div>
 <template id="entry">
 <a class="entry">
@@ -27,6 +35,7 @@
 </main>
 <dialog id="help"><form method="dialog"><button aria-label="Close">×</button></form>
 <h2>Reading guide</h2>
+<h3>Study tools</h3><p>Use the three dots to search, share a page or download a book. Select words first to share a quotation. After a jump, use the curved arrow to return to your passage.</p>
 <h3>Turn the page</h3><p>These texts read from right to left. Use the left arrow or swipe right to go forward. Use the right arrow or swipe left to go back.</p>
 <h3>Resume reading</h3><p>Open a book from the library to return to your last passage. This browser remembers your place, text size and alignment separately for each book when site storage is available.</p>
 <h3>Jump to a section</h3><p>Select the page counter to open the table of contents. Choose a chapter, then expand <span lang="he" dir="rtl">סעיפי השיחה</span> to see its sections.</p>

@@ -15,6 +15,12 @@ Use one [preset or local presentation](docs/presentation.md) per chapter. Compar
 - Resume each book independently from the library. Restore Aa and alignment before measuring the passage. Save the first visible body word, note continuation, index row or image, since a screen number depends on the device. Honor links to a specific passage.
 - Link to the original PDF at the current passage. Keep the PDF page, printed folio and screen number distinct.
 
+## Searching and sharing
+
+- Keep search results anchored to the source word or note, independently of screen numbers. A temporary return point survives page turns during a detour.
+- Preserve the edition’s fonts, weights, writing direction and raised calls in quotation images. Include the book, chapter and PDF page reference. Remind the reader to verify OCR against the scan.
+- Regenerate the search index and offline manifest when adding or correcting a book. Check the original PDF, fonts, scans and transcription with the network disconnected. See [study tools](docs/study-tools.md).
+
 ## Text and type
 
 1. Recompose the foreword (פתח דבר), index (מפתח) and contents (תוכן העניינים) as selectable, resizable letters. Preserve hierarchy, running titles, paragraph breaks, indentation and meaningful ornaments.

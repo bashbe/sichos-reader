@@ -11,6 +11,22 @@ async function showLibrary(){
     entry.querySelector('h2').textContent=item.title;
     entry.querySelector('.edition').textContent=item.edition||'';
     entry.querySelector('.meta').textContent=item.info||'';
+    const status=document.createElement('span');
+    status.className='availability';
+    function availability(){
+      const ready=Offline.saved(item.id);
+      status.hidden=!ready && navigator.onLine;
+      status.textContent=ready?'Available offline':'Download required';
+      entry.classList.toggle('unavailable',!ready && !navigator.onLine);
+    }
+    entry.querySelector('.caption').append(status);
+    availability();
+    for(const ev of ['online','offline','offline-books-changed','pageshow']) window.addEventListener(ev,availability);
+    entry.onclick=event=>{
+      if(!entry.classList.contains('unavailable')) return;
+      event.preventDefault();
+      document.querySelector('#offline-books').click();
+    };
     if(item.cover) entry.querySelector('img').src=item.cover;
     else entry.querySelector('.binding').textContent=item.title;
     shelf.append(entry);

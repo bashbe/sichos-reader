@@ -83,7 +83,8 @@ function createCollection(data, bookId, savedPosition, savePosition=()=>{}) {
     return entry?.book===bookId ? resumePosition(entry) : null;
   }
   const directed=new URLSearchParams(location.search).has('p') || location.hash==='#fin';
-  const restored=historyPosition() ?? (directed ? null : resumePosition(savedPosition));
+  const destination=resumePosition(window.Study?.destination());
+  const restored=historyPosition() ?? destination ?? (directed ? null : resumePosition(savedPosition));
   let index=restored?.index ?? Math.max(0,requestedChapter());
   let local=0, pending=restored?.anchor ?? requestedPosition(chapters[index]);
   let ready=false, revision=0, timeout, previousLayout;
@@ -311,6 +312,8 @@ function createCollection(data, bookId, savedPosition, savePosition=()=>{}) {
     page.scrollTop=0;
     const position={chapter:c.page,anchor:resizeAnchor ?? pageAnchor()};
     savePosition(position);
+    window.Study?.shown({book:bookId,chapter:c.page,anchor:pageAnchor(),title:c.tocTitle || c.title,
+      pdf:sourcePage(c,c.pages[n]),screen:c.pages[n],engine:c.engine});
     try {
       const h=window.history;
       h?.replaceState({...h.state,reading:{book:bookId,...position}},'');
@@ -360,6 +363,7 @@ function createCollection(data, bookId, savedPosition, savePosition=()=>{}) {
     if (!link && !button) return;
     event.preventDefault();
     byId('toc').close();
+    window.Study?.rememberPlace();
     if (link) move(links.indexOf(link),0,'pushState');
     else {
       active().engine ??= createComposer(records[active().page]);
@@ -370,7 +374,7 @@ function createCollection(data, bookId, savedPosition, savePosition=()=>{}) {
   function followNote(key) {
     const n=active().pages.findIndex(p=>p.ranges.some(r=>r.key===key && r.start===0));
     if (n<0) return;
-    if (n!==local) showPage(n);
+    if (n!==local) { window.Study?.rememberPlace(); showPage(n); }
     byId('note-'+key)?.focus();
   }
 
@@ -472,12 +476,21 @@ function createCollection(data, bookId, savedPosition, savePosition=()=>{}) {
     const link=event.target.closest('a[data-destination]');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (!window.getSelection()?.toString()) move(chapters.indexOf(records[link.dataset.destination]),0,'pushState');
+    if (!window.getSelection()?.toString()) {
+      window.Study?.rememberPlace();
+      move(chapters.indexOf(records[link.dataset.destination]),0,'pushState');
+    }
   });
   window.addEventListener('popstate',()=>{
     const entry=historyPosition();
     const dest=entry?.index ?? requestedChapter();
     if (dest>=0) move(dest,entry?.anchor ?? requestedPosition(chapters[dest]),null);
+  });
+  window.Study?.connect(bookId,position=>{
+    const target=resumePosition(position);
+    if (!ready || !target) return false;
+    move(target.index,target.anchor,'pushState');
+    return true;
   });
   return {start,schedule,turn,select,followNote};
 }
