@@ -937,10 +937,28 @@ frame.addEventListener('touchend',e=>{
   if(Math.abs(dx)>55 && Math.abs(dx)>2*Math.abs(dy)) turn(dx>0?1:-1);
   touch=null;
 },{passive:true});
-const alignment = byId('align');
-alignment.onchange = () => {
+// Save on interaction. A mobile browser may discard a tab without pagehide.
+const readingKey='sichos.reading.v1.'+bookId;
+const alignment=byId('align');
+let savedReading;
+try {
+  savedReading=JSON.parse(localStorage.getItem(readingKey));
+} catch { /* Reading also works without persistent storage. */ }
+let position=savedReading?.position;
+function saveReading(next=position) {
+  position=next;
+  const state={percent:Math.round(size*100),align:alignment.value,position};
+  try {
+    localStorage.setItem(readingKey,JSON.stringify(state));
+  } catch { /* Private browsing or a full storage quota. */ }
+}
+function applyAlignment() {
   document.documentElement.classList.toggle('justified',alignment.value==='justify');
   schedule();
+}
+alignment.onchange=()=>{
+  applyAlignment();
+  saveReading();
 };
 {
   const zoom=byId('zoom');
@@ -954,27 +972,17 @@ alignment.onchange = () => {
     byId('bigger').disabled=value===200;
     schedule();
   }
-  let percent=100;
-  try {
-    const saved=JSON.parse(sessionStorage.getItem('sichos-reading-preferences'));
-    if (saved) {
-      if (Number.isFinite(saved.percent)) percent=saved.percent;
-      alignment.value=saved.align;
-    }
-  } catch { /* Storage may be disabled. */ }
-  window.addEventListener('pagehide',()=>{
-    try {
-      sessionStorage.setItem('sichos-reading-preferences',JSON.stringify({
-        percent:Math.round(size*100),align:alignment.value
-      }));
-    } catch { /* Use defaults on the next visit. */ }
-  });
-  setZoom(percent);
-  byId('smaller').onclick=()=>setZoom(size*100-10);
-  byId('bigger').onclick=()=>setZoom(size*100+10);
-  zoom.onclick=()=>setZoom(100);
+  if (savedReading?.align==='start' || savedReading?.align==='justify') alignment.value=savedReading.align;
+  applyAlignment();
+  setZoom(Number.isFinite(savedReading?.percent) ? savedReading.percent : 100);
+  function changeZoom(percent) {
+    setZoom(percent);
+    saveReading();
+  }
+  byId('smaller').onclick=()=>changeZoom(size*100-10);
+  byId('bigger').onclick=()=>changeZoom(size*100+10);
+  zoom.onclick=()=>changeZoom(100);
 }
-alignment.onchange();
 new ResizeObserver(schedule).observe(frame);
 document.fonts.addEventListener('loadingdone',schedule);
 async function load() {
@@ -991,7 +999,7 @@ async function load() {
     await Presentation.install(data,bookId,await definitions.json());
     await Promise.all([...document.fonts].map(face=>face.load().catch(()=>null)));
     await document.fonts.ready;
-    collection=createCollection(data,bookId);
+    collection=createCollection(data,bookId,position,saveReading);
     collection.start();
   } catch(error) {
     console.error(error);

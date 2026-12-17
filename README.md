@@ -21,6 +21,12 @@ From the repository root, run `python -m http.server 8000` and open [the library
 
 Open [Chanukah](http://localhost:8000/read.html?book=chanukah) or [Hei Teves](http://localhost:8000/read.html?book=teves) directly while the server is running.
 
+## Resuming a book
+
+Reopen a book from the library to return to the last passage in this browser. Each book has a separate local storage entry for its chapter, reading position, text size and alignment. The reader saves on page turns and Aa changes, even when the browser closes before the next layout. A new link to a specific PDF page or chapter takes priority. Reloading the current browser history entry preserves its position.
+
+The saved position follows a body word, a continuation within a note, an index row or a facsimile. Screen numbers can change with the viewport. Clearing site data removes saved positions. No account is required and positions stay on this device. Run `python -B tests/resume.py` to test closing and reopening a persistent Chromium profile with Playwright.
+
 ## Returning to full screen
 
 If the browser leaves full screen, tap the full-screen button again to return to the same page. This works within the open tab when the original viewport returns. Turning a page, selecting another passage or changing Aa establishes a new reading position.
