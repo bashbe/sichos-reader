@@ -874,6 +874,8 @@ function updateFullscreen() {
   fullscreen.classList.toggle('active',active);
   fullscreen.title = active ? 'Exit full screen' : 'Full screen';
   fullscreen.setAttribute('aria-label',fullscreen.title);
+  // A system exit can precede or follow the browser's resize events.
+  schedule();
 }
 function explainFullscreen() {
   const appleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);

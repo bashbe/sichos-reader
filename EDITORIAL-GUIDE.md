@@ -11,6 +11,7 @@ Use one [preset or local presentation](docs/presentation.md) per chapter. Compar
 - Set Hebrew and Yiddish right to left in one comfortable column. Keep the established mobile size even when it produces more screens than the printed book.
 - Turn pages by tapping, swiping or using the navigation buttons. Keep the reading surface fixed in both directions. The navigation menu and settings may scroll. Measure content before displaying it and move overflow to the next page. Clipping alone can hide a line or vowel.
 - Keep Aa available on reflowable text and indexes from 60% to 200%. Resetting to 100% restores the baseline for that section. Preserve the passage through resizing, rotation and changes in Aa.
+- After a notification or other fullscreen exit, restore the same first word when the original screen size returns. Keep that position across intermediate browser resizes. A page turn, chapter or section jump, or Aa change takes priority. For a page containing only notes, keep the exact continuation. For an index, keep the first visible row.
 - Link to the original PDF at the current passage. Keep the PDF page, printed folio and screen number distinct.
 
 ## Text and type
