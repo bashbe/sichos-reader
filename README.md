@@ -15,6 +15,10 @@ A single-column reader for Hebrew and Yiddish texts, built with HTML, CSS and Ja
 
 All readings appear in the library. Their covers, original PDF files and font subsets are bundled with the reader. Open **Aa** to view the source PDF at the current passage.
 
+## Study tools
+
+Use **Search all books** in the library or open the three-dot menu inside a book. Search supports exact wording and concept matches in the body and footnotes. Select a passage to share a PNG with its source. Use the curved arrow to return after following a reference. **Offline** downloads individual books, including their scans and PDFs. See [study tools and index maintenance](docs/study-tools.md).
+
 ## Run locally
 
 From the repository root, run `python -m http.server 8000` and open [the library](http://localhost:8000/). Use the local server so the browser can load the JSON files. No build step is required.

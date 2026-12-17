@@ -917,7 +917,7 @@ page.addEventListener('click',e=>{
   collection.followNote(key);
 });
 document.addEventListener('keydown',e=>{
-  if (byId('original-scan').open || byId('screen-help').open || byId('toc').open) return;
+  if (document.querySelector('dialog[open]')) return;
   if (settings.open) {
     if (e.key==='Escape') {
       settings.open=false;
