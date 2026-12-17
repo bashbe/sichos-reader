@@ -21,6 +21,12 @@ From the repository root, run `python -m http.server 8000` and open [the library
 
 Open [Chanukah](http://localhost:8000/read.html?book=chanukah) or [Hei Teves](http://localhost:8000/read.html?book=teves) directly while the server is running.
 
+## Returning to full screen
+
+If the browser leaves full screen, tap the full-screen button again to return to the same page. This works within the open tab when the original viewport returns. Turning a page, selecting another passage or changing Aa establishes a new reading position.
+
+Run `python -B tests/fullscreen.py` with Playwright and Chromium to exercise system exits, intermediate mobile viewport sizes, page turns, index rows and Aa changes.
+
 ## Add a text
 
 1. Copy [books/example.json](books/example.json) to `books/my-book.json`. Save it as UTF-8.

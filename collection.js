@@ -60,6 +60,9 @@ function createCollection(data, bookId) {
   let index=Math.max(0,requestedChapter());
   let local=0, pending=requestedPosition(chapters[index]);
   let ready=false, revision=0, timeout, previousLayout;
+  // Automatic reflows share one reading position. A shorter viewport can
+  // put earlier words at the top, but those words are not a page turn.
+  let resizeAnchor=null, preferences;
   const active=()=>chapters[index];
   let cacheKey, cached;
   // Compare without moving the reading position. Several printed pages
@@ -238,7 +241,8 @@ function createCollection(data, bookId) {
     return pages;
   }
 
-  function showPage(n) {
+  function showPage(n, restoring=false) {
+    if (!restoring) resizeAnchor=null;
     const c=active();
     pending=null;
     local=n;
@@ -280,13 +284,15 @@ function createCollection(data, bookId) {
     const c=active();
     let target=pending;
     if (target==='last') target=c.complete ? c.pages.length-1 : -1;
+    else if (target.row!==undefined) target=c.pages.findIndex(p=>p.start<=pending.row && pending.row<p.end);
     else if (typeof target==='object') target=c.pages.findIndex(p=>contains(p,pending));
-    if (target>=0 && target<c.pages.length) showPage(target);
-    else if (c.complete) showPage(c.pages.length-1);
+    if (target>=0 && target<c.pages.length) showPage(target,true);
+    else if (c.complete) showPage(c.pages.length-1,true);
   }
 
   function move(i,target=0,historyMode='replaceState') {
     if (!ready || !chapters[i]) return;
+    resizeAnchor=null;
     index=i;
     local=0;
     pending=target;
@@ -370,8 +376,8 @@ function createCollection(data, bookId) {
 
   function layout() {
     if (!ready || !frame.clientWidth || !frame.clientHeight) return;
-    const key=[frame.clientWidth,frame.clientHeight,document.documentElement.className,
-      getComputedStyle(document.documentElement).fontSize,size].join('|');
+    const settings=[document.documentElement.className,getComputedStyle(document.documentElement).fontSize,size].join('|');
+    const key=[frame.clientWidth,frame.clientHeight,settings].join('|');
     if (key===previousLayout) return;
     previousLayout=key;
     cacheKey='sichos.v19.'+bookId+'.'+data.formatKey+'.'+key;
@@ -380,16 +386,27 @@ function createCollection(data, bookId) {
       const counts=JSON.parse(localStorage.getItem(cacheKey));
       if (Array.isArray(counts) && counts.length===chapters.length && counts.every(n=>Number.isInteger(n) && n>0)) cached=counts;
     } catch { /* The printed counter remains available without storage. */ }
-    if (pending===null) pending=active().fixed ? local : remember(active().pages[local]);
-    const indexRow=active().sheet?.layout==='index' && typeof pending==='number'
-      ? active().pages?.[pending]?.start : undefined;
+    const changed=settings!==preferences;
+    preferences=settings;
+    if (changed) resizeAnchor=null;
+    if (pending===null) {
+      const c=active(), p=c.pages[local];
+      if (resizeAnchor!==null) pending=resizeAnchor;
+      else if (c.sheet?.layout==='index') pending={row:p.start};
+      else if (c.fixed) pending=local;
+      // Use the first body word even if a note continues on this screen.
+      // Note-only screens need the exact offset within the split note.
+      else if (!changed && p.start<p.end) pending={word:p.start};
+      else pending=remember(p);
+      // A deliberate Aa change starts a new position on the resulting page.
+      if (!changed) resizeAnchor=pending;
+    }
     for (const c of chapters) {
       c.pages=c.sheet?.layout==='index' ? indexPages(c)
         : c.fixed ? (c.sheets || [{page:c.page}]) : [];
       c.complete=c.fixed;
       c.carry=[];
     }
-    if (indexRow!==undefined) pending=active().pages.findIndex(p=>p.start<=indexRow && indexRow<p.end);
     local=0;
     buttons();
     reveal();
