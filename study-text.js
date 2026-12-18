@@ -267,10 +267,12 @@ function studyText(chapters,book,makeSheet) {
     let last;
     for(const cell of cells) {
       if(!includes(span,cell.p)) {last=null;continue;}
-      const r=cell.range, parent=r.startContainer.parentElement;
-      if(!last || parent!==last) result.push(r.cloneRange());
+      // Separate text nodes can surround a superscript or a linked star.
+      // Keep those calls out of the annotated passage's client rectangles.
+      const r=cell.range, node=r.startContainer;
+      if(node!==last) result.push(r.cloneRange());
       else result.at(-1).setEnd(r.endContainer,r.endOffset);
-      last=parent;
+      last=node;
     }
     return result;
   }

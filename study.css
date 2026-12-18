@@ -17,6 +17,8 @@
 #pin-confirm:enabled{background:var(--accent);color:white}
 #frame.pinning #page{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
 #marks{position:absolute;inset:0;pointer-events:none}
+#page.over-passage{cursor:pointer}
+.note-underline{position:absolute;height:2px;background:radial-gradient(circle,#24554aa6 .75px,transparent 1px) left center/4px 2px repeat-x}
 #marks .margin-mark{position:absolute;right:-16px;pointer-events:auto;color:var(--accent);padding:0;min-width:17px;width:17px;min-height:28px;font-size:12px;background:var(--paper);font-weight:bold}
 .margin-mark svg{width:16px}
 #marks .margin-mark:disabled{pointer-events:none}

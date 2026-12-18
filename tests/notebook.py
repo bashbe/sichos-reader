@@ -87,6 +87,11 @@ def exercise(browser):
     tab.reload()
     tab.wait_for_selector('.margin-mark')
     assert tab.evaluate("CSS.highlights.has('ink-blue')")
+    assert tab.locator('.note-underline').count()>=3
+    shot('note-with-color')
+    gap(29)
+    assert tab.input_value('.personal')=='private note'
+    close()
     tap('Open note')
     assert tab.input_value('.personal')=='private note'
     assert tab.inner_text('.excerpt')==original
@@ -150,8 +155,39 @@ def exercise(browser):
     tab.reload()
     menu('Resume selection')
     assert len(''.join(tab.inner_text('.excerpt').split()))==36
+    tap('Note')
+    tab.fill('.personal','across two pages')
+    close()
+    tab.wait_for_selector('.note-underline')
+    assert not tab.locator('.margin-mark').count()
+    shot('continued-note')
+    gap(12)
+    assert tab.input_value('.personal')=='across two pages'
+    close()
+    tab.keyboard.press('ArrowRight')
+    gap(-5)
+    assert tab.input_value('.personal')=='across two pages'
+    close()
+    tab.keyboard.press('ArrowLeft')
+    menu('Select passage')
+    gap(7)
+    confirm()
+    gap(16,after=True)
+    confirm()
     tap('Highlight')
     close()
+    gap(12)
+    assert tab.inner_text('#panel-title')=='Choose an entry'
+    assert tab.locator('.study-entry').count()==2
+    tab.get_by_text('across two pages',exact=True).tap()
+    tab.fill('.personal','')
+    close()
+    assert tab.locator('.note-underline').count()==0
+    gap(12)
+    assert tab.inner_text('#panel-title')=='Passage'
+    assert tab.is_hidden('.personal')
+    close()
+    tab.on('dialog',lambda dialog: dialog.accept())
     menu('Select passage')
     # The first number of this note reads left to right.
     gap(0,'.note')
@@ -168,7 +204,6 @@ def exercise(browser):
     tap('Share')
     tab.wait_for_selector('canvas')
     close()
-    tab.on('dialog',lambda dialog: dialog.accept())
     menu('Select passage')
     gap(0)
     confirm()
@@ -193,6 +228,23 @@ def exercise(browser):
     confirm()
     assert len(''.join(tab.inner_text('.excerpt').split()))==6
     tap('Delete')
+    # A mobile click can be retargeted to a nearby printed note call.
+    visit('teves',27)
+    menu('Select passage')
+    gap(31)
+    confirm()
+    gap(193)
+    confirm()
+    tap('Note')
+    tab.fill('.personal','Beside a printed call')
+    close()
+    gap(120,after=True)
+    tab.wait_for_selector('#notebook[open]')
+    assert tab.input_value('.personal')=='Beside a printed call'
+    close()
+    tab.locator('#page sup a').first.tap()
+    assert tab.locator('#page .note:focus').count()==1
+    assert tab.is_hidden('#notebook')
     menu('My notebook')
     tab.locator('#notebook input[type=search]').fill('Return here')
     assert tab.locator('.study-entry').count()==1
