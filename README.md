@@ -1,4 +1,4 @@
-# Sichos Reader
+# Kovets Reader
 
 [Editorial guide and design decisions](EDITORIAL-GUIDE.md) · [Presets, local rules and visual tests](docs/presentation.md)
 
@@ -17,9 +17,13 @@ All readings appear in the local development library. Their covers, original PDF
 
 ## Public site
 
-Build into a fresh directory with `python scripts/build_site.py /tmp/sichos-site`. From the repository root, verify the build with `(cd /tmp/sichos-site && python -B "$OLDPWD/tests/public_site.py")` using Playwright and Chromium. Publish the output directory as a complete replacement for the previous site. Keep the repository and development server separate from the public files.
+Build into a fresh directory with `python scripts/build_site.py /tmp/kovets-reader-site`. From the repository root, verify the build with `(cd /tmp/kovets-reader-site && python -B "$OLDPWD/tests/public_site.py")` using Playwright and Chromium. Publish the output directory as a complete replacement for the previous site. Keep the repository and development server separate from the public files.
 
 Chanukah is currently unpublished. Its entry in [library.json](library.json) has `"published": false`. The build omits its catalog entry, search passages, text, cover and PDF. Remove that flag and rebuild to restore it. Local reading and layout tests still use the full collection.
+
+### Cloudflare Pages
+
+Connect the GitHub repository, select `main` as the production branch and choose no framework preset. Set the build command to `python3 scripts/build_site.py dist` and the output directory to `dist`. The build uses only the Python standard library. Publishing the repository root would expose unpublished texts. For manual uploads, zip the contents of the build directory with `index.html` at the archive root.
 
 ## Run locally
 

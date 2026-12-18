@@ -194,7 +194,7 @@ function createCollection(data, bookId, savedPosition, savePosition=()=>{}) {
         return part;
       }));
     } else head.textContent=running;
-    document.title=c.title+' · Sichos Reader';
+    document.title=c.title+' · Kovets Reader';
     if (data.pdf) for (const a of document.querySelectorAll('a.source')) a.href=data.pdf+'#page='+c.page;
     for (const a of links) a.removeAttribute('aria-current');
     links[index].setAttribute('aria-current','page');

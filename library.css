@@ -33,13 +33,26 @@ h2,p{margin:0}
 .cover{
   position:relative;isolation:isolate;width:min(100%,242px);aspect-ratio:2/3;
   background:#fff;background:color-mix(in srgb,var(--binding) 12%,white);
-  box-shadow:0 0 0 1px #18271b0d,0 3px 8px #19281e14
+  --tilt:-4deg;
+  transform:perspective(950px) rotateZ(var(--tilt)) rotateY(10deg) rotateX(3deg);
+  transform-origin:center;
+  border-radius:1px 3px 3px 1px;
+  box-shadow:0 0 0 1px #18271b14,-1px 1px #fffef9,-2px 2px #cbc6b9,
+    -2px 3px var(--binding),-4px 6px 6px #2820181f,-8px 14px 19px #19281e29;
+  transition:transform .24s ease
+}
+.entry:nth-child(even) .cover{--tilt:3.5deg}
+@media(hover:hover){
+  .entry:hover .cover{transform:perspective(950px) rotateY(4deg) translateY(-3px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .cover{transition:none}
 }
 .cover img{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
 .cover::after{
   content:"";position:absolute;inset:0 0 0 auto;width:5%;
-  border-right:3px solid var(--binding);
-  background:linear-gradient(to left,#0001,transparent 65%,#fff5 78%,#0001 92%,transparent)
+  border-right:4px solid var(--binding);border-radius:0 3px 3px 0;
+  background:linear-gradient(to left,#0003,transparent 48%,#fffa 65%,#0002 80%,transparent)
 }
 .entry h2{
   color:var(--ink);font:700 clamp(18px,2.1vw,22px)/1.32 var(--serif);
@@ -61,7 +74,7 @@ dialog form{float:right}dialog button{font-size:27px;padding:0 6px}dialog h3{mar
   .entry{grid-template-columns:38% 1fr;align-items:center;gap:4%;padding-block:clamp(12px,4svh - 10px,25px)}
   .entry+.entry{border-top:1px solid var(--line)}
   .cover{width:min(100%,16svh);max-width:154px}
-  .cover::after{border-right-width:2px}
+  .cover::after{border-right-width:3px}
   .entry h2{font-size:clamp(17px,5vw,23px)}
   .entry h2:only-child{grid-column:1/-1}
 }

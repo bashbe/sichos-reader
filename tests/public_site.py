@@ -29,6 +29,8 @@ with sync_playwright() as pw:
     tab.on("pageerror", lambda e: errors.append(str(e)))
     tab.goto(HOME)
     tab.wait_for_selector("#shelf a")
+    assert tab.locator(".brand").inner_text() == "Kovets Reader"
+    assert "Kovets Reader" in tab.title()
     assert set(tab.locator("#shelf a").evaluate_all(
         "links=>links.map(a=>new URL(a.href).searchParams.get('book'))")) == books
     tab.evaluate("document.fonts.ready")
@@ -54,7 +56,7 @@ with sync_playwright() as pw:
             assert entry.locator(".cover").evaluate("""el=>{
                 const style=getComputedStyle(el,'::after');
                 return parseFloat(style.borderRightWidth)>0 &&
-                       getComputedStyle(el).transform==='none';
+                       getComputedStyle(el).transform.startsWith('matrix3d(');
             }""")
     for width,height in [(320,568),(390,844),(1280,800)]:
         tab.set_viewport_size(dict(width=width,height=height))
