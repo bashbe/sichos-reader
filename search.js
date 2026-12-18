@@ -11,7 +11,7 @@ window.BookSearch=(()=>{
     anchor:params.has('note') ? {word:0,key:params.get('note'),offset:Number(params.get('w'))}
       : {word:Number(params.get('w'))}
   } : null;
-  let target=destination, navigate;
+  let target=destination, navigate, sectionTitle;
 
   // Text ranges avoid inserting spans into the measured paragraphs.
   function wordRanges(root) {
@@ -125,7 +125,8 @@ window.BookSearch=(()=>{
     }).catch(()=>{catalog=null; throw Error('No catalog');});
     run();
   }
-  function resultLink({p,at,offset,pdf,literal,spans}) {
+  function resultLink(hit) {
+    const {p,at,offset,pdf,spans}=hit;
     const link=document.createElement('a');
     const q=new URLSearchParams({book:p.book,p:p.chapter,w:offset});
     const position=i=>p.offsets?.[i] ?? p.start+i;
@@ -134,10 +135,21 @@ window.BookSearch=(()=>{
     q.set('hits',hits.map(pair=>pair.join('-')).join(','));
     if(p.key) q.set('note',p.key);
     link.href='read.html?'+q;
-    link.innerHTML='<strong></strong><small></small><div dir="rtl"></div>';
-    link.querySelector('strong').textContent=titles.get(p.book);
-    link.querySelector('small').textContent='PDF '+pdf+(p.key?' · Footnote':'')+(literal?' · Text match':' · Related');
-    const excerpt=link.lastElementChild;
+    const heading=document.createElement('strong');
+    link.append(heading);
+    if(book) {
+      heading.dir='rtl';
+      heading.lang='he';
+      heading.textContent=sectionTitle(hit);
+    } else {
+      heading.textContent=titles.get(p.book);
+      const source=document.createElement('small');
+      source.textContent='PDF '+pdf+(p.key?' · Footnote':'');
+      link.append(source);
+    }
+    const excerpt=document.createElement('div');
+    excerpt.dir='rtl';
+    link.append(excerpt);
     const begin=Math.max(0,at-8);
     let end=Math.min(p.words.length,at+18);
     if(begin) excerpt.append('… ');
@@ -178,6 +190,7 @@ window.BookSearch=(()=>{
         status.textContent=book ? titles.get(book) || 'This book' : 'All books';
         return;
       }
+      if(book && !sectionTitle) return;
       index??=json('search-index.json?v=2').then(Semantic.create).catch(error=>{index=null;throw error;});
       const find=await index;
       if(!dialog.open || id!==revision) return;
@@ -220,5 +233,10 @@ window.BookSearch=(()=>{
     clearTimeout(timer);
     run();
   };
-  return {destination,showMatch,connect(fn){navigate=fn;}};
+  function connect(fn,heading) {
+    navigate=fn;
+    sectionTitle=heading;
+    if(dialog.open) run();
+  }
+  return {destination,showMatch,connect};
 })();

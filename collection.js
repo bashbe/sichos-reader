@@ -482,11 +482,26 @@ function createCollection(data, bookId, savedPosition, savePosition=()=>{}) {
     const dest=entry?.index ?? requestedChapter();
     if (dest>=0) move(dest,entry?.anchor ?? requestedPosition(chapters[dest]),null);
   });
+  function searchHeading({p,offset}) {
+    const c=records[p.chapter];
+    const title=c.tocTitle || c.title;
+    // In a transcription each section is a scanned leaf, not a named heading.
+    if(c.scans || c.sections.length<2) return title;
+    c.engine ??= createComposer(c);
+    // A note offset counts words within the note. Locate its call in the text.
+    const word=p.key ? c.engine.words.findIndex(w=>w.newNotes.includes(p.key)) : offset;
+    const section=c.sections.findLast(s=>c.engine.sectionWords.get('seif-'+s.ordinal)<=word);
+    const label=section?.label;
+    if(!label) return title;
+    if(!/^[א-ת]{1,2}$/.test(label)) return label;
+    if(chapters.length===1) return 'סעיף '+label;
+    return title+' · '+label;
+  }
   window.BookSearch?.connect(position=>{
     const target=resumePosition(position);
     if (!ready || !target) return false;
     move(target.index,target.anchor,'pushState');
     return true;
-  });
+  },searchHeading);
   return {start,schedule,turn,select,followNote};
 }
