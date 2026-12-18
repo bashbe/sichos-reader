@@ -25,6 +25,16 @@ Chanukah is currently unpublished. Its entry in [library.json](library.json) has
 
 Cloudflare Pages publishes [kovets-reader.pages.dev](https://kovets-reader.pages.dev/) automatically from `main` with branch previews disabled. It runs `python3 scripts/build_site.py dist` at the repository root with no framework preset and publishes only `dist`. The build uses only the Python standard library. Keep the top-level `404.html` so Cloudflare Pages returns HTTP 404 for missing books. This allows old bookmarks to redirect to the library. Publishing the repository root would expose unpublished texts. For manual uploads, zip the contents of the build directory with `index.html` at the archive root.
 
+### Study activity on Cloudflare
+
+Each public book has a stable, extensionless path from its `slug` in [library.json](library.json). Keep slugs stable when changing display titles. The reader also accepts old `read.html?book=...` links. Cloudflare Web Analytics, when enabled separately under **Workers & Pages → kovets-reader → Metrics**, can group views by path. The path alone cannot measure study duration.
+
+The production Pages project binds **STUDY** to the Workers Analytics Engine dataset **kovets_reader_study**. Only `/study-event` invokes a Pages Function. Keep the Git integration for deployments including Functions. A static upload alone will not deploy the counter.
+
+The reader sends a book ID and a fixed event name to its own origin without credentials or a referrer. The first complete minute counts as one study session and one minute. Later complete minutes add time. Covers, dialogs, background tabs and time beyond five minutes without a tap or keypress are excluded. Reloading starts a new opening. The estimate can miss blocked or offline events and cannot distinguish individual readers. It stores no user identifier, search, page, highlight or private note. Probe events are excluded from reports.
+
+With Wrangler signed into the Cloudflare account, run `python3 scripts/study_report.py --serve 3000` and open [the private report](http://127.0.0.1:3000). Alternatively use `python3 scripts/study_report.py --days 7` for JSON. Use `--wrangler` to specify a local Wrangler executable. A read-only Account Analytics token in `CLOUDFLARE_API_TOKEN` with `CLOUDFLARE_ACCOUNT_ID` also works. Keep the server on localhost or behind an authenticated personal proxy. Credentials and the report stay outside the public build. Reports cover the last 24 hours, 7, 30 or 90 days. Allow several minutes for Cloudflare ingestion. Run `node tests/metrics.cjs` to check the event rules.
+
 ## Run locally
 
 From the repository root, run `python -m http.server 8000` and open [the library](http://localhost:8000/). Use the local server so the browser can load the JSON files. No build step is required.
