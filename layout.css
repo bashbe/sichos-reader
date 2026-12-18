@@ -2,7 +2,7 @@
 :root{--accent:#24554a}
 .facsimile #page:has(.cover-window){inset:4px calc(6px - 1rem) 4px}
 .kovets .toc-row span:first-child{max-width:83%}
-.kovets .toc-row[aria-current]{color:var(--accent);font-family:"VTHadassah","Times New Roman",serif;font-weight:700}
+.kovets .toc-row[aria-current]{color:var(--accent)}
 .kovets .sections summary{cursor:pointer;color:var(--accent)}
 .kovets #settings summary{font:600 1.12rem/1 Georgia,serif}
 .kovets #settings summary span{font-size:.82em}
