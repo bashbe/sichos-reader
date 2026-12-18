@@ -79,8 +79,8 @@ Run `python -B tests/fullscreen.py` with Playwright and Chromium to exercise sys
 {
   "id": "my-book",
   "title": "My book",
-  "edition": "Study edition",
-  "info": "Sample text"
+  "binding": "#37634f",
+  "coverTitle": {"main": "שם הספר"}
 }
 ```
 
@@ -90,6 +90,7 @@ Run `python -B tests/fullscreen.py` with Playwright and Chromium to exercise sys
 
 Set `presentationVersion` to 1. Each chapter selects a `preset` from [the catalog](presets.json) or supplies its own `presentation` object. See the [complete inventory and schema](docs/presentation.md) for examples. Older books still load through a compatibility adapter.
 
+- **Library covers** use the original front page in `cover` and a thin right binding. The binding color also tints the paper. Copy the printed title into `coverTitle.main` with optional `above` and `below` lines. Use `\n` for line breaks. The short `title` remains available for search and as a fallback.
 - **Book ID** matches the filename without `.json`. Use lowercase English letters, digits and hyphens.
 - **Chapters and sections** go in reading order. Add one entry to `chapters` for each sicha and one to `sections` for each se’if. Footnote numbering is local to each chapter.
 - **Contents** use `tocTitle` for the Hebrew title of a book or chapter. Section labels default to א, ב, ג and so on. Use `"label": "יג"` to specify a section number or `"label": ""` to hide an introduction from the section list.

@@ -31,6 +31,27 @@ with sync_playwright() as pw:
     tab.wait_for_selector("#shelf a")
     assert set(tab.locator("#shelf a").evaluate_all(
         "links=>links.map(a=>new URL(a.href).searchParams.get('book'))")) == books
+    for item in catalog:
+        entry = tab.locator(f'#shelf a[href$="book={item["id"]}"]')
+        title = item.get("coverTitle", {"main": item["title"]})
+        expected = " ".join(title.get(k, "") for k in ("above", "main", "below"))
+        assert entry.inner_text().split() == expected.split()
+        if item.get("cover"):
+            assert entry.locator("img").get_attribute("src") == item["cover"]
+            assert entry.locator(".cover").evaluate("""el=>{
+                const style=getComputedStyle(el,'::after');
+                return parseFloat(style.borderRightWidth)>0 &&
+                       getComputedStyle(el).transform==='none';
+            }""")
+    for width,height in [(320,568),(390,844),(1280,800)]:
+        tab.set_viewport_size(dict(width=width,height=height))
+        tab.evaluate("document.fonts.ready")
+        assert tab.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert tab.evaluate("Array.from(document.querySelectorAll('.entry h2')).every(h=>h.scrollWidth<=h.clientWidth)")
+    tab.set_viewport_size(dict(width=390,height=844))
+    tab.tap('#guide')
+    assert tab.locator('#help').is_visible()
+    tab.keyboard.press('Escape')
     for item in hidden:
         tab.goto(HOME + "read.html?book=" + item["id"] + "&p=3&w=10")
         tab.wait_for_url(HOME)
