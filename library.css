@@ -1,5 +1,9 @@
 @font-face{
-  font-family:Hadassah;src:url("fonts/VTHadassah-Bold.woff2") format("woff2");
+  font-family:JNarkis;src:url("fonts/covers/JNarkis-Bold.woff2") format("woff2");
+  font-style:normal;font-weight:700;font-display:swap
+}
+@font-face{
+  font-family:BAWSZellotana;src:url("fonts/covers/BAWSZellotana-Bold.woff2") format("woff2");
   font-style:normal;font-weight:700;font-display:swap
 }
 *{box-sizing:border-box}
@@ -41,7 +45,7 @@ h2,p{margin:0}
   color:var(--ink);font:700 clamp(18px,2.1vw,22px)/1.32 var(--serif);
   white-space:pre-line;text-align:center;overflow-wrap:anywhere
 }
-.entry h2:lang(he){font-family:Hadassah,var(--serif)}
+.entry h2:lang(he){font-family:var(--cover-font,serif),var(--serif);font-synthesis:none}
 .entry h2>*{display:block}
 .entry strong{font-size:1.43em;line-height:1.18;color:var(--binding);margin-block:3px}
 .entry:is(:hover,:focus-visible) strong{text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}

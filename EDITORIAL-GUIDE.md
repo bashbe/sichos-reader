@@ -4,7 +4,7 @@ Use this record of reader preferences and edition-specific decisions for every n
 
 ## Library
 
-Show the original front cover and its official title in the printed language. Preserve the title hierarchy, dates and distinguishing subtitles. Use a flat, upright cover with a thin binding on the right. Tint the paper from the binding color in the library only. Keep the original file and reading pages unchanged.
+Show the original front cover and its official title in the printed language. Preserve the title hierarchy, dates and distinguishing subtitles. Match the embedded title face and verify the actual glyphs used by the browser. The Teves and Bosi LeGani covers use JNarkis Bold. The blue study edition uses BAWSZellotana Bold. Use a flat, upright cover with a thin binding on the right. Tint the paper from the binding color in the library only. Keep the original file and reading pages unchanged.
 
 ## Presentation sources
 

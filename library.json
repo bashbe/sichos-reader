@@ -15,7 +15,8 @@
     "coverTitle": {
       "main": "שיחות",
       "below": "ה׳ טבת וימים הסמוכים\nה׳תשמ״ז"
-    }
+    },
+    "coverFont": "JNarkis"
   },
   {
     "id": "bosi",
@@ -26,7 +27,8 @@
       "above": "מאמרי",
       "main": "באתי לגני",
       "below": "תשכ״ז ♦ תשמ״ז"
-    }
+    },
+    "coverFont": "JNarkis"
   },
   {
     "id": "iyun",
@@ -37,6 +39,7 @@
       "above": "מאמרים לעיונא",
       "main": "באתי לגני",
       "below": "תשכ״ז - תשמ״ז\nעם הוספות"
-    }
+    },
+    "coverFont": "BAWSZellotana"
   }
 ]
