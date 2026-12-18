@@ -28,13 +28,18 @@ def exercise(browser):
         assert box['x']>tab.viewport_size['width']*.75 and box['y']<28
         button.tap()
         assert tab.evaluate("document.activeElement.id")== 'query'
-        tab.wait_for_function("document.querySelector('#scope').options.length===5")
+        assert tab.locator('#search-dialog select').count()==0
+    def books():
+        return set(tab.locator('#results a').evaluate_all("links=>links.map(a=>new URL(a.href).searchParams.get('book'))"))
+    def highlighted():
+        return tab.evaluate("Array.from(CSS.highlights.get('passage') || [],r=>r.toString())")
     shot(tab,'library')
     search()
-    assert tab.input_value('#scope')==''
+    tab.wait_for_selector('#search-status:has-text("All books")')
     tab.fill('#query','les trésors du roi')
     tab.wait_for_selector('#results a')
     assert 'במלך' in tab.locator('#results a').first.inner_text()
+    assert len(books())>1
     shot(tab,'results')
     tab.locator('#results a').first.tap()
     tab.wait_for_selector('#page .body[data-part="46"]')
@@ -46,7 +51,7 @@ def exercise(browser):
     shot(tab,'reader')
     html=tab.locator('#page').inner_html()
     search()
-    assert tab.input_value('#scope')=='iyun'
+    tab.wait_for_selector('#search-status:has-text("LeIyuna")')
     shot(tab,'open')
     tab.keyboard.press('ArrowLeft')
     tab.tap('#dismiss-search')
@@ -58,11 +63,25 @@ def exercise(browser):
     tab.keyboard.press('Escape')
     assert not tab.locator('#compare').is_visible()
     search()
+    tab.fill('#query','יראת שמים')
+    tab.wait_for_selector('#results mark')
+    assert books()=={'iyun'}
+    link=tab.locator('#results a').first
+    assert 'PDF 26' in link.inner_text()
+    assert link.locator('mark').all_text_contents()==['יראת שמים,','מיראת שמים']
+    shot(tab,'phrase')
+    link.tap()
+    tab.wait_for_function("CSS.highlights.has('passage')")
+    assert highlighted()==['יראת שמים,','מיראת שמים'],highlighted()
+    shot(tab,'passage')
+    search()
     tab.check('#exact')
     tab.fill('#query','להבין ענין התפלה')
-    tab.wait_for_selector('#results a')
+    tab.wait_for_selector('#results mark:has-text("להבין ענין התפלה")')
+    assert books()=={'iyun'}
     tab.locator('#results a').filter(has_text='Footnote').first.tap()
     tab.wait_for_function("CSS.highlights.has('passage')")
+    assert 'להבין ענין התפלה' in highlighted()[0],highlighted()
     assert tab.evaluate("[...CSS.highlights.get('passage')][0].startContainer.parentElement.closest('.notes')!==null")
     tab.set_viewport_size(dict(width=320,height=568))
     search()
@@ -71,6 +90,12 @@ def exercise(browser):
     tab.goto(HOME)
     search()
     assert tab.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    tab.fill('#query','יראת שמים')
+    tab.wait_for_selector('#results mark')
+    assert {'iyun','bosi'} <= books()
+    tab.locator('#results a[href*="book=iyun"]').filter(has_text='PDF 26').first.tap()
+    tab.wait_for_function("CSS.highlights.has('passage')")
+    assert 'יראת שמים' in highlighted()[0],highlighted()
     assert not errors,errors
     print('Library and reader search, word and footnote navigation, closing, Aa scan and narrow layout passed.')
     tab.context.close()

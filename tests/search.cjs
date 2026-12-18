@@ -16,7 +16,19 @@ assert.equal(gold[0].p.book,'iyun');
 assert(gold[0].p.words.join(' ').includes('אוצרות'));
 assert.equal(find('victoire des livres')[0].p.book,'teves');
 assert(find('prayer').slice(0,5).every(h=>h.p.words.join(' ').includes('תפל')));
-assert(find('ביטול').some(hit=>!hit.matched),'No latent-only results');
+assert(find('ביטול').some(hit=>!hit.spans.length),'No latent-only results');
+for(const exact of [false,true]) {
+  const hits=find('יראת שמים','iyun',exact);
+  assert(hits.every(hit=>hit.p.book==='iyun'));
+  // The overlapping index windows can rank differently in exact mode.
+  const {p,spans,pdf}=hits.find(hit=>hit.offset===2363 && hit.p.chapter===17);
+  assert.equal(pdf,26);
+  assert.deepEqual(spans.map(({start,end})=>p.words.slice(start,end).join(' ')),['יראת שמים,','יראת שמים']);
+}
+const sample=create({terms:[],dim:0,passages:[
+  ['example',1,null,0,1,'יִרְאַת־שָׁמַיִם — יראת שמים',null,[],'']
+]});
+assert.deepEqual(sample('יראת שמים','example',true)[0].spans,[{start:0,end:1},{start:2,end:4}]);
 assert.equal(find('zzunknownzz').length,0);
 assert.deepEqual(find('...'),[]);
 for(const [id,chapter,key,start,pdf,text,offsets,leaves,encoded] of index.passages){

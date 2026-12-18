@@ -12,6 +12,7 @@ Use one [preset or local presentation](docs/presentation.md) per chapter. Compar
 - Turn pages by tapping, swiping or using the navigation buttons. Keep the reading surface fixed in both directions. The navigation menu and settings may scroll. Measure content before displaying it and move overflow to the next page. Clipping alone can hide a line or vowel.
 - Keep Aa available on reflowable text and indexes from 60% to 200%. Resetting to 100% restores the baseline for that section. Preserve the passage through resizing, rotation and changes in Aa.
 - After a notification or other fullscreen exit, restore the same first word when the original screen size returns. Keep that position across intermediate browser resizes. A page turn, chapter or section jump, or Aa change takes priority. For a page containing only notes, keep the exact continuation. For an index, keep the first visible row.
+- Search only the open book from the reader and all books from the library. Keep the scope automatic. Highlight whole matching phrases in excerpts and on the page without changing the layout.
 - Resume each book independently from the library. Restore Aa and alignment before measuring the passage. Save the first visible body word, note continuation, index row or image, since a screen number depends on the device. Honor links to a specific passage.
 - Link to the original PDF at the current passage. Keep the PDF page, printed folio and screen number distinct.
 

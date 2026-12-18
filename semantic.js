@@ -167,6 +167,14 @@ const Semantic=(()=>{
           for(let i=0;i<q.length;i++) similarity+=q[i]*p.vector[i];
           similarity/=length;
         }
+        // Keep every matching interval in the original word coordinates.
+        // Punctuation can disappear and a maqaf can split a single printed word.
+        const spans=[];
+        function addSpan(start,end) {
+          const last=spans.at(-1);
+          if(last && start<last.end) last.end=Math.max(last.end,end);
+          else spans.push({start,end});
+        }
         const found=new Set();
         for(let j=0;j<p.sets.length;j++) {
           const hits=p.sets[j].filter(t=>terms.has(t));
@@ -175,14 +183,19 @@ const Semantic=(()=>{
             found.add(t);
             weight+=t[0]===':'?1:2;
           }
+          if(match<0 && weight) addSpan(j,j+1);
           if(weight>best) {best=weight;at=j;}
         }
         if(match<0 && !found.size && similarity<.43) continue;
-        if(match>=0) at=p.positions[p.line.slice(0,match).split(' ').length-1];
+        for(let pos=match;pos>=0;pos=p.line.indexOf(literal,pos+1)) {
+          const first=p.line.slice(0,pos).split(' ').length-1;
+          addSpan(p.positions[first],p.positions[first+query.length-1]+1);
+        }
+        if(match>=0) at=spans[0].start;
         const offset=p.offsets?.[at] ?? p.start+at;
         const pdf=p.breaks.filter(([i])=>i<=at).at(-1)?.[1] ?? p.pdf;
         const score=(match>=0?3:0)+found.size/Math.max(1,terms.size)+similarity;
-        results.push({p,at,offset,pdf,score,literal:match>=0,matched:match>=0 || found.size>0});
+        results.push({p,at,offset,pdf,score,literal:match>=0,spans});
       }
       results.sort((a,b)=>b.score-a.score);
       const seen=new Set();
