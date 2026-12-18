@@ -2,6 +2,10 @@
 
 Use this record of reader preferences and edition-specific decisions for every new kovetz. Start with the actual PDF, even if an earlier volume has a similar title. Write repository documentation, code comments, commit messages and reader controls in English. Keep the original language of the books, their titles, indexes and source references.
 
+## Library
+
+Show the original front cover and its official title in the printed language. Preserve the title hierarchy, dates and distinguishing subtitles. Use a flat, upright cover with a thin binding on the right. Tint the paper from the binding color in the library only. Keep the original file and reading pages unchanged.
+
 ## Presentation sources
 
 Use one [preset or local presentation](docs/presentation.md) per chapter. Compare each new edition with the source before choosing an existing preset. Store reusable differences as named variants in the catalog. Keep one-off decisions in local rules. A chapter must retain its presentation when moved to a different PDF page. Keep all old book and page mappings inside the legacy adapter.

@@ -3,16 +3,23 @@ const shelf=document.querySelector('#shelf');
 const guide=document.querySelector('#help');
 document.querySelector('#guide').onclick=()=>guide.showModal();
 async function showLibrary(){
-  const response=await fetch('library.json?v=5');
+  const response=await fetch('library.json?v=6');
   if(!response.ok) throw Error('Library unavailable');
   for(const item of await response.json()){
     const entry=document.querySelector('#entry').content.firstElementChild.cloneNode(true);
     entry.href='read.html?book='+encodeURIComponent(item.id);
-    entry.querySelector('h2').textContent=item.title;
-    entry.querySelector('.edition').textContent=item.edition||'';
-    entry.querySelector('.meta').textContent=item.info||'';
+    const heading=entry.querySelector('h2');
+    const title=item.coverTitle || {main:item.title};
+    if(item.coverTitle) heading.lang='he';
+    for(const part of ['above','main','below']){
+      if(!title[part]) continue;
+      const line=document.createElement(part==='main'?'strong':'span');
+      line.textContent=title[part];
+      heading.append(line);
+    }
+    if(item.binding) entry.style.setProperty('--binding',item.binding);
     if(item.cover) entry.querySelector('img').src=item.cover;
-    else entry.querySelector('.binding').textContent=item.title;
+    else entry.querySelector('.cover').remove();
     shelf.append(entry);
   }
 }

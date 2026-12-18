@@ -10,22 +10,33 @@
   {
     "id": "teves",
     "title": "Hei Teves",
-    "edition": "Kovetz · 5747",
-    "info": "Hebrew · Complete collection",
-    "cover": "books/1.png"
+    "cover": "books/1.png",
+    "binding": "#37634f",
+    "coverTitle": {
+      "main": "שיחות",
+      "below": "ה׳ טבת וימים הסמוכים\nה׳תשמ״ז"
+    }
   },
   {
     "id": "bosi",
     "title": "Bosi LeGani",
-    "edition": "Maamarim · 5727 & 5747",
-    "info": "Hebrew · Yud Shevat",
-    "cover": "books/bosi/cover.webp"
+    "cover": "books/bosi/cover.webp",
+    "binding": "#813932",
+    "coverTitle": {
+      "above": "מאמרי",
+      "main": "באתי לגני",
+      "below": "תשכ״ז ♦ תשמ״ז"
+    }
   },
   {
     "id": "iyun",
     "title": "Bosi LeGani · LeIyuna",
-    "edition": "Seder Dach · 5727 & 5747",
-    "info": "Hebrew & Yiddish · Study edition",
-    "cover": "books/iyun/cover.webp"
+    "cover": "books/iyun/cover.webp",
+    "binding": "#34567b",
+    "coverTitle": {
+      "above": "מאמרים לעיונא",
+      "main": "באתי לגני",
+      "below": "תשכ״ז - תשמ״ז\nעם הוספות"
+    }
   }
 ]
