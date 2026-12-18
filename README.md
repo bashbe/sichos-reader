@@ -23,7 +23,7 @@ Chanukah is currently unpublished. Its entry in [library.json](library.json) has
 
 ### Cloudflare Pages
 
-Connect the GitHub repository, select `main` as the production branch and choose no framework preset. Set the build command to `python3 scripts/build_site.py dist` and the output directory to `dist`. The build uses only the Python standard library. Publishing the repository root would expose unpublished texts. For manual uploads, zip the contents of the build directory with `index.html` at the archive root.
+Connect the GitHub repository, select `main` as the production branch and choose no framework preset. Set the build command to `python3 scripts/build_site.py dist` and the output directory to `dist`. The build uses only the Python standard library. Keep the top-level `404.html` so Cloudflare Pages returns HTTP 404 for missing books. This allows old bookmarks to redirect to the library. Publishing the repository root would expose unpublished texts. For manual uploads, zip the contents of the build directory with `index.html` at the archive root.
 
 ## Run locally
 
