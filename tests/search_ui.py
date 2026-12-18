@@ -40,6 +40,9 @@ def exercise(browser):
     tab.wait_for_selector('#results a')
     assert 'במלך' in tab.locator('#results a').first.inner_text()
     assert len(books())>1
+    assert 'LeIyuna' in tab.locator('#results strong').first.inner_text()
+    assert not tab.locator('#results a').filter(has_text='Text match').count()
+    assert not tab.locator('#results a').filter(has_text='Related').count()
     shot(tab,'results')
     tab.locator('#results a').first.tap()
     tab.wait_for_selector('#page .body[data-part="46"]')
@@ -67,7 +70,11 @@ def exercise(browser):
     tab.wait_for_selector('#results mark')
     assert books()=={'iyun'}
     link=tab.locator('#results a').first
-    assert 'PDF 26' in link.inner_text()
+    assert link.locator('strong').inner_text()=='באתי לגני • יו״ד שבט תשכ״ז · ח',link.inner_text()
+    assert tab.locator('#results small').count()==0
+    assert all(row==['STRONG','DIV'] for row in tab.locator('#results a').evaluate_all(
+        'links=>links.map(a=>Array.from(a.children,e=>e.tagName))'))
+    assert 'LeIyuna' not in tab.locator('#results').inner_text()
     assert link.locator('mark').all_text_contents()==['יראת שמים,','מיראת שמים']
     shot(tab,'phrase')
     link.tap()
@@ -79,7 +86,10 @@ def exercise(browser):
     tab.fill('#query','להבין ענין התפלה')
     tab.wait_for_selector('#results mark:has-text("להבין ענין התפלה")')
     assert books()=={'iyun'}
-    tab.locator('#results a').filter(has_text='Footnote').first.tap()
+    note=tab.locator('#results a[href*="note="]').first
+    assert 'נפתלי אילה' in note.locator('strong').inner_text()
+    assert 'Footnote' not in note.inner_text()
+    note.tap()
     tab.wait_for_function("CSS.highlights.has('passage')")
     assert 'להבין ענין התפלה' in highlighted()[0],highlighted()
     assert tab.evaluate("[...CSS.highlights.get('passage')][0].startContainer.parentElement.closest('.notes')!==null")

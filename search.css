@@ -45,6 +45,9 @@
   color:var(--green);font-size:.92rem
 }
 #results a:is(:hover,:focus-visible){background:#eff3ed;outline-offset:-3px}
+#results strong[dir="rtl"]{
+  display:block;text-align:right;font:700 1rem/1.35 "Times New Roman",serif;overflow-wrap:anywhere
+}
 #results small{display:block;color:var(--muted);font-size:.85rem;margin-top:3px}
 #results a div{
   font:400 1.18rem/1.45 "Times New Roman",serif;color:#192f28;text-align:right;
