@@ -23,7 +23,7 @@ Open [Chanukah](http://localhost:8000/read.html?book=chanukah) or [Hei Teves](ht
 
 ## Search
 
-Tap the magnifying glass in the upper right to search the current book or, from the library, all books. Select a different scope in the dialog or enable **Exact** to limit results to the words entered. A result opens the matching passage or footnote.
+Tap the magnifying glass in the upper right to search the current book or, from the library, all books. The scope follows where you open search. Enable **Exact** to limit results to the words entered. Each excerpt highlights matching phrases, including repeated occurrences. Opening a result highlights the same words in the passage or footnote.
 
 Queries run in the browser. The first query loads the search index. After changing the books, rebuild it with `python scripts/search.py` from the repository root with Node.js, linkedom, NumPy and scikit-learn installed. Run `node tests/search.cjs` and `python -B tests/search_ui.py` to check matching and mobile navigation.
 

@@ -6,6 +6,8 @@ window.BookSearch=(()=>{
   const book=$('page') ? params.get('book') || 'example' : '';
   const destination=params.has('w') ? {
     chapter:Number(params.get('p')),
+    spans:params.has('hits') ? params.get('hits').split(',').filter(Boolean)
+      .map(pair=>pair.split('-').map(Number)) : null,
     anchor:params.has('note') ? {word:0,key:params.get('note'),offset:Number(params.get('w'))}
       : {word:Number(params.get('w'))}
   } : null;
@@ -65,10 +67,26 @@ window.BookSearch=(()=>{
     CSS.highlights?.delete('passage');
     if(!target || !CSS.highlights || target.chapter!==chapter.page) return;
     const a=target.anchor;
-    target=null;
-    const r=page.ranges?.find(r=>r.key===a.key);
-    const match=r ? noteRanges(chapter.engine,r).filter(t=>t.offset===a.offset).map(t=>t.range) :
-      wordRanges($('page').querySelector('.body')).slice(a.word-page.start,a.word-page.start+1);
+    const offset=a.offset ?? a.word;
+    const spans=target.spans ?? [[offset,offset+1]];
+    const note=page.ranges?.find(r=>r.key===a.key);
+    if(a.key && !note) return;
+    const visible=note ? noteRanges(chapter.engine,note) :
+      wordRanges($('page').querySelector('.body')).map((range,i)=>({range,offset:page.start+i}));
+    const match=[];
+    for(const [start,end] of spans) {
+      const words=visible.filter(w=>w.offset>=start && w.offset<end);
+      if(!words.length) continue;
+      const first=words[0].range, last=words.at(-1).range;
+      // Child notes can share an offset with the parent while being rendered
+      // in a separate block. Never paint across intervening notes.
+      const block=r=>r.startContainer.parentElement.closest('p,.note,.star-note');
+      if(words.every(w=>block(w.range)===block(first))) {
+        const range=first.cloneRange();
+        range.setEnd(last.endContainer,last.endOffset);
+        match.push(range);
+      } else match.push(...words.map(w=>w.range));
+    }
     if(match.length) CSS.highlights.set('passage',new Highlight(...match));
   }
 
@@ -84,13 +102,12 @@ window.BookSearch=(()=>{
       </button>
     </div>
     <div class="filters">
-      <select id="scope" aria-label="Search in"><option value="">All books</option></select>
+      <p id="search-status" role="status"></p>
       <label><input id="exact" type="checkbox">Exact</label>
     </div>
-    <p id="search-status" role="status"></p>
     <div id="results"></div>`;
   document.body.append(dialog);
-  const input=$('query'), filter=$('scope'), exact=$('exact'), status=$('search-status'), box=$('results');
+  const input=$('query'), exact=$('exact'), status=$('search-status'), box=$('results');
   let catalog, index, timer;
   const titles=new Map();
   async function json(path) {
@@ -104,36 +121,42 @@ window.BookSearch=(()=>{
     input.focus();
     input.select();
     catalog??=json('library.json?v=4').then(items=>{
-      for(const b of items) {
-        filter.add(new Option(b.title,b.id));
-        titles.set(b.id,b.title);
-      }
-      filter.value=titles.has(book)?book:'';
+      for(const b of items) titles.set(b.id,b.title);
     }).catch(()=>{catalog=null; throw Error('No catalog');});
     run();
   }
-  function resultLink({p,at,offset,pdf,literal,matched}) {
+  function resultLink({p,at,offset,pdf,literal,spans}) {
     const link=document.createElement('a');
     const q=new URLSearchParams({book:p.book,p:p.chapter,w:offset});
+    const position=i=>p.offsets?.[i] ?? p.start+i;
+    const hits=spans.map(({start,end})=>[position(start),position(end-1)+1]);
+    // Carry only positions when opening a result in another book or tab.
+    q.set('hits',hits.map(pair=>pair.join('-')).join(','));
     if(p.key) q.set('note',p.key);
     link.href='read.html?'+q;
     link.innerHTML='<strong></strong><small></small><div dir="rtl"></div>';
     link.querySelector('strong').textContent=titles.get(p.book);
     link.querySelector('small').textContent='PDF '+pdf+(p.key?' · Footnote':'')+(literal?' · Text match':' · Related');
     const excerpt=link.lastElementChild;
-    const begin=Math.max(0,at-8), end=Math.min(p.words.length,at+18);
+    const begin=Math.max(0,at-8);
+    let end=Math.min(p.words.length,at+18);
     if(begin) excerpt.append('… ');
-    for(let i=begin;i<end;i++) {
-      if(i===at && matched) {
-        const mark=document.createElement('mark');
-        mark.textContent=p.words[i];
-        excerpt.append(mark,' ');
-      } else excerpt.append(p.words[i],' ');
+    let cursor=begin;
+    for(const span of spans) {
+      if(span.end<=begin || span.start>=end) continue;
+      const start=Math.max(span.start,begin);
+      if(start>cursor) excerpt.append(p.words.slice(cursor,start).join(' '),' ');
+      const mark=document.createElement('mark');
+      mark.textContent=p.words.slice(start,span.end).join(' ');
+      excerpt.append(mark,' ');
+      cursor=span.end;
+      end=Math.max(end,cursor);
     }
+    if(cursor<end) excerpt.append(p.words.slice(cursor,end).join(' '),' ');
     if(end<p.words.length) excerpt.append('…');
     if(p.book===book) link.onclick=event=>{
       if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !navigate) return;
-      target={chapter:p.chapter,anchor:p.key?{key:p.key,offset,word:0}:{word:offset}};
+      target={chapter:p.chapter,spans:hits,anchor:p.key?{key:p.key,offset,word:0}:{word:offset}};
       if(navigate(target)) {
         event.preventDefault();
         dialog.close();
@@ -147,16 +170,20 @@ window.BookSearch=(()=>{
     const query=input.value.trim();
     box.replaceChildren();
     box.scrollTop=0;
-    status.textContent=query?'Searching…':'Search the text and footnotes by word or topic.';
+    status.textContent=query?'Searching…':'';
     try {
       await catalog;
-      if(!query || !dialog.open || id!==revision) return;
+      if(!dialog.open || id!==revision) return;
+      if(!query) {
+        status.textContent=book ? titles.get(book) || 'This book' : 'All books';
+        return;
+      }
       index??=json('search-index.json?v=2').then(Semantic.create).catch(error=>{index=null;throw error;});
       const find=await index;
       if(!dialog.open || id!==revision) return;
-      const results=find(query,filter.value,exact.checked);
-      status.textContent=results.length ? results.length+(results.length===1?' passage':' passages')+
-        (exact.checked?' · Exact wording':' · Words and related ideas') : 'No results. Try fewer words or another language.';
+      const results=find(query,book,exact.checked);
+      status.textContent=results.length ? results.length+(results.length===1?' passage':' passages')
+        : 'No results. Try fewer words or another language.';
       let count=0;
       function more() {
         for(const hit of results.slice(count,count+20)) box.append(resultLink(hit));
@@ -189,7 +216,7 @@ window.BookSearch=(()=>{
     revision++;
     timer=setTimeout(run,120);
   };
-  filter.onchange=exact.onchange=()=>{
+  exact.onchange=()=>{
     clearTimeout(timer);
     run();
   };

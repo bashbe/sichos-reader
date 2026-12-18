@@ -35,14 +35,10 @@
   min-height:46px;color:inherit;font:inherit;padding:9px 12px;min-width:0;flex:1
 }
 #search-dialog #query:focus{outline:2px solid #24554a23;border-color:var(--green)}
-#search-dialog .filters{padding:12px 17px 0}
-#search-dialog select{
-  flex:1;min-width:0;max-width:70%;background:#eef2ec;color:var(--ink);
-  border:0;border-radius:7px;padding:9px;font:500 .9rem system-ui
-}
-#search-dialog label{display:flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer}
+#search-dialog .filters{padding:8px 17px}
+#search-dialog label{display:flex;align-items:center;gap:6px;min-height:36px;font-size:.9rem;cursor:pointer}
 #exact{accent-color:var(--green);width:17px;height:17px}
-#search-status{margin:0;padding:12px 17px;font-size:.89rem;color:var(--muted)}
+#search-status{margin:0;font-size:.89rem;color:var(--muted)}
 #results{overflow-y:auto;overscroll-behavior:contain;min-height:0}
 #results a{
   display:block;text-decoration:none;padding:14px 18px;border-top:1px solid var(--rule);
