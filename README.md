@@ -1,6 +1,6 @@
 # Kovets Reader
 
-[Editorial guide and design decisions](EDITORIAL-GUIDE.md) · [Presets, local rules and visual tests](docs/presentation.md)
+[Open Kovets Reader](https://kovets-reader.pages.dev/) · [Editorial guide and design decisions](EDITORIAL-GUIDE.md) · [Presets, local rules and visual tests](docs/presentation.md)
 
 A single-column reader for Hebrew and Yiddish texts, built with HTML, CSS and JavaScript. The controls are in English and the table of contents is in Hebrew. Text and footnotes reflow when you change the text size or resize the window.
 
@@ -23,7 +23,7 @@ Chanukah is currently unpublished. Its entry in [library.json](library.json) has
 
 ### Cloudflare Pages
 
-Connect the GitHub repository, select `main` as the production branch and choose no framework preset. Set the build command to `python3 scripts/build_site.py dist` and the output directory to `dist`. The build uses only the Python standard library. Keep the top-level `404.html` so Cloudflare Pages returns HTTP 404 for missing books. This allows old bookmarks to redirect to the library. Publishing the repository root would expose unpublished texts. For manual uploads, zip the contents of the build directory with `index.html` at the archive root.
+Cloudflare Pages publishes [kovets-reader.pages.dev](https://kovets-reader.pages.dev/) automatically from `main` with branch previews disabled. It runs `python3 scripts/build_site.py dist` at the repository root with no framework preset and publishes only `dist`. The build uses only the Python standard library. Keep the top-level `404.html` so Cloudflare Pages returns HTTP 404 for missing books. This allows old bookmarks to redirect to the library. Publishing the repository root would expose unpublished texts. For manual uploads, zip the contents of the build directory with `index.html` at the archive root.
 
 ## Run locally
 
