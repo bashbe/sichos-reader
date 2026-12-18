@@ -13,13 +13,19 @@ Use one [preset or local presentation](docs/presentation.md) per chapter. Compar
 ## Reading on a phone
 
 - Set Hebrew and Yiddish right to left in one comfortable column. Keep the established mobile size even when it produces more screens than the printed book.
-- Turn pages by tapping, swiping or using the navigation buttons. Keep the reading surface fixed in both directions. The navigation menu and settings may scroll. Measure content before displaying it and move overflow to the next page. Clipping alone can hide a line or vowel.
+- Turn pages by swiping, using the arrow keys or clicking the outer margins on desktop. Reserve the bottom corners for bookmarks and the study menu. Keep the reading surface fixed in both directions. The navigation menu and settings may scroll. Measure content before displaying it and move overflow to the next page. Clipping alone can hide a line or vowel.
 - Keep Aa available on reflowable text and indexes from 60% to 200%. Resetting to 100% restores the baseline for that section. Preserve the passage through resizing, rotation and changes in Aa.
 - After a notification or other fullscreen exit, restore the same first word when the original screen size returns. Keep that position across intermediate browser resizes. A page turn, chapter or section jump, or Aa change takes priority. For a page containing only notes, keep the exact continuation. For an index, keep the first visible row.
 - Search only the open book from the reader and all books from the library. Keep the scope automatic. In the reader, show only the section heading and the excerpt. Use the section containing the call for a footnote. Keep the book title in library results. Omit match type labels in both views. Highlight whole matching phrases in excerpts and on the page without changing the layout.
 - Resume each book independently from the library. Restore Aa and alignment before measuring the passage. Save the first visible body word, note continuation, index row or image, since a screen number depends on the device. Honor links to a specific passage.
 - In the interactive table of contents, indicate the current chapter with text and background colors only. Keep the same font, weight, size and spacing when the selection changes.
 - Link to the original PDF at the current passage. Keep the PDF page, printed folio and screen number distinct.
+
+## Study tools
+
+- Keep the header height constant while placing pins. Preserve normal navigation, the contents and Aa. Address a character by its chapter, text stream, word and grapheme. Keep combining marks with their letters. Check both numbered and phrase-linked notes, including starred subnotes and continuations.
+- Draw highlights and margin symbols independently of typesetting. Test a new edition with `tests/study_coordinates.py`. Preserve the transcription beside a handwritten image. Keep facsimile-only pages available for whole-page sharing and bookmarks.
+- Use the edition preset for quotations. Include only printed notes linked from the excerpt, with an option to remove calls and notes together. Offer a taller image for overflowing passages. Keep personal notes local and outside shared material.
 
 ## Text and type
 

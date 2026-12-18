@@ -77,8 +77,8 @@ def exercise(browser):
     # turns straight back to the same short page.
     tab.evaluate('test.showPage(7)')
     interrupt(tab)
-    tab.locator('#next').click()
-    tab.locator('#prev').click()
+    tab.keyboard.press('ArrowLeft')
+    tab.keyboard.press('ArrowRight')
     new_start = snapshot(tab)['start']
     enter(tab)
     change(tab, FULL)

@@ -37,6 +37,18 @@ Tap the magnifying glass in the upper right to search the current book or, from 
 
 Queries run in the browser. The first query loads the search index. After changing the books, rebuild it with `python scripts/search.py` from the repository root with Node.js, linkedom, NumPy and scikit-learn installed. Run `node tests/search.cjs` and `python -B tests/search_ui.py` to check matching and mobile navigation.
 
+## Studying a passage
+
+Swipe to turn pages. Desktop readers can click the outer margins or use the arrow keys. The left ribbon places a bookmark. Tap a character, adjust with the top arrows, confirm and optionally name the bookmark. An image page can be bookmarked as a whole.
+
+Open the pen on the right and choose **Select passage**. Tap or hold and drag to the first letter, then confirm the pin. Navigate as usual and confirm the last letter. The endpoints are inclusive and can be set in either order. The main text can span sections. A selection inside a printed note stays within that same note, even across a page break. **Resume selection** restores a pending pin or passage for this book.
+
+Choose a color, add a private note, or open **Share**. Tap a highlight or a margin symbol to edit it. **My notebook** includes filters, search and navigation. Tap an entry to jump to it or use its side icon to edit. Entries are stored in IndexedDB for this browser and site. Export a JSON backup for each book before clearing site data or changing devices. Backups include private notes and exclude the unfinished selection. Import merges entries by ID and keeps the more recent version. Entries whose source cannot be verified remain available for manual repositioning.
+
+Sharing produces one PNG using the edition's text styles. Choose the shape, resolution, margins, text size, alignment, paper and printed references in the preview. Switch to **Full height** if a passage exceeds the chosen format. Large images may exceed browser limits. Copy a link to open the same passage at the recipient's reading size. The link encodes book coordinates and a text checksum. Private notes stay out of links, clipboard quotations and images. Native image sharing and clipboard access depend on browser support.
+
+Run `python -B tests/notebook.py` for the touch workflow and `python -B tests/study_coordinates.py` to verify every rendered text stream against the source.
+
 ## Resuming a book
 
 Reopen a book from the library to return to the last passage in this browser. Each book has a separate local storage entry for its chapter, reading position, text size and alignment. The reader saves on page turns and Aa changes, even when the browser closes before the next layout. A new link to a specific PDF page or chapter takes priority. Reloading the current browser history entry preserves its position.

@@ -60,7 +60,7 @@ def exercise(pw, profile):
     tab.locator('#settings summary').click()
     tab.wait_for_function("document.querySelector('#pagination').textContent.split(' / ')[1]>20")
     for _ in range(7):
-        tab.locator('#next').click()
+        tab.keyboard.press('ArrowLeft')
     text = page(tab)
     assert text[1:3] == ["120%", "start"] and text[0].startswith("8 /")
     tab.context.close()
@@ -77,7 +77,7 @@ def exercise(pw, profile):
     tab.goto(HOME + "read.html?book=iyun&p=4")
     ready(tab)
     assert page(tab)[1:3] == ["100%", "justify"]
-    tab.locator("#next").click()
+    tab.keyboard.press('ArrowLeft')
     index = page(tab)
     assert tab.locator('#page .text-sheet').count()
     tab.reload()
@@ -111,7 +111,7 @@ def exercise(pw, profile):
     assert page(tab)[0].startswith("1 /") and page(tab)[1] == "110%"
     tab.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw Error('disabled')}})")
     library(tab, "chanukah")
-    tab.locator("#next").click()
+    tab.keyboard.press('ArrowLeft')
     assert page(tab)[0].startswith("2 /")
     tab.context.close()
     print("Explicit links, immediate close and unavailable storage passed.", flush=True)

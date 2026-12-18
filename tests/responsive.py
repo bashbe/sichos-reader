@@ -35,7 +35,7 @@ def exercise(browser, root, book):
     if book == "iyun":
         tab.evaluate("test.move(test.chapters.findIndex(c=>c.page===35))")
         if not tab.locator("#page .manuscript").count():
-            tab.locator("#next").click()
+            tab.keyboard.press('ArrowLeft')
         tab.locator("#page .manuscript").click()
         assert tab.locator("#original-scan img").get_attribute("src").endswith("manuscript.png")
         tab.keyboard.press("Escape")
@@ -45,9 +45,9 @@ def exercise(browser, root, book):
         tab.keyboard.press("Escape")
     if book == "teves":
         tab.evaluate("test.move(test.chapters.findIndex(c=>c.page===27))")
-        tab.locator("#next").click()
+        tab.keyboard.press('ArrowLeft')
         assert tab.locator("#page .body").get_attribute("data-part") == "27"
-        tab.locator("#prev").click()
+        tab.keyboard.press('ArrowRight')
         tab.locator("#page sup a").first.click()
         assert tab.locator("#page .note:focus").count()
         tab.locator("#counter").click()

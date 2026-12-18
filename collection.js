@@ -83,7 +83,13 @@ function createCollection(data, bookId, savedPosition, savePosition=()=>{}) {
     return entry?.book===bookId ? resumePosition(entry) : null;
   }
   const directed=new URLSearchParams(location.search).has('p') || location.hash==='#fin';
-  const result=resumePosition(window.BookSearch?.destination);
+  const study=window.Study?.init(chapters,bookId,makeSheet,position=>{
+    const dest=resumePosition(position);
+    if(!ready || !dest) return false;
+    move(dest.index,dest.anchor,'pushState');
+    return true;
+  });
+  const result=resumePosition(study?.destination ?? window.BookSearch?.destination);
   const restored=historyPosition() ?? result ?? (directed ? null : resumePosition(savedPosition));
   let index=restored?.index ?? Math.max(0,requestedChapter());
   let local=0, pending=restored?.anchor ?? requestedPosition(chapters[index]);
@@ -314,6 +320,7 @@ function createCollection(data, bookId, savedPosition, savePosition=()=>{}) {
     const position={chapter:c.page,anchor:resizeAnchor ?? pageAnchor()};
     savePosition(position);
     window.BookSearch?.showMatch(c,c.pages[n]);
+    study?.render(c,c.pages[n],n);
     try {
       const h=window.history;
       h?.replaceState({...h.state,reading:{book:bookId,...position}},'');
