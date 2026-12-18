@@ -6,6 +6,8 @@ from playwright.sync_api import sync_playwright
 from resume import HOME, serve
 
 root = Path.cwd()
+# Pages otherwise serves the library HTML with HTTP 200 for missing book JSON.
+assert (root / "404.html").is_file()
 catalog = json.loads((root / "library.json").read_text())
 books = {item["id"] for item in catalog}
 source = Path(__file__).resolve().parents[1]
