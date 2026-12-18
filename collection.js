@@ -83,7 +83,8 @@ function createCollection(data, bookId, savedPosition, savePosition=()=>{}) {
     return entry?.book===bookId ? resumePosition(entry) : null;
   }
   const directed=new URLSearchParams(location.search).has('p') || location.hash==='#fin';
-  const restored=historyPosition() ?? (directed ? null : resumePosition(savedPosition));
+  const result=resumePosition(window.BookSearch?.destination);
+  const restored=historyPosition() ?? result ?? (directed ? null : resumePosition(savedPosition));
   let index=restored?.index ?? Math.max(0,requestedChapter());
   let local=0, pending=restored?.anchor ?? requestedPosition(chapters[index]);
   let ready=false, revision=0, timeout, previousLayout;
@@ -112,6 +113,7 @@ function createCollection(data, bookId, savedPosition, savePosition=()=>{}) {
     const c=active(), p=c.pages[local];
     if (pending!==null || !p || !c.scans) return;
     const source=sourcePage(c,p);
+    byId('settings').open=false;
     showScan(Math.max(0,c.scans.findIndex(s=>s.page===source)));
     scanDialog.showModal();
   };
@@ -311,6 +313,7 @@ function createCollection(data, bookId, savedPosition, savePosition=()=>{}) {
     page.scrollTop=0;
     const position={chapter:c.page,anchor:resizeAnchor ?? pageAnchor()};
     savePosition(position);
+    window.BookSearch?.showMatch(c,c.pages[n]);
     try {
       const h=window.history;
       h?.replaceState({...h.state,reading:{book:bookId,...position}},'');
@@ -478,6 +481,12 @@ function createCollection(data, bookId, savedPosition, savePosition=()=>{}) {
     const entry=historyPosition();
     const dest=entry?.index ?? requestedChapter();
     if (dest>=0) move(dest,entry?.anchor ?? requestedPosition(chapters[dest]),null);
+  });
+  window.BookSearch?.connect(position=>{
+    const target=resumePosition(position);
+    if (!ready || !target) return false;
+    move(target.index,target.anchor,'pushState');
+    return true;
   });
   return {start,schedule,turn,select,followNote};
 }
