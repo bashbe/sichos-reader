@@ -413,7 +413,7 @@ function content(p, measuring=false) {
   const scale=(size,leading)=>size ? ' style="--fit:'+size+';--leading:'+leading+'"' : '';
   const fit=scale(p.fit,p.leading);
   const noteFit=p.noteFit ? scale(p.noteFit,1) : fit;
-  const body = bodyPassage(p.start,p.end);
+  const body = p.excerpt ? passage(words,p.start,p.end) : bodyPassage(p.start,p.end);
   let html = body ? '<div class="body '+layoutKind+'" data-part="'+record.page+'"'+fit+' dir="rtl" lang="'+(record.lang||'he')+'">'+body+'</div>' : '';
   if (body && p.ornament) {
     html += '<img class="end-mark" src="fleuron.svg" width="76" height="10" alt="">';
@@ -917,7 +917,7 @@ page.addEventListener('click',e=>{
   collection.followNote(key);
 });
 document.addEventListener('keydown',e=>{
-  if (document.querySelector('dialog[open]')) return;
+  if (document.querySelector('dialog[open]') || e.defaultPrevented) return;
   if (settings.open) {
     if (e.key==='Escape') {
       settings.open=false;
@@ -934,7 +934,7 @@ frame.addEventListener('touchcancel',()=>{touch=null;});
 frame.addEventListener('touchend',e=>{
   if(!touch || e.touches.length || window.getSelection()?.toString()) return;
   const dx=e.changedTouches[0].clientX-touch.clientX, dy=e.changedTouches[0].clientY-touch.clientY;
-  if(Math.abs(dx)>55 && Math.abs(dx)>2*Math.abs(dy)) turn(dx>0?1:-1);
+  if(Math.abs(dx)>55 && Math.abs(dx)>2*Math.abs(dy) && !window.Study?.adjusting) turn(dx>0?1:-1);
   touch=null;
 },{passive:true});
 // Save on interaction. A mobile browser may discard a tab without pagehide.

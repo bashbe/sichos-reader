@@ -14,8 +14,13 @@
   <script defer src="semantic.js?v=3"></script>
   <script defer src="search.js?v=4"></script>
   <script defer src="presentation.js?v=2"></script>
-  <script defer src="collection.js?v=62"></script>
-  <script defer src="reader.js?v=61"></script>
+  <link rel="stylesheet" href="study.css?v=1">
+  <script defer src="study-text.js?v=1"></script>
+  <script defer src="study-store.js?v=1"></script>
+  <script defer src="study-share.js?v=1"></script>
+  <script defer src="study.js?v=1"></script>
+  <script defer src="collection.js?v=63"></script>
+  <script defer src="reader.js?v=62"></script>
 </head>
 <body class="kovets">
   <header id="running">
@@ -26,15 +31,27 @@
     <button type="button" id="search-open" aria-label="Search" title="Search" aria-haspopup="dialog" aria-controls="search-dialog">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
     </button>
+    <div id="pin-bar" dir="ltr" hidden>
+      <button id="pin-stop" class="icon" aria-label="Leave selection"></button>
+      <span id="pin-status" role="status"></span>
+      <button id="pin-forward" class="icon" aria-label="Next character"></button>
+      <button id="pin-back" class="icon" aria-label="Previous character"></button>
+      <button id="pin-confirm" class="icon" aria-label="Confirm pin"></button>
+    </div>
   </header>
   <main id="frame" aria-label="Reading page">
     <article id="page" class="paper" dir="rtl"></article>
+    <button id="next" class="edge" aria-label="Next page" disabled></button>
+    <button id="prev" class="edge" aria-label="Previous page" disabled></button>
+    <div id="marks"></div>
+    <div id="pin-lens" hidden dir="rtl"></div>
     <article id="measure" dir="rtl" class="paper" inert aria-hidden="true"></article>
     <div id="state"><span role="status">Preparing pages…</span> <button id="retry" hidden>Try again</button></div>
   </main>
   <div id="notice" lang="he" dir="rtl" hidden>בלתי מוגה</div>
   <nav dir="rtl" aria-label="Reading controls">
-    <button id="prev" class="icon" aria-label="Previous page" title="Previous page" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button id="pen" class="icon" aria-label="Study tools" aria-expanded="false" aria-controls="pen-menu" disabled></button>
+    <div id="pen-menu" dir="ltr" hidden></div>
     <button id="fullscreen" class="icon" aria-label="Full screen" title="Full screen">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="enter" d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><path class="exit" d="M4 9h5V4m6 0v5h5M9 20v-5H4m11 5v-5h5"/></svg>
     </button>
@@ -61,8 +78,13 @@
         </div>
       </div>
     </details>
-    <button id="next" class="icon" aria-label="Next page" title="Next page" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button id="bookmark" class="icon" aria-label="Add bookmark" disabled></button>
   </nav>
+  <dialog id="notebook" aria-labelledby="panel-title">
+    <div class="panel-top"><h2 id="panel-title"></h2><button class="icon" aria-label="Close" id="panel-close"></button></div>
+    <div id="panel-body"></div>
+  </dialog>
+  <div id="study-message" hidden role="status"></div>
   <dialog lang="he" dir="rtl" id="toc" aria-labelledby="toc-title">
     <div class="toc-heading"><h2 id="toc-title">תוכן העניינים</h2><form method="dialog"><button aria-label="סגירה">×</button></form></div>
     <div class="book-tools"><a class="source" target="_blank" rel="noopener">הקובץ המקורי ↗</a><span>עמוד</span></div>
