@@ -133,10 +133,34 @@ window.Study=(()=>{
     function visible(span) {
       return span.a.c<=view.c.page && view.c.page<=span.b.c;
     }
+    function findCell(p) {
+      return currentCells().find(x=>model.compatible(x.p,p)&&!model.compare(x.p,p));
+    }
     function locate(p) {
       if(!p||p.c!==view.c.page) return null;
       if(view.c.src) return p.i===view.n?page.getBoundingClientRect():null;
-      return currentCells().find(x=>model.compatible(x.p,p)&&!model.compare(x.p,p))?.range.getBoundingClientRect();
+      return findCell(p)?.range.getBoundingClientRect();
+    }
+    // Resolve the direction of this glyph, including numbers in RTL text.
+    // A collapsed range at the end can jump across a bidi run, so use the
+    // starting edge and derive the other edge from the glyph box.
+    function startsOnRight(cell,r) {
+      if(cell.rtl!==undefined) return cell.rtl;
+      const caret=cell.range.cloneRange();
+      caret.collapse(true);
+      const x=caret.getClientRects()[0]?.left;
+      cell.rtl=x!=null && x>=r.left-1 && x<=r.right+1
+        ? x>r.left+r.width/2 : getComputedStyle(cell.range.startContainer.parentElement).direction==='rtl';
+      return cell.rtl;
+    }
+    function drawPin(p,rect) {
+      if(!p||p.c!==view.c.page||view.c.src) return;
+      const cell=findCell(p);
+      if(!cell) return;
+      const r=cell.range.getBoundingClientRect();
+      const x=startsOnRight(cell,r)!==!!p.after?r.right:r.left;
+      const cursor=el(marks,'i','pin-cursor');
+      Object.assign(cursor.style,{top:r.top-rect.top+'px',left:x-rect.left+'px',height:r.height+'px'});
     }
     function paint() {
       $('pen').classList.toggle('has-draft',!!draft());
@@ -152,22 +176,19 @@ window.Study=(()=>{
         const r=locate(item.span.a);
         if(r) positions.push({item,y:Math.max(0,Math.min(rect.height-28,r.top-rect.top+r.height/2-14))});
       }
-      markRange('reading-passage',focus);
+      if(focus?.bookmark) drawPin(focus.a,rect);
+      else markRange('reading-passage',focus);
       $('bookmark').classList.toggle('marked',positions.some(v=>v.item.kind==='bookmark'));
       if(mode) {
         $('pin-status').textContent=mode==='bookmark'?'Place bookmark':mode==='start'?'Select start':mode==='left-pin'?'Move start':'Select end';
-        $('pin-status').title='Tap a letter, adjust, then confirm';
+        $('pin-status').title='Tap between letters, then confirm';
         const chosen=locate(pin);
-        $('pin-confirm').disabled=!chosen;
+        const bounds=start&&pin?model.between(start,pin):null;
+        $('pin-confirm').disabled=!chosen||!!(start&&!bounds);
         for(const id of ['pin-back','pin-forward']) $(id).disabled=!chosen||!!view.c.src;
-        if(start && pin) markRange('ink-selection',model.compare(start,pin)<0?{a:start,b:pin}:{a:pin,b:start});
-        for(const p of [start,pin]) {
-          const r=locate(p);
-          if(!r) continue;
-          const cursor=el(marks,'i','pin-cursor');
-          Object.assign(cursor.style,{top:r.top-rect.top+'px',left:r.left-rect.left+'px',
-            width:r.width+'px',height:r.height+'px'});
-        }
+        if(bounds) markRange('ink-selection',bounds);
+        drawPin(start,rect);
+        drawPin(pin,rect);
       }
       const groups=[];
       for(const pos of positions.sort((a,b)=>a.y-b.y)) {
@@ -218,7 +239,7 @@ window.Study=(()=>{
       window.getSelection()?.removeAllRanges();
       if(current||first) jump(current||first);
       status();
-      if(!current) notify('Tap a letter, adjust, then confirm');
+      if(!current) notify('Tap between letters, then confirm');
     }
     function confirmPin() {
       if(!pin) return;
@@ -231,9 +252,11 @@ window.Study=(()=>{
         db.put({id:'draft',start,editId:editing?.id});
         mode='end';pin=null;
         status();
-        notify('Turn pages or tap the last letter');
+        notify('Place the other pin, here or on another page');
       } else {
-        const span=model.selection(start,pin), old=editing;
+        const bounds=model.between(start,pin);
+        if(!bounds) return;
+        const span=model.selection(bounds.a,bounds.b), old=editing;
         if(!span) return;
         stop();
         if(old) {
@@ -250,7 +273,7 @@ window.Study=(()=>{
     $('pin-confirm').onclick=confirmPin;
     for(const [id,delta] of [['pin-back',-1],['pin-forward',1]]) $(id).onclick=()=>{
       if(!pin) return;
-      const next=model.step(pin,delta);
+      const next=model.moveGap(pin,delta);
       if(!locate(next)) jump(next);
       pin=next;
       paint();
@@ -278,7 +301,9 @@ window.Study=(()=>{
         return;
       }
       $('study-message').hidden=true;
-      pin=cell.p;
+      const rtl=startsOnRight(cell,cell.rect);
+      const right=x>=cell.rect.left+cell.rect.width/2;
+      pin={...cell.p,after:rtl!==right};
       paint();
       if(!drag) return;
       const r=cell.rect, f=frame.getBoundingClientRect();
@@ -287,7 +312,8 @@ window.Study=(()=>{
       for(const v of list.slice(Math.max(0,i-5),i+6)) {
         if(!model.compatible(pin,v.p)) continue;
         if(v.p.g===0) lens.append(' ');
-        el(lens,v===cell?'mark':'span','',v.ch);
+        const text=el(lens,'span','',v.ch);
+        if(v===cell) text.className=right?'caret-right':'caret-left';
       }
       lens.hidden=false;
       lens.style.left=Math.max(0,Math.min(f.width-172,r.left-f.left-86))+'px';
@@ -478,8 +504,8 @@ window.Study=(()=>{
           db.put({id:'draft',start:first,editId:item?.id,movingStart});
           begin(movingStart?'left-pin':'end',first,current,item);
         }
-        button(tools,'Move start',()=>change(span.b,span.a,true),'pin');
-        button(tools,'Move end',()=>change(span.a,span.b),'pin');
+        button(tools,'Move start',()=>change({...span.b,after:true},span.a,true),'pin');
+        button(tools,'Move end',()=>change(span.a,{...span.b,after:true}),'pin');
       },'pin');
       button(more,'Delete',()=>remove(item,span),'trash','danger');
       update();
@@ -493,7 +519,7 @@ window.Study=(()=>{
       const span=item.span;
       const b=button(line,'',()=>{
         if(item.detached||edit) return inspect(item);
-        close();focus=span;jump(span.a);paint();
+        close();focus=item.kind==='bookmark'?{a:span.a,bookmark:true}:span;jump(span.a);paint();
       });
       const heading=item.detached?'Source changed':model.info(span.a).name;
       el(b,'small','',heading).dir='auto';

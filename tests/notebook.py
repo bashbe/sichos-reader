@@ -28,18 +28,20 @@ def exercise(browser):
     def tap(label):
         tab.get_by_role('button',name=label,exact=True).tap()
 
-    def letter(i,scope='.body'):
-        x,y=tab.evaluate("""([i,scope])=>{
+    def gap(i,scope='.body',after=False):
+        x,y=tab.evaluate("""([i,scope,after])=>{
           const cells=[];
           const model=studyText([],'',null);
           model.walk(document.querySelector('#page '+scope),(node,left,right)=>{
             const r=new Range();
             r.setStart(node,left);r.setEnd(node,right);
             const b=r.getBoundingClientRect();
-            cells.push([b.x+b.width/2,b.y+b.height/2]);
+            r.collapse(true);
+            const rtl=r.getBoundingClientRect().left>b.x+b.width/2;
+            cells.push([b.x+b.width*(rtl!==after ? .82 : .18),b.y+b.height/2]);
           });
           return cells.at(i);
-        }""",[i,scope])
+        }""",[i,scope,after])
         tab.touchscreen.tap(x,y)
 
     def visit(book,p):
@@ -61,11 +63,19 @@ def exercise(browser):
     tab.tap('#pen')
     shot('menu')
     tap('Select passage')
-    letter(9)
+    gap(9)
+    first=tab.locator('.pin-cursor').bounding_box()
+    assert first['width']==2
     tab.tap('#pin-forward')
+    second=tab.locator('.pin-cursor').bounding_box()
+    assert second['x']<first['x']
     shot('pin')
     confirm()
-    letter(60)
+    gap(10)
+    assert tab.is_disabled('#pin-confirm')
+    gap(10,after=True)
+    assert tab.evaluate("Array.from(CSS.highlights.get('ink-selection'),r=>r.toString()).join('')")=='ג'
+    gap(60,after=True)
     confirm()
     shot('passage')
     original=tab.inner_text('.excerpt')
@@ -103,7 +113,8 @@ def exercise(browser):
     receiver.close()
     close()
     tab.tap('#bookmark')
-    letter(15)
+    gap(15,after=True)
+    bookmark_pin=tab.locator('.pin-cursor').bounding_box()
     confirm()
     tab.fill('[aria-label="Bookmark name"]','Return here')
     tap('Done')
@@ -121,7 +132,7 @@ def exercise(browser):
     tab.wait_for_selector('#study-message:has-text("0 entries")')
     close()
     menu('Select passage')
-    letter(-13)
+    gap(-14,after=True)
     confirm()
     tab.tap('#pin-stop')
     tab.reload()
@@ -132,7 +143,7 @@ def exercise(browser):
     for event,x in [('touchStart',90),('touchMove',180),('touchMove',280),('touchEnd',None)]:
         cdp.send('Input.dispatchTouchEvent',dict(type=event,touchPoints=[dict(x=x,y=350)] if x else []))
     tab.wait_for_function("n=>parseInt(document.querySelector('#pagination').textContent)>n",arg=int(before))
-    letter(22)
+    gap(22,after=True)
     confirm()
     assert len(''.join(tab.inner_text('.excerpt').split()))==36
     close()
@@ -142,11 +153,16 @@ def exercise(browser):
     tap('Highlight')
     close()
     menu('Select passage')
-    letter(8,'.note')
+    # The first number of this note reads left to right.
+    gap(0,'.note')
+    number=tab.locator('.pin-cursor').bounding_box()
+    gap(0,'.note',after=True)
+    assert tab.locator('.pin-cursor').bounding_box()['x']>number['x']
+    gap(8,'.note',after=True)
     confirm()
-    letter(16)
+    gap(16)
     assert tab.is_disabled('#pin-confirm')
-    letter(2,'.note')
+    gap(2,'.note')
     confirm()
     assert len(''.join(tab.inner_text('.excerpt').split()))==7
     tap('Share')
@@ -154,9 +170,9 @@ def exercise(browser):
     close()
     tab.on('dialog',lambda dialog: dialog.accept())
     menu('Select passage')
-    letter(0)
+    gap(0)
     confirm()
-    letter(-1)
+    gap(-1,after=True)
     confirm()
     tap('Share')
     tab.get_by_label('Format').select_option('Square')
@@ -173,7 +189,7 @@ def exercise(browser):
     menu('Resume selection')
     tap('Edit pins')
     tap('Move end')
-    letter(5)
+    gap(5,after=True)
     confirm()
     assert len(''.join(tab.inner_text('.excerpt').split()))==6
     tap('Delete')
@@ -182,7 +198,7 @@ def exercise(browser):
     assert tab.locator('.study-entry').count()==1
     tab.locator('.study-entry button').first.tap()
     tab.wait_for_selector('.margin-mark')
-    assert tab.evaluate("CSS.highlights.has('reading-passage')")
+    assert tab.locator('.pin-cursor').bounding_box()==bookmark_pin
     visit('bosi',1)
     menu('Share page')
     tab.wait_for_selector('canvas')
@@ -197,9 +213,9 @@ def exercise(browser):
     close()
     visit('iyun',4)
     menu('Select passage')
-    letter(4,'.text-sheet')
+    gap(4,'.text-sheet')
     confirm()
-    letter(60,'.text-sheet')
+    gap(60,'.text-sheet',after=True)
     confirm()
     tap('Share')
     tab.wait_for_selector('canvas')

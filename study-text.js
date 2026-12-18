@@ -72,6 +72,29 @@ function studyText(chapters,book,makeSheet) {
     }
     return p;
   }
+  // A pin belongs to one edge of a grapheme. Retaining the side keeps a
+  // line-ending caret on that line across a page turn or draft restore.
+  function moveGap(p,delta) {
+    const forward=delta>0;
+    if(!!p.after!==forward) return {...p,after:forward};
+    const next=step(p,delta);
+    if(next===p) return p;
+    // Leave room to stop on either side of the space between words.
+    const sameWord=p.c===next.c && p.i===next.i;
+    return {...next,after:sameWord?forward:!forward};
+  }
+  // Existing highlights, exports and share links store inclusive graphemes.
+  // Convert the two boundaries only after ordering them in reading order.
+  function between(first,last) {
+    if(!compatible(first,last)) return null;
+    const order=compare(first,last);
+    if(!order && !!first.after===!!last.after) return null;
+    if(order>0 || (!order && first.after)) [first,last]=[last,first];
+    const a=first.after?step(first,1):first;
+    const b=last.after?last:step(last,-1);
+    if((first.after && a===first)||(!last.after && b===last)||compare(a,b)>0) return null;
+    return {a:point(a,a.i,a.g),b:point(b,b.i,b.g)};
+  }
   function destination(p) {
     if(!valid(p)) return null;
     const c=chapter(p),pos=word(p).pos;
@@ -120,7 +143,7 @@ function studyText(chapters,book,makeSheet) {
     return [left.slice(-16),right.slice(0,16)];
   }
   function capture(p) {
-    return {...point(p,p.i,p.g),block:word(p).token?.paragraph??p.i,context:context(p)};
+    return {...point(p,p.i,p.g),after:!!p.after,block:word(p).token?.paragraph??p.i,context:context(p)};
   }
   function relocate(p) {
     if(!Array.isArray(p?.context) || p.context.length!==2 || !p.context.every(s=>typeof s==='string'&&s.length<=16)) return null;
@@ -135,7 +158,7 @@ function studyText(chapters,book,makeSheet) {
       const n=compact(list[i].text).length;
       if(offset<n) {
         for(const [g,ch] of letters(list[i]).entries()) {
-          if(offset===0) return capture(point(p,i,g));
+          if(offset===0) return capture({...point(p,i,g),after:p.after});
           offset-=ch.length;
         }
         return null;
@@ -251,6 +274,6 @@ function studyText(chapters,book,makeSheet) {
     }
     return result;
   }
-  return {chapter,stream,word,letters,step,point,compatible,compare,includes,valid,destination,pieces,
+  return {chapter,stream,word,letters,moveGap,between,point,compatible,compare,includes,valid,destination,pieces,
     selection,capture,relocate,restore,link,incoming,info,walk,visible,ranges,makeSheet};
 }

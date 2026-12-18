@@ -39,9 +39,9 @@ Queries run in the browser. The first query loads the search index. After changi
 
 ## Studying a passage
 
-Swipe to turn pages. Desktop readers can click the outer margins or use the arrow keys. The left ribbon places a bookmark. Tap a character, adjust with the top arrows, confirm and optionally name the bookmark. An image page can be bookmarked as a whole.
+Swipe to turn pages. Desktop readers can click the outer margins or use the arrow keys. The left ribbon places a bookmark. Tap between letters, adjust with the top arrows, confirm and optionally name the bookmark. An image page can be bookmarked as a whole.
 
-Open the pen on the right and choose **Select passage**. Tap or hold and drag to the first letter, then confirm the pin. Navigate as usual and confirm the last letter. The endpoints are inclusive and can be set in either order. The main text can span sections. A selection inside a printed note stays within that same note, even across a page break. **Resume selection** restores a pending pin or passage for this book.
+Open the pen on the right and choose **Select passage**. Place a pin just before the first letter by tapping or holding and dragging. Confirm it, navigate as usual and place the second pin just after the last letter. Only text between the pins is selected. You can place them in either order. The main text can span sections. A selection inside a printed note stays within that same note, even across a page break. **Resume selection** restores a pending pin or passage for this book.
 
 Choose a color, add a private note, or open **Share**. Tap a highlight or a margin symbol to edit it. **My notebook** includes filters, search and navigation. Tap an entry to jump to it or use its side icon to edit. Entries are stored in IndexedDB for this browser and site. Export a JSON backup for each book before clearing site data or changing devices. Backups include private notes and exclude the unfinished selection. Import merges entries by ID and keeps the more recent version. Entries whose source cannot be verified remain available for manual repositioning.
 

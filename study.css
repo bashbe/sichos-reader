@@ -21,10 +21,13 @@
 .margin-mark svg{width:16px}
 #marks .margin-mark:disabled{pointer-events:none}
 .pin-cursor,.paint{position:absolute;border-radius:2px}
-.pin-cursor{background:#327a693d;box-shadow:0 0 0 1.5px var(--accent)}
+.pin-cursor{width:2px;transform:translateX(-50%);background:var(--accent);box-shadow:0 0 0 1px #fffefa99}
 .pin-cursor:before{content:"";position:absolute;top:-6px;right:calc(50% - 4px);width:8px;height:8px;border-radius:50%;background:var(--accent)}
 #pin-lens{position:absolute;pointer-events:none;width:172px;overflow:hidden;white-space:nowrap;box-shadow:0 2px 10px #0002;border:1px solid var(--line);font:28px/1.7 VTFronk,serif;text-align:center;background:var(--paper);border-radius:10px}
-#pin-lens mark{background:#bcddcc}
+#pin-lens .caret-left,#pin-lens .caret-right{position:relative}
+#pin-lens :is(.caret-left,.caret-right)::after{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--accent)}
+#pin-lens .caret-right::after{right:-1px}
+#pin-lens .caret-left::after{left:-1px}
 ::highlight(ink-yellow),.ink-yellow{background-color:#faeaa4}
 ::highlight(ink-green),.ink-green{background-color:#bde6c8}
 ::highlight(ink-blue),.ink-blue{background-color:#bedff6}

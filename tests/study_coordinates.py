@@ -21,6 +21,15 @@ CHECK = """() => {
      if(cells.length!==count) errors.push([c.page,j,'count',cells.length,count]);
      const bad=cells.find(({p,ch})=>model.letters(model.word(p))[p.g]!==ch);
      if(bad) errors.push([c.page,j,bad.p,bad.ch,model.word(bad.p).text]);
+     for(const {p} of cells) {
+       const after=model.moveGap(p,1);
+       const single=model.between(after,p);
+       if(!single || model.compare(single.a,p) || model.compare(single.b,p)
+         || model.between(after,after) || model.between(p,model.moveGap(after,-1))) {
+         errors.push([c.page,j,p,'caret mismatch']);
+         break;
+       }
+     }
      if(c.sheet) continue;
      const streams=new Map();
      for(const cell of cells) {
@@ -30,7 +39,14 @@ CHECK = """() => {
      }
      for(const group of streams.values()) {
        const a=group[0].p,b=group.at(-1).p;
-       const span=model.selection(a,b);
+       const end=model.moveGap(b,1);
+       const bounds=model.between(end,a);
+       const span=model.selection(bounds.a,bounds.b);
+       if(group.length>1) {
+         const inner=model.between(model.moveGap(a,1),b);
+         if(group.length===2 ? inner : !inner||model.compare(inner.a,group[1].p)||model.compare(inner.b,group.at(-2).p))
+           errors.push([c.page,j,a,'wrong inner edges']);
+       }
        const expected=group.map(x=>x.ch).join('');
        if(span.text.replaceAll(/\\s/gu,'')!==expected) errors.push([c.page,j,a,'text']);
        const root=document.createElement('article');
