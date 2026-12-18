@@ -38,7 +38,7 @@ Use one [preset or local presentation](docs/presentation.md) per chapter. Compar
 - Review every page visually. Check whether a text layer represents the ink correctly. OCR printed scans in Hebrew and compare the results with the original. Prefer an accompanying printed transcription for handwriting.
 - Separate running heads, main text, marginal folios, comments and notes. Read each set of columns from right to left. Use the actual selection boundaries, including changes within a column. When the edition greys out surrounding material, include only the selected black text and its notes in the reader. Check transitions within a line, including in the footnotes. Keep the original PDF and scans intact.
 - Display handwriting as an expandable image beside the selectable transcription. Keep the image with the transcription when larger text spans several screens. Indicate where OCR was used. Keep doubtful readings open for correction. Never invent missing words or assign a reference by guesswork.
-- In the Seder Dach edition, the manuscript on PDF page 35 appears to the right of its printed key. The key responds to **Aa**. Pages 36–60 and 77–91 use OCR. Their scan images are available through **Scan**. The transcription is in [iyun_sources.json](scripts/iyun_sources.json).
+- In the Seder Dach edition, the manuscript on PDF page 35 appears to the right of its printed key. The key responds to **Aa**. Pages 36–60 and 77–91 use OCR. Keep the upper right corner for the search button. Put **Scan** in **Aa** beside the original PDF link when a scan is available. The transcription is in [iyun_sources.json](scripts/iyun_sources.json).
 
 ## Footnotes and blank space
 

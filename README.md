@@ -21,6 +21,12 @@ From the repository root, run `python -m http.server 8000` and open [the library
 
 Open [Chanukah](http://localhost:8000/read.html?book=chanukah) or [Hei Teves](http://localhost:8000/read.html?book=teves) directly while the server is running.
 
+## Search
+
+Tap the magnifying glass in the upper right to search the current book or, from the library, all books. Select a different scope in the dialog or enable **Exact** to limit results to the words entered. A result opens the matching passage or footnote.
+
+Queries run in the browser. The first query loads the search index. After changing the books, rebuild it with `python scripts/search.py` from the repository root with Node.js, linkedom, NumPy and scikit-learn installed. Run `node tests/search.cjs` and `python -B tests/search_ui.py` to check matching and mobile navigation.
+
 ## Resuming a book
 
 Reopen a book from the library to return to the last passage in this browser. Each book has a separate local storage entry for its chapter, reading position, text size and alignment. The reader saves on page turns and Aa changes, even when the browser closes before the next layout. A new link to a specific PDF page or chapter takes priority. Reloading the current browser history entry preserves its position.
@@ -102,7 +108,7 @@ The reader loads the embedded font subsets from `fonts/bosi/` for this book. To 
 
 Open [Seder Dach](http://localhost:8000/read.html?book=iyun) or the [detailed index](http://localhost:8000/read.html?book=iyun&p=4). The [page inventory](docs/iyun-pages.md) documents the choice of text or facsimile for every leaf, the missing references in the original excerpt and the limits of the checks.
 
-The 41 archival pages have selectable transcriptions. Open **Scan** to compare a passage with the original. The [transcription file](scripts/iyun_sources.json) stores paragraph roles, checked note numbers in braces, and notes by PDF page. Edit that file for corrections before regenerating the book. The reader omits grey context and its notes. On page 35 the manuscript appears beside its selectable key. Tap the handwriting to enlarge it or use **Scan** to see the full printed page.
+The 41 archival pages have selectable transcriptions. Open **Aa → Scan** to compare a passage with the original. The [transcription file](scripts/iyun_sources.json) stores paragraph roles, checked note numbers in braces, and notes by PDF page. Edit that file for corrections before regenerating the book. The reader omits grey context and its notes. On page 35 the manuscript appears beside its selectable key. Tap the handwriting to enlarge it or use **Scan** to see the full printed page.
 
 The importer requires the exact bundled PDF plus the Lahak PDF and JSON. It compares both complete discourses before reusing the text. Run from the repository root with PyMuPDF, Pillow, fonttools, Brotli and lxml installed. The importer keeps existing WebP reproductions. To rebuild those files too, move the old `books/iyun/` directory aside before running the importer.
 

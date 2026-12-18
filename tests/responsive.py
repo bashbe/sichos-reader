@@ -39,6 +39,7 @@ def exercise(browser, root, book):
         tab.locator("#page .manuscript").click()
         assert tab.locator("#original-scan img").get_attribute("src").endswith("manuscript.png")
         tab.keyboard.press("Escape")
+        tab.locator("#settings summary").click()
         tab.locator("#compare").click()
         assert tab.locator("#original-scan a").get_attribute("href").endswith("#page=35")
         tab.keyboard.press("Escape")
