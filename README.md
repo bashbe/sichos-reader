@@ -13,7 +13,13 @@ A single-column reader for Hebrew and Yiddish texts, built with HTML, CSS and Ja
 | Bosi LeGani, 5727 and 5747 | [Chapter 17, both discourses and correspondence](books/bosi.json) | [Indexed edition](books/bosi.pdf) |
 | Bosi LeGani · LeIyuna, Seder Dach | [Discourses, sources, Yiddish transcripts and studies](books/iyun.json) | [140-page edition](books/iyun.pdf) |
 
-All readings appear in the library. Their covers, original PDF files and font subsets are bundled with the reader. Open **Aa** to view the source PDF at the current passage.
+All readings appear in the local development library. Their covers, original PDF files and font subsets are bundled with the reader. Open **Aa** to view the source PDF at the current passage.
+
+## Public site
+
+Build into a fresh directory with `python scripts/build_site.py /tmp/sichos-site`. From the repository root, verify the build with `(cd /tmp/sichos-site && python -B "$OLDPWD/tests/public_site.py")` using Playwright and Chromium. Publish the output directory as a complete replacement for the previous site. Keep the repository and development server separate from the public files.
+
+Chanukah is currently unpublished. Its entry in [library.json](library.json) has `"published": false`. The build omits its catalog entry, search passages, text, cover and PDF. Remove that flag and rebuild to restore it. Local reading and layout tests still use the full collection.
 
 ## Run locally
 

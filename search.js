@@ -120,7 +120,7 @@ window.BookSearch=(()=>{
     dialog.showModal();
     input.focus();
     input.select();
-    catalog??=json('library.json?v=4').then(items=>{
+    catalog??=json('library.json?v=5').then(items=>{
       for(const b of items) titles.set(b.id,b.title);
     }).catch(()=>{catalog=null; throw Error('No catalog');});
     run();
@@ -191,7 +191,7 @@ window.BookSearch=(()=>{
         return;
       }
       if(book && !sectionTitle) return;
-      index??=json('search-index.json?v=2').then(Semantic.create).catch(error=>{index=null;throw error;});
+      index??=json('search-index.json?v=3').then(Semantic.create).catch(error=>{index=null;throw error;});
       const find=await index;
       if(!dialog.open || id!==revision) return;
       const results=find(query,book,exact.checked);

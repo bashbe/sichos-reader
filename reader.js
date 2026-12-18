@@ -994,6 +994,11 @@ async function load() {
     const [response,definitions]=await Promise.all([
       fetch('books/'+bookId+'.json?v=8'), fetch('presets.json?v=2')
     ]);
+    // Old bookmarks for unpublished books should return to the library.
+    if(response.status===404) {
+      location.replace('./');
+      return;
+    }
     if(!response.ok || !definitions.ok) throw Error('Book or presets unavailable');
     const data=await response.json();
     await Presentation.install(data,bookId,await definitions.json());
