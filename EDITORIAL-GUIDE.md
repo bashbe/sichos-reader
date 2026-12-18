@@ -18,6 +18,7 @@ Use one [preset or local presentation](docs/presentation.md) per chapter. Compar
 - After a notification or other fullscreen exit, restore the same first word when the original screen size returns. Keep that position across intermediate browser resizes. A page turn, chapter or section jump, or Aa change takes priority. For a page containing only notes, keep the exact continuation. For an index, keep the first visible row.
 - Search only the open book from the reader and all books from the library. Keep the scope automatic. In the reader, show only the section heading and the excerpt. Use the section containing the call for a footnote. Keep the book title in library results. Omit match type labels in both views. Highlight whole matching phrases in excerpts and on the page without changing the layout.
 - Resume each book independently from the library. Restore Aa and alignment before measuring the passage. Save the first visible body word, note continuation, index row or image, since a screen number depends on the device. Honor links to a specific passage.
+- In the interactive table of contents, indicate the current chapter with text and background colors only. Keep the same font, weight, size and spacing when the selection changes.
 - Link to the original PDF at the current passage. Keep the PDF page, printed folio and screen number distinct.
 
 ## Text and type
