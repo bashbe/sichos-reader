@@ -31,11 +31,24 @@ with sync_playwright() as pw:
     tab.wait_for_selector("#shelf a")
     assert set(tab.locator("#shelf a").evaluate_all(
         "links=>links.map(a=>new URL(a.href).searchParams.get('book'))")) == books
+    tab.evaluate("document.fonts.ready")
+    cdp = tab.context.new_cdp_session(tab)
+    cdp.send("DOM.enable")
+    cdp.send("CSS.enable")
+    root_id = cdp.send("DOM.getDocument")["root"]["nodeId"]
     for item in catalog:
         entry = tab.locator(f'#shelf a[href$="book={item["id"]}"]')
         title = item.get("coverTitle", {"main": item["title"]})
         expected = " ".join(title.get(k, "") for k in ("above", "main", "below"))
         assert entry.inner_text().split() == expected.split()
+        if item.get("coverFont"):
+            lines = cdp.send("DOM.querySelectorAll", dict(
+                nodeId=root_id, selector=f'#shelf a[href$="book={item["id"]}"] h2 > *'))["nodeIds"]
+            assert lines
+            for line in lines:
+                fonts = cdp.send("CSS.getPlatformFontsForNode", dict(nodeId=line))["fonts"]
+                assert fonts and all(f["isCustomFont"] and f["familyName"] == item["coverFont"]
+                                     for f in fonts), fonts
         if item.get("cover"):
             assert entry.locator("img").get_attribute("src") == item["cover"]
             assert entry.locator(".cover").evaluate("""el=>{
