@@ -24,7 +24,7 @@ Use one [preset or local presentation](docs/presentation.md) per chapter. Compar
 ## Study tools
 
 - Keep the header height constant while placing pins. Preserve normal navigation, the contents and Aa. Place pins between letters. Record the chapter, text stream, word, grapheme and side of each pin. Keep combining marks with their letters. Check both numbered and phrase-linked notes, including starred subnotes and continuations.
-- Draw highlights and margin symbols independently of typesetting. Test a new edition with `tests/study_coordinates.py`. Preserve the transcription beside a handwritten image. Keep facsimile-only pages available for whole-page sharing and bookmarks.
+- Draw highlights, dotted underlines and margin symbols independently of typesetting. Make every visible part of an annotated passage tappable, including passages without a colored highlight. Preserve printed note links. Test a new edition with `tests/study_coordinates.py`. Preserve the transcription beside a handwritten image. Keep facsimile-only pages available for whole-page sharing and bookmarks.
 - Use the edition preset for quotations. Include only printed notes linked from the excerpt, with an option to remove calls and notes together. Offer a taller image for overflowing passages. Keep personal notes local and outside shared material.
 
 ## Text and type

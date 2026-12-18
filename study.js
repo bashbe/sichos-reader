@@ -70,10 +70,11 @@ window.Study=(()=>{
     const draft=()=>db.items.get('draft');
     const shared=model.incoming();
     let focus=shared,view,cells,mode='',start,pin,editing,cleanup,loaded=false;
-    let color='yellow',gesture;
+    let color='yellow',gesture,tap;
     try {color=localStorage.getItem('kovets.color')||color;}catch {}
     if(!db.colors.includes(color)) color='yellow';
     const swatches=new Set();
+    const passages=[];
     function hideMenu() {
       menu.hidden=true;
       $('pen').setAttribute('aria-expanded','false');
@@ -112,10 +113,18 @@ window.Study=(()=>{
     function currentCells() {
       return cells??=model.visible(view.c,view.page,page);
     }
-    function markRange(name,span) {
+    function markRange(name,span,item=null) {
       if(!span || !visible(span)) return;
       const parts=model.ranges(currentCells(),span);
       if(!parts.length) return;
+      if(item) {
+        // Use the rendered lines for both the dots and the tap targets.
+        // Leave the text nodes untouched so the reader can still paginate,
+        // select text and follow printed footnote calls.
+        const boxes=parts.flatMap(part=>Array.from(part.getClientRects())).filter(r=>r.width&&r.height);
+        if(boxes.length) passages.push({item,boxes});
+      }
+      if(!name) return;
       if(CSS.highlights) {
         let group=CSS.highlights.get(name);
         if(!group) CSS.highlights.set(name,group=new Highlight());
@@ -166,15 +175,25 @@ window.Study=(()=>{
       $('pen').classList.toggle('has-draft',!!draft());
       if(!view) return;
       marks.replaceChildren();
+      passages.length=0;
+      tap=null;
+      page.classList.remove('over-passage');
       for(const name of swatches) CSS.highlights?.delete(name);
       const positions=[];
       const rect=frame.getBoundingClientRect();
       for(const item of db.list()) {
         if(item.detached || !visible(item.span)) continue;
-        if(item.color) markRange('ink-'+item.color,item.span);
+        if(item.note||item.color) markRange(item.color&&'ink-'+item.color,item.span,item);
         if(!item.note && item.kind!=='bookmark') continue;
         const r=locate(item.span.a);
         if(r) positions.push({item,y:Math.max(0,Math.min(rect.height-28,r.top-rect.top+r.height/2-14))});
+      }
+      for(const {item,boxes} of passages) {
+        if(!item.note) continue;
+        for(const r of boxes) {
+          const line=el(marks,'i','note-underline');
+          Object.assign(line.style,{left:r.left-rect.left+'px',top:r.bottom-rect.top-2+'px',width:r.width+'px'});
+        }
       }
       if(focus?.bookmark) drawPin(focus.a,rect);
       else markRange('reading-passage',focus);
@@ -278,7 +297,7 @@ window.Study=(()=>{
       pin=next;
       paint();
     };
-    function nearest(x,y,strict=false) {
+    function nearest(x,y) {
       let best=Infinity,cell;
       for(const candidate of currentCells()) {
         const r=candidate.rect??=candidate.range.getBoundingClientRect();
@@ -287,7 +306,7 @@ window.Study=(()=>{
         const score=dy*dy*4+dx*dx;
         if(score<best){best=score;cell=candidate;}
       }
-      return best<=(strict?4:625)?cell:null;
+      return best<=625?cell:null;
     }
     function aim(x,y,drag) {
       const cell=nearest(x,y);
@@ -320,6 +339,7 @@ window.Study=(()=>{
       lens.style.top=(y-f.top<90?r.bottom-f.top+30:r.top-f.top-78)+'px';
     }
     page.addEventListener('pointerdown',e=>{
+      tap=null;
       if(!mode || !e.isPrimary || e.button!==0 || e.target.closest('.manuscript')) {gesture=null;return;}
       gesture={x:e.clientX,y:e.clientY,id:e.pointerId};
       adjusting=false;
@@ -335,6 +355,12 @@ window.Study=(()=>{
       if(adjusting) aim(e.clientX,e.clientY,true);
     });
     function release(e) {
+      // Mobile browsers can redirect a click to a nearby superscript. Use
+      // the actual touch point for notes, while leaving direct link taps alone.
+      if(!mode && passages.length && e.type==='pointerup' && e.isPrimary && e.pointerType==='touch') {
+        const {clientX,clientY}=e;
+        tap={clientX,clientY,target:document.elementFromPoint(clientX,clientY)||e.target};
+      }
       if(!gesture) return;
       clearTimeout(gesture.timer);
       if(e.type==='pointerup' && (!gesture.moved||adjusting)) aim(e.clientX,e.clientY,false);
@@ -345,15 +371,23 @@ window.Study=(()=>{
     page.addEventListener('pointerup',release);
     page.addEventListener('pointercancel',release);
     page.addEventListener('contextmenu',e=>{if(mode)e.preventDefault();});
+    function hitsAt(e) {
+      if(e.target.closest('a:not([data-destination]),button')) return [];
+      const {clientX:x,clientY:y}=e;
+      return passages.filter(({boxes})=>boxes.some(r=>
+        x>=r.left && x<=r.right && y>=r.top && y<=r.bottom)).map(({item})=>item);
+    }
+    page.addEventListener('pointermove',e=>{
+      if(!mode && e.pointerType==='mouse' && passages.length)
+        page.classList.toggle('over-passage',hitsAt(e).length>0);
+    });
     page.addEventListener('click',e=>{
       if(mode&&!e.target.closest('.manuscript')){e.preventDefault();e.stopImmediatePropagation();return;}
+      const point=e.detail&&tap?tap:e;
+      tap=null;
       if(focus) {focus=null;paint();}
-      if(e.target.closest('a:not([data-destination]),button')||window.getSelection()?.toString()) return;
-      const visibleItems=db.list().filter(v=>!v.detached&&v.color&&visible(v.span));
-      if(!visibleItems.length) return;
-      const cell=nearest(e.clientX,e.clientY,true);
-      if(!cell) return;
-      const hits=visibleItems.filter(v=>model.includes(v.span,cell.p));
+      if(window.getSelection()?.toString()) return;
+      const hits=hitsAt(point);
       if(hits.length) {e.preventDefault();e.stopImmediatePropagation();choose(hits);}
     },true);
 
