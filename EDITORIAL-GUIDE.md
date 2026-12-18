@@ -1,10 +1,10 @@
-# Sichos Reader editorial guide
+# Kovets Reader editorial guide
 
 Use this record of reader preferences and edition-specific decisions for every new kovetz. Start with the actual PDF, even if an earlier volume has a similar title. Write repository documentation, code comments, commit messages and reader controls in English. Keep the original language of the books, their titles, indexes and source references.
 
 ## Library
 
-Show the original front cover and its official title in the printed language. Preserve the title hierarchy, dates and distinguishing subtitles. Match the embedded title face and verify the actual glyphs used by the browser. The Teves and Bosi LeGani covers use JNarkis Bold. The blue study edition uses BAWSZellotana Bold. Use a flat, upright cover with a thin binding on the right. Tint the paper from the binding color in the library only. Keep the original file and reading pages unchanged.
+Show the original front cover and its official title in the printed language. Preserve the title hierarchy, dates and distinguishing subtitles. Match the embedded title face and verify the actual glyphs used by the browser. The Teves and Bosi LeGani covers use JNarkis Bold. The blue study edition uses BAWSZellotana Bold. Give covers a gentle 3D tilt and a slim paper edge with the binding on the right. Keep the proportions of a booklet. Tint the paper from the binding color in the library only. Keep the original file and reading pages unchanged.
 
 ## Presentation sources
 
