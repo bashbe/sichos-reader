@@ -23,7 +23,7 @@ function createCollection(data, bookId, savedPosition, savePosition=()=>{}) {
     c.offsets??=[[c.page,0]];
     c.notes??=[];
     c.title??=data.title;
-    c.url='?book='+bookId+'&p='+c.page;
+    c.url=ReaderRoutes.link(bookId,{p:c.page});
     if(!c.fixed) {
       if(!c.sections?.length) throw Error('Empty chapter '+c.page);
       c.sections.forEach((s,j)=>{s.ordinal=j+1;s.label??=sectionNumber(j+1);});

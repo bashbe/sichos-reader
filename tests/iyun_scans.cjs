@@ -12,6 +12,7 @@ const { document, window } = parseHTML(read('read.html', 'utf8'));
 const byId = id => document.getElementById(id);
 const location = {search: '?book=iyun&p=35', hash: ''};
 const context = {
+  ReaderRoutes:{link:(book,{p})=>'read.html?book='+book+'&p='+p},
   window, document, byId, location, URLSearchParams, console,
   getComputedStyle: () => ({fontSize:'16px'}), size:1,
   frame: {clientWidth:360, clientHeight:730}, page:byId('page'),
