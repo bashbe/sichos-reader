@@ -9,6 +9,7 @@
   },
   {
     "id": "teves",
+    "slug": "hei-teves",
     "title": "Hei Teves",
     "cover": "books/1.png",
     "binding": "#37634f",
@@ -20,6 +21,7 @@
   },
   {
     "id": "bosi",
+    "slug": "bosi-legani",
     "title": "Bosi LeGani",
     "cover": "books/bosi/cover.webp",
     "binding": "#813932",
@@ -32,6 +34,7 @@
   },
   {
     "id": "iyun",
+    "slug": "bosi-legani-leiyuna",
     "title": "Bosi LeGani · LeIyuna",
     "cover": "books/iyun/cover.webp",
     "binding": "#34567b",

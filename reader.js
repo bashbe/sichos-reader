@@ -2,7 +2,7 @@
 const byId = id => document.getElementById(id);
 const frame = byId('frame'), page = byId('page'), measure = byId('measure');
 let size=1, collection;
-const bookId=new URLSearchParams(location.search).get('book') || 'example';
+const bookId=ReaderRoutes.book || 'example';
 
 // A composer owns the words, footnotes and page breaks of a single chapter.
 function createComposer(record) {
@@ -124,7 +124,7 @@ function tokenize(paragraphs) {
         for (let i=tokens.length-1;i>=0 && tokens[i].paragraph===paragraph;i--) tokens[i].kind=kind;
         if (kind==='folio') {
           const part=p.dataset.destination;
-          if (/^\d+$/.test(part)) last.html='<a data-destination="'+part+'" href="?book='+bookId+'&amp;p='+part+'">'+last.html+'</a>';
+          if (/^\d+$/.test(part)) last.html='<a data-destination="'+part+'" href="'+ReaderRoutes.link(bookId,{p:part}).replaceAll('&','&amp;')+'">'+last.html+'</a>';
         }
       }
     }
@@ -1006,6 +1006,7 @@ async function load() {
     await document.fonts.ready;
     collection=createCollection(data,bookId,position,saveReading);
     collection.start();
+    window.startStudyMetrics?.(bookId);
   } catch(error) {
     console.error(error);
     byId('state').hidden=false;

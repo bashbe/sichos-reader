@@ -1,3 +1,4 @@
+const ReaderRoutes={link:(book,{p})=>'read.html?book='+book+'&p='+p};
 const {readFileSync:read,writeFileSync:write}=require("fs");
 const {Node,DOMParser,parseHTML}=require('linkedom'),vm=require('vm'),assert=require('node:assert/strict');
 const src=read('reader.js','utf8');
@@ -53,7 +54,7 @@ for(const bookId of ['iyun','bosi','teves']){
  for (const c of data.chapters.filter(c=>c.sections)){
    c.offsets??=[[c.page,0]];c.notes??=[];c.sections.forEach((s,i)=>s.ordinal=i+1);
    const {document}=parseHTML("<html><body></body></html>");
-   const engine=vm.runInNewContext(code+';createComposer(c)',{document,Node,NodeFilter:{SHOW_TEXT:4},DOMParser,bookId,c});
+   const engine=vm.runInNewContext(code+';createComposer(c)',{document,ReaderRoutes,Node,NodeFilter:{SHOW_TEXT:4},DOMParser,bookId,c});
    const ranges=Array.from(engine.notes,([key,t])=>({key,start:0,end:t.length}));
    const html=engine.content({start:0,end:engine.words.length,ranges});
    const phrases=c.notes.filter(n=>n.anchor);
@@ -124,7 +125,7 @@ function quotation(anchor) {
     ],
     notes:[{label:'1',html:'<p>1) הערה</p>'},{anchor,page:9,html:'<p>דבר אחר: פירוש</p>'}]
   };
-  return vm.runInNewContext(code+';createComposer(c)',{document,Node,NodeFilter:{SHOW_TEXT:4},DOMParser,bookId:'test',c});
+  return vm.runInNewContext(code+';createComposer(c)',{document,ReaderRoutes,Node,NodeFilter:{SHOW_TEXT:4},DOMParser,bookId:'test',c});
 }
 const phrase={text:'דבר אחר',section:2};
 const mixed=quotation({...phrase,occurrence:2});

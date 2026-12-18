@@ -7,7 +7,7 @@ async function showLibrary(){
   if(!response.ok) throw Error('Library unavailable');
   for(const item of await response.json()){
     const entry=document.querySelector('#entry').content.firstElementChild.cloneNode(true);
-    entry.href='read.html?book='+encodeURIComponent(item.id);
+    entry.href=ReaderRoutes.link(item.id);
     const heading=entry.querySelector('h2');
     const title=item.coverTitle || {main:item.title};
     if(item.coverTitle) heading.lang='he';

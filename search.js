@@ -3,7 +3,7 @@
 window.BookSearch=(()=>{
   const $=id=>document.getElementById(id);
   const params=new URLSearchParams(location.search);
-  const book=$('page') ? params.get('book') || 'example' : '';
+  const book=$('page') ? ReaderRoutes.book || 'example' : '';
   const destination=params.has('w') ? {
     chapter:Number(params.get('p')),
     spans:params.has('hits') ? params.get('hits').split(',').filter(Boolean)
@@ -134,7 +134,7 @@ window.BookSearch=(()=>{
     // Carry only positions when opening a result in another book or tab.
     q.set('hits',hits.map(pair=>pair.join('-')).join(','));
     if(p.key) q.set('note',p.key);
-    link.href='read.html?'+q;
+    link.href=ReaderRoutes.link(p.book,q);
     const heading=document.createElement('strong');
     link.append(heading);
     if(book) {

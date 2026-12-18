@@ -187,8 +187,7 @@ function studyText(chapters,book,makeSheet) {
     return result?.hash===span.hash && result.text===span.text?result:null;
   }
   function link(span) {
-    const url=new URL('read.html',location.href);
-    url.search=new URLSearchParams({book,p:span.a.c});
+    const url=new URL(ReaderRoutes.link(book,{p:span.a.c}),location.href);
     url.hash='quote='+encodeURIComponent(JSON.stringify([point(span.a,span.a.i,span.a.g),point(span.b,span.b.i,span.b.g),span.hash]));
     return url.href;
   }

@@ -13,7 +13,8 @@ for (const {id:bookId} of require('../library.json')) {
     c.sections.forEach((s,i)=>s.ordinal=i+1);
     const {document}=parseHTML('<html><body></body></html>');
     const engine=vm.runInNewContext(composer+';createComposer(c)',{
-      c,bookId,document,Node,DOMParser,NodeFilter:{SHOW_TEXT:4}
+      c,bookId,document,Node,DOMParser,NodeFilter:{SHOW_TEXT:4},
+      ReaderRoutes:{link:(book,{p})=>'read.html?book='+book+'&p='+p}
     });
     function add(words,key,offsets) {
       const plain=words.map(w=>w.html.replace(/<sup\b[^>]*>.*?<\/sup>/g,'').replace(/<[^>]+>/g,'')
